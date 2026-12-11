@@ -1,8 +1,8 @@
 // ---------- 3D articulated characters ----------
 const SKIN={'전하':0xd9a287,'혜빈':0xf0c6b0,def:0xd6a083};
 const CHARDEF={
- '전하':{coat:0xa00c20,trim:0xffffff,pants:0xa00c20,hat:'santa',hair:'long',beard:true,belt:true,sack:true,scale:1.12,belly:1.25},
- '혜빈':{coat:0xc8102e,trim:0xffffff,pants:0xffffff,hat:'santa',hair:'braid',skirt:true,scale:0.95,belly:0.9},
+ '전하':{coat:0x9e0b16,trim:0xffffff,pants:0x9e0b16,velvet:true,glove:0x111111,hat:'santa',hair:'long',beard:true,belt:true,sack:true,scale:1.12,belly:1.25},
+ '혜빈':{velvet:true,coat:0xa80d1a,trim:0xffffff,pants:0xffffff,hat:'santa',hair:'braid',skirt:true,scale:0.95,belly:0.9},
  '세자':{coat:0x1f4fbf,trim:0xffd23f,pants:0x1b2a55,hat:'ikseon',hair:'long',scale:1.05,belly:1.15,scarf:0xf2b51e},
  '편집장':{coat:0x34363d,trim:0x222222,pants:0x222428,hat:'stripe',hair:'long',scale:1.05,belly:1.15,scarf:0x8a1d2a},
  '테랩핑':{coat:0x13a05a,trim:0xffffff,pants:0x222831,hat:'none',hair:'short',scale:1.08,belly:0.85,scarf:0xffffff},
@@ -16,7 +16,7 @@ const CHARDEF={
 const _cyl=(rt,rb,h,s)=>new THREE.CylinderGeometry(rt,rb,h,s||14);
 function limb(len,r,m){const g=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,12),m);g.position.y=-len/2;g.castShadow=true;return g;}
 function makeHuman(o){o=o||{};const P={g:new THREE.Group(),o,ph:Math.random()*10,anim:'idle'};const S=o.scale||1;const root=new THREE.Group();root.scale.setScalar(S);P.g.add(root);P.root=root;
- const coatM=mat(o.coat||0x445566,{roughness:0.9}),trimM=mat(o.trim||0xffffff,{roughness:1}),pantsM=mat(o.pants||0x333344,{roughness:0.9}),skinM=mat(o.skin||SKIN.def,{roughness:0.6}),bootM=mat(0x111111,{roughness:0.4}),hairM=mat(0x16110e,{roughness:0.7});
+ const coatM=o.velvet?new THREE.MeshPhysicalMaterial({color:o.coat,map:VELVET,roughness:0.78,sheen:1,sheenRoughness:0.45,sheenColor:new THREE.Color(0xff5a5a)}):new THREE.MeshStandardMaterial({color:o.coat||0x445566,map:CLOTH,roughness:0.88}),trimM=new THREE.MeshStandardMaterial({color:o.trim||0xffffff,map:(o.trim===0xffffff||o.trim===0xe8dcc0)?FUR:CLOTH,roughness:1}),pantsM=o.velvet?coatM:new THREE.MeshStandardMaterial({color:o.pants||0x333344,map:CLOTH,roughness:0.9}),skinM=mat(o.skin||SKIN.def,{roughness:0.6}),bootM=mat(0x111111,{roughness:0.4}),hairM=mat(0x16110e,{roughness:0.7});
  P.coatM=coatM;const B=o.belly||1;
  const hips=new THREE.Group();hips.position.y=0.95;root.add(hips);P.hips=hips;
  const torso=new THREE.Group();hips.add(torso);P.torso=torso;
@@ -24,8 +24,8 @@ function makeHuman(o){o=o||{};const P={g:new THREE.Group(),o,ph:Math.random()*10
  const belly=new THREE.Mesh(new THREE.SphereGeometry(0.37*B,18,14),coatM);belly.scale.set(1,0.9,0.95);belly.position.set(0,0.22,0.03);belly.castShadow=true;torso.add(belly);
  const sh=new THREE.Mesh(new THREE.SphereGeometry(0.32,16,10),coatM);sh.scale.set(1.2,0.6,0.85);sh.position.y=0.74;torso.add(sh);
  const hem=new THREE.Mesh(new THREE.TorusGeometry(0.37*B,0.07,8,24).rotateX(Math.PI/2),trimM);hem.position.y=0.02;torso.add(hem);
- const front=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.72,0.06),trimM);front.position.set(0,0.4,0.33*B+0.03);torso.add(front);
- if(o.belt){const bt=new THREE.Mesh(new THREE.TorusGeometry(0.375*B,0.05,6,24).rotateX(Math.PI/2),mat(0x111111,{roughness:0.35}));bt.position.y=0.2;bt.scale.z=0.97;torso.add(bt);const bk=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.13,0.04),new THREE.MeshStandardMaterial({color:0xffcc33,metalness:1,roughness:0.25}));bk.position.set(0,0.2,0.37*B+0.03);torso.add(bk);}
+ const front=new THREE.Mesh(new THREE.SphereGeometry(0.375*B+0.012,10,14,Math.PI/2-0.2,0.4,0.15,2.6),trimM);front.scale.set(1,0.9,0.95);front.position.set(0,0.22,0.03);torso.add(front);const fr2=new THREE.Mesh(new THREE.CylinderGeometry(0.315,0.345,0.5,10,1,true,-0.2,0.4),trimM);fr2.position.y=0.55;torso.add(fr2);
+ if(o.belt){const bt=new THREE.Mesh(new THREE.TorusGeometry(0.375*B,0.055,8,32).rotateX(Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x120c0a,roughness:0.25,clearcoat:0.8}));bt.position.y=0.2;bt.scale.z=0.97;torso.add(bt);const bk=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.13,0.04),new THREE.MeshStandardMaterial({color:0xffcc33,metalness:1,roughness:0.25}));bk.position.set(0,0.2,0.37*B+0.03);torso.add(bk);}
  if(o.skirt){const sk=new THREE.Mesh(_cyl(0.36,0.52,0.42,20),coatM);sk.position.y=-0.15;torso.add(sk);const sh2=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.06,6,24).rotateX(Math.PI/2),trimM);sh2.position.y=-0.36;torso.add(sh2);}
  const collar=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.08,8,20).rotateX(Math.PI/2),o.scarf?mat(o.scarf,{roughness:1}):trimM);collar.position.y=0.82;torso.add(collar);
  if(o.scarf){const tail=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.35,0.05),mat(o.scarf,{roughness:1}));tail.position.set(0.1,0.62,0.27);tail.rotation.z=0.15;torso.add(tail);}
@@ -39,8 +39,8 @@ function makeHuman(o){o=o||{};const P={g:new THREE.Group(),o,ph:Math.random()*10
   if(o.hair==='braid')for(const s of[-1,1]){const br=new THREE.Mesh(new THREE.CapsuleGeometry(0.05,0.5,4,8),hairM);br.position.set(s*0.2,-0.42,0.02);head.add(br);const rb=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,6),mat(0xe0102e));rb.position.set(s*0.2,-0.72,0.02);head.add(rb);}
   else for(const s of[-1,1]){const sd=new THREE.Mesh(new THREE.CapsuleGeometry(0.07,0.42,4,8),hairM);sd.position.set(s*0.235,-0.22,-0.02);head.add(sd);}}
  else if(o.hair==='short'){const hb=new THREE.Mesh(new THREE.SphereGeometry(hr*1.07,20,14,0,TAU,0,Math.PI*0.42),hairM);hb.rotation.x=-0.25;head.add(hb);}
- if(o.beard){const bm=mat(0xf4f4f4,{roughness:1});const bd=new THREE.Mesh(new THREE.SphereGeometry(0.17,14,10,0,TAU,Math.PI*0.35,Math.PI*0.65),bm);bd.scale.set(1.15,1.0,0.75);bd.position.set(0,-0.15,0.15);head.add(bd);}
- const H=o.hat;if(H==='santa'){const hm=mat(0xc8102e,{roughness:0.85});const c=new THREE.Mesh(new THREE.ConeGeometry(hr*1.02,0.48,18),hm);c.position.set(0,0.3,-0.03);c.rotation.x=-0.35;head.add(c);const f=new THREE.Mesh(new THREE.TorusGeometry(hr*0.98,0.07,8,24).rotateX(Math.PI/2),trimM);f.position.y=0.13;f.rotation.x=-0.12;head.add(f);
+ if(o.beard){const bm=new THREE.MeshStandardMaterial({color:0xf4f4f4,map:FUR,roughness:1});const bd=new THREE.Mesh(new THREE.SphereGeometry(0.15,18,14),bm);bd.scale.set(1.2,1.15,0.6);bd.position.set(0,-0.2,0.15);head.add(bd);}
+ const H=o.hat;if(H==='santa'){const hm=new THREE.MeshPhysicalMaterial({color:0x9e0b16,map:VELVET,roughness:0.78,sheen:1,sheenRoughness:0.45,sheenColor:new THREE.Color(0xff5a5a)});const c=new THREE.Mesh(new THREE.ConeGeometry(hr*1.02,0.48,18),hm);c.position.set(0,0.3,-0.03);c.rotation.x=-0.35;head.add(c);const f=new THREE.Mesh(new THREE.TorusGeometry(hr*0.98,0.07,8,24).rotateX(Math.PI/2),trimM);f.position.y=0.13;f.rotation.x=-0.12;head.add(f);
   const b=new THREE.Mesh(new THREE.SphereGeometry(0.08,10,8),trimM);b.position.set(0,0.48,-0.2);head.add(b);}
  else if(H==='beanie'||H==='stripe'){const hm=H==='stripe'?new THREE.MeshStandardMaterial({map:canvasTex(16,64,(x,W,Hh)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#eeeeee':'#1a1a1a';x.fillRect(0,i*8,W,8);}}),roughness:0.95}):mat(o.hatCol,{roughness:0.95});
   const c=new THREE.Mesh(new THREE.SphereGeometry(hr*1.1,18,12,0,TAU,0,Math.PI*0.55),hm);c.position.y=0.03;head.add(c);const cu=new THREE.Mesh(new THREE.TorusGeometry(hr*1.05,0.055,8,24).rotateX(Math.PI/2),hm);cu.position.y=0.06;head.add(cu);

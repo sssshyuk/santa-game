@@ -10,3 +10,8 @@ const M={}; // shared materials
 function mat(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.7},o||{}));}
 function glow(c,i){return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i||2,roughness:0.4});}
 const FACE={};function faceTex(n){if(!FACE[n]){const t=TL.load('faces/'+encodeURIComponent(n)+'.png');t.encoding=THREE.sRGBEncoding;t.anisotropy=MAXANI;FACE[n]=t;}return FACE[n];}
+function stripeTex(cols){return canvasTex(256,32,(x,W,H)=>{const n=cols.length*2;for(let i=0;i<n;i++){x.fillStyle=cols[i%cols.length];x.fillRect(i*W/n,0,W/n+1,H);}});}
+function noiseTex(sz,fn){return canvasTex(sz,sz,(x,W,H)=>{const im=x.createImageData(W,H);for(let i=0;i<W*H;i++){const v=fn(i%W,Math.floor(i/W));im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255;}x.putImageData(im,0,0);});}
+const VELVET=noiseTex(128,(x,y)=>215+Math.random()*40-((x+y)%4===0?12:0));VELVET.wrapS=VELVET.wrapT=THREE.RepeatWrapping;VELVET.repeat.set(3,3);
+const FUR=noiseTex(128,(x,y)=>200+Math.random()*55*(0.5+0.5*Math.sin(x*0.7+Math.sin(y*0.3)*3)));FUR.wrapS=FUR.wrapT=THREE.RepeatWrapping;FUR.repeat.set(4,2);
+const CLOTH=noiseTex(128,(x,y)=>205+((x%4<2)!==(y%4<2)?25:0)+Math.random()*20);CLOTH.wrapS=CLOTH.wrapT=THREE.RepeatWrapping;CLOTH.repeat.set(4,4);

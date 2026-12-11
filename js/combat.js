@@ -49,8 +49,8 @@ function updPeople(dt){const pp=player.pos;for(const e of PEOPLE){const P=e.P;if
  else{let spd=0;if(e.kind==='friend'){e.t-=dt;if(e.t<=0){e.t=rand(3,7);e.tx=e.home[0]+rand(-5,5);e.tz=e.home[1]+rand(-5,5);}const d=Math.hypot(e.tx-e.x,e.tz-e.z);if(d>0.6)spd=1.4;if(dpl<6){e.h=Math.atan2(pp.x-e.x,pp.z-e.z);spd=0;}}
   else if(e.kind==='cit'){if(e.panic>0){e.panic-=dt;spd=6;const a=Math.atan2(e.x-pp.x,e.z-pp.z);e.tx=e.x+Math.sin(a)*10;e.tz=e.z+Math.cos(a)*10;}else{spd=1.6;if(Math.hypot(e.tx-e.x,e.tz-e.z)<2){const [a,b]=routePt();e.tx=a;e.tz=b;}}}
   else if(e.kind==='cop'){if(G.wanted>0&&!G.jailed){const seen=e.sees;const tx_=seen?pp.x:SEARCH.x,tz=seen?pp.z:SEARCH.z;e.tx=tx_;e.tz=tz;const d=Math.hypot(tx_-e.x,tz-e.z);spd=d>(seen?9:3)?5.5:0;
-    if(seen&&dpl<32&&player.state!=='jail'){e.fire-=dt;e.aim=true;if(e.fire<=0){e.fire=rand(0.6,1.3)/(1+G.wanted*0.15);const hitP=Math.random()<clamp(0.55-dpl*0.012+G.wanted*0.04,0.1,0.75);const mz=new THREE.Vector3(e.x,e.y+1.45,e.z);const tgt=pp.clone().add(new THREE.Vector3(hitP?0:rand(-2,2),1.2+(hitP?0:rand(-1,1)),hitP?0:rand(-2,2)));tracer(mz,tgt,0xff8080);SFX.shot('pistol');if(hitP)damagePlayer(rand(4,8)+G.wanted);}}else e.aim=false;
-    if(dpl<2.4&&player.state==='foot'&&player.spd<3.5){G.arrestT=(G.arrestT||0)+dt;if(G.arrestT>1.2)busted();}}
+    if(seen&&dpl<32&&player.state!=='jail'&&!(G.immuneT>0)){e.fire-=dt;e.aim=true;if(e.fire<=0){e.fire=rand(0.6,1.3)/(1+G.wanted*0.15);const hitP=Math.random()<clamp(0.55-dpl*0.012+G.wanted*0.04,0.1,0.75);const mz=new THREE.Vector3(e.x,e.y+1.45,e.z);const tgt=pp.clone().add(new THREE.Vector3(hitP?0:rand(-2,2),1.2+(hitP?0:rand(-1,1)),hitP?0:rand(-2,2)));tracer(mz,tgt,0xff8080);SFX.shot('pistol');if(hitP)damagePlayer(rand(4,8)+G.wanted);}}else e.aim=false;
+    if(dpl<2.4&&player.state==='foot'&&player.spd<3.5&&!(G.immuneT>0)){G.arrestT=(G.arrestT||0)+dt;if(G.arrestT>1.2)busted();}}
    else{e.aim=false;e.t-=dt;if(e.t<=0||Math.hypot(e.tx-e.x,e.tz-e.z)<1.5){e.t=rand(4,9);e.tx=e.home[0]+rand(-15,15);e.tz=e.home[1]+rand(-15,15);}spd=1.5;}}
   if(spd>0){const a=Math.atan2(e.tx-e.x,e.tz-e.z);e.h=lerpAng(e.h,a,dt*6);e.x+=Math.sin(e.h)*spd*dt;e.z+=Math.cos(e.h)*spd*dt;e.hitWall=false;collide(e,0.45,e.y);if(e.hitWall&&e.kind==='cit'){const [a2,b2]=routePt();e.tx=a2;e.tz=b2;}}
   e.speed=spd;e.anim=e.aim?'aim':spd>4?'run':spd>0.3?'walk':(e.cheer>0?'cheer':'idle');if(e.cheer>0)e.cheer-=dt;}
@@ -87,7 +87,7 @@ function busted(){G.arrestT=0;if(player.veh)exitVehicle(false);banner('체포됨
 function updJailUI(){$('jailT').textContent='🔒 경찰서 유치장 — 창살 HP '+Math.max(0,Math.round(JAIL.barsHP))+'%';$('jBail').textContent=G.cash>=20000?'💰 보석금 내고 출소 (₩20,000)':'💰 무일푼 — 무료 석방';}
 function hitBars(){if(!G.jailed)return;player.pryT=0.5;JAIL.barsHP-=9;SFX.clang();addShake(0.15);for(let i=0;i<8;i++)spawnFx('spark',new THREE.Vector3(JAIL.x+rand(-2,2),rand(0.8,2.5),JAIL.z+JAIL.d/2),new THREE.Vector3(rand(-3,3),rand(1,4),rand(1,4)),0.5);updJailUI();
  if(JAIL.barsHP<=0){JAIL.bars.visible=false;JAIL.col.top=-1;G.jailed=false;player.state='foot';$('jail').style.display='none';for(let i=0;i<20;i++)spawnFx('debris',new THREE.Vector3(JAIL.x,1.5,JAIL.z+JAIL.d/2),new THREE.Vector3(rand(-6,6),rand(2,6),rand(2,8)),1.2,0x888888);
-  banner('탈옥!','창살을 부수고 탈출! 경찰이 쫓아옵니다 ★2','#ff4d6d',2);G.wanted=2;SEARCH.x=JAIL.x;SEARCH.z=JAIL.z;G.cool=0;}}
+  banner('탈옥!','🏃 탈옥 성공! 5초간 체포 면제 — 도주하시오!','#ff4d6d',2.5);G.wanted=2;SEARCH.x=JAIL.x;SEARCH.z=JAIL.z;G.cool=0;jailbreakEscape();}}
 function payBail(){if(!G.jailed)return;const fee=Math.min(20000,G.cash);G.cash-=fee;SFX.cash();JAIL.bars.visible=false;JAIL.col.top=-1;G.jailed=false;player.state='foot';$('jail').style.display='none';player.pos.set(JAIL.x,0,JAIL.z+JAIL.d/2+3);
  toast(fee?'보석금 '+fmt(fee)+' 납부 — 출소하셨사옵니다':'무일푼이라 그냥 석방되셨사옵니다',2.2);setTimeout(()=>{if(!G.jailed){JAIL.bars.visible=true;JAIL.col.top=4.4;}},4000);}
 $('jBreak').addEventListener('pointerdown',e=>{e.stopPropagation();hitBars();});$('jBail').addEventListener('pointerdown',e=>{e.stopPropagation();payBail();});
@@ -124,3 +124,8 @@ function updCombatFx(dt){updFx(dt);updTracers(dt);updProj(dt);if(flashT>0){flash
  for(let i=RINGS.length-1;i>=0;i--){const r=RINGS[i];r.t+=dt;r.m.scale.setScalar(1+r.t*30);r.m.material.opacity=Math.max(0,1-r.t*2.2);if(r.t>0.5){scene.remove(r.m);RINGS.splice(i,1);}}
  for(const P of PROPS)if(P.dead){P.respawn-=dt;if(P.respawn<=0){P.dead=false;P.hp=P.kind==='barrel'?15:25;P.g.visible=true;}}
  for(const V of VEH)if(V.dead){V.respawn-=dt;if(V.respawn<=0&&!CRUISERS.includes(V))respawnVeh(V);}}
+function jailbreakEscape(){G.immuneT=5;const cx=JAIL.x,cz=JAIL.z+6;
+ for(const e of COPS){const d=Math.hypot(e.x-cx,e.z-cz);if(d<55){const a=rand(0,TAU),r=rand(48,60);e.x=clamp(cx+Math.cos(a)*r,-480,480);e.z=clamp(cz+Math.sin(a)*r,-480,480);e.y=getSurfaceHeight(e.x,e.z);e.fire=2;}}
+ for(const V of CRUISERS){if(Math.hypot(V.x-cx,V.z-cz)<55){const a=rand(0,TAU);V.x=cx+Math.cos(a)*55;V.z=cz+Math.sin(a)*55;V.y=getSurfaceHeight(V.x,V.z);V.spd=0;}}
+ if(!G.getaway||G.getaway.dead){G.getaway=buildVehicle('moto',JAIL.x+6,JAIL.z+8,Math.PI/2);G.getaway.name='도주용 오토바이';}else if(!G.getaway.driver){const V=G.getaway;V.x=JAIL.x+6;V.z=JAIL.z+8;V.h=Math.PI/2;V.y=0;V.fuel=100;}
+ toast('🏃 탈옥 성공! 5초간 체포 면제 — 도주하시오! 🏍️ 바로 옆 오토바이에 R로 탑승',3.5);}

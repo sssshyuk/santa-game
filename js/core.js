@@ -11,10 +11,10 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$
 const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,5000);
 const MAXANI=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 let composer=null,bloom=null;
-const OutShader={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.);}void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 m=aces(c.rgb*0.78);m=pow(m,vec3(1./2.2));gl_FragColor=vec4(m,1.);}'};
+const OutShader={uniforms:{tDiffuse:{value:null},exposure:{value:1.0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D tDiffuse;uniform float exposure;varying vec2 vUv;vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.);}void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 m=aces(c.rgb*0.72*exposure);m=pow(m,vec3(1./2.2));gl_FragColor=vec4(m,1.);}'};
 function setupComposer(){const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType});composer=new TX.EffectComposer(renderer,rt);composer.addPass(new TX.RenderPass(scene,camera));
- bloom=new TX.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.55,0.45,0.85);composer.addPass(bloom);composer.addPass(new TX.ShaderPass(OutShader));}
+ bloom=new TX.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.5,0.4,0.96);composer.addPass(bloom);composer.addPass(new TX.ShaderPass(OutShader));}
 function applyQuality(){renderer.setPixelRatio(Math.min(devicePixelRatio,HIGH?1.75:1));renderer.shadowMap.enabled=true;if(HIGH&&!composer){try{setupComposer();}catch(e){composer=null;}}
  if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}
  if(typeof sun!=='undefined'){sun.shadow.mapSize.set(HIGH?2048:1024,HIGH?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}

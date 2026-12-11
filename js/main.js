@@ -12,7 +12,7 @@ const TAXI_RT=[[220,220],[-220,220],[-220,-220],[220,-220]];for(let i=0;i<4;i++)
 function updTraffic(dt){for(const V of VEH){if(V.type!=='taxi'||!V.ai||V.dead)continue;const w=TAXI_RT[V.wp];const d=Math.hypot(w[0]-V.x,w[1]-V.z);if(d<10)V.wp=(V.wp+1)%4;const a=Math.atan2(w[0]-V.x,w[1]-V.z);V.aiIn.s=clamp(-angDiff(a,V.h)*2,-1,1);
  let block=Math.hypot(player.pos.x-V.x,player.pos.z-V.z)<7&&Math.abs(angDiff(Math.atan2(player.pos.x-V.x,player.pos.z-V.z),V.h))<0.5;V.aiIn.f=block?0:0.55;V.aiIn.brake=block;}}
 // ---------- player damage / death ----------
-function damagePlayer(d,raw){if(G.jailed||G.dead)return;if(G.armor>0&&!raw){const a=Math.min(G.armor,d*0.6);G.armor-=a;d-=a;}else if(G.armor>0){const a=Math.min(G.armor,d*0.4);G.armor-=a;d-=a;}G.hp-=d;SFX.hurt();$('hud').style.boxShadow='inset 0 0 80px rgba(255,0,0,.55)';setTimeout(()=>$('hud').style.boxShadow='',150);
+function damagePlayer(d,raw){if(G.jailed||G.dead||G.immuneT>0)return;if(G.armor>0&&!raw){const a=Math.min(G.armor,d*0.6);G.armor-=a;d-=a;}else if(G.armor>0){const a=Math.min(G.armor,d*0.4);G.armor-=a;d-=a;}G.hp-=d;SFX.hurt();$('hud').style.boxShadow='inset 0 0 80px rgba(255,0,0,.55)';setTimeout(()=>$('hud').style.boxShadow='',150);
  if(G.hp<=0){G.hp=0;if(G.wanted>0){G.hp=100;busted();return;}G.dead=true;if(player.veh)exitVehicle(false);banner('WASTED','왕립 병원에서 깨어나셨사옵니다 (−₩10,000)','#ff3b3b',2.6);setTimeout(()=>{G.dead=false;G.hp=100;G.cash=Math.max(0,G.cash-10000);player.state='foot';player.pos.set(0,0,30);player.vy=0;chute.visible=wing.visible=false;},2600);}}
 let bannerT=0;function banner(t,s,col,d){$('bannerT').textContent=t;$('bannerT').style.color=col||'#fff';$('bannerS').textContent=s||'';$('banner').style.display='flex';bannerT=d||2;}
 // ---------- vehicles enter/exit ----------
@@ -130,7 +130,7 @@ function updHUD(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;$('cash').textContent=fmt
  $('hpb').firstChild.style.width=Math.max(0,G.hp)+'%';$('arb').firstChild.style.width=G.armor+'%';let s='';for(let i=0;i<5;i++)s+=i<G.wanted?'<b>★</b>':'☆';starsEl.innerHTML=s;starsEl.className=G.wanted&&G.cool>0?'flash':'';
  $('cool').style.display=G.wanted&&G.cool>0?'block':'none';$('cool').firstChild.style.width=(G.cool/8*100)+'%';
  const W=WEAP[G.weapon];$('weap').textContent=W.ic+' '+W.n+' · '+(W.id==='bat'?'∞':G.ammo[W.id])+(G.nitro?'  🚀니트로×'+G.nitro:'');const V=player.veh;
- $('veh').textContent=V?('🚘 '+V.name+' · '+Math.round(Math.abs(V.spd)*3.6)+' km/h'):(player.state==='sky'?'🪂 자유낙하':player.state==='para'?'🪂 낙하산':player.state==='glide'?'🪂 패러글라이딩':player.state==='jail'?'🔒 유치장':'🚶 도보');
+ $('veh').textContent=(G.immuneT>0?'🏃 체포 면제 '+G.immuneT.toFixed(1)+'초 · ':'')+(V?('🚘 '+V.name+' · '+Math.round(Math.abs(V.spd)*3.6)+' km/h'):(player.state==='sky'?'🪂 자유낙하':player.state==='para'?'🪂 낙하산':player.state==='glide'?'🪂 패러글라이딩':player.state==='jail'?'🔒 유치장':'🚶 도보'));
  const fw=$('fuelw');if(V&&(V.S.ft==='ev'||V.S.ft==='gas'||V.S.ft==='stamina')){fw.style.display='block';fw.className=V.S.ft==='ev'?'ev':'';$('fuell').textContent=(V.S.ft==='ev'?'⚡ 배터리 ':V.S.ft==='stamina'?'🐎 스태미나 ':'⛽ 연료 ')+Math.round(V.fuel)+'%'+(V.fuel<=0?' — 방전/연료 없음!':'');$('fuelb').firstChild.style.width=V.fuel+'%';}else fw.style.display='none';
  const flying=player.state==='sky'||player.state==='para'||player.state==='glide'||(V&&(V.S.cls==='heli'||V.S.cls==='sleigh'||V.S.cls==='rocket'));$('alt').style.display=flying?'block':'none';
  if(flying){const y=V?V.y:player.pos.y;const vy=V?V.vy:player.vy;$('altv').textContent=Math.round(y-getSurfaceHeight(V?V.x:player.pos.x,V?V.z:player.pos.z))+'m';$('vsv').textContent=(vy>=0?'▲ ':'▼ ')+Math.abs(vy).toFixed(0)+' m/s';$('altm').textContent='해발 '+Math.round(y)+'m';}
@@ -167,7 +167,7 @@ let last=performance.now(),fpsA=60;setAtmo(0);applyQuality();equip(1);
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(0.05,(now-last)/1000);last=now;fpsA=lerp(fpsA,1/Math.max(dt,0.001),0.05);window.__fps=fpsA;
  simulate(dt);
  updCamera(dt);if(G.started)updHUD(dt);RENDERTAIL(dt);}
-function simulate(dt){G.now+=dt;
+function simulate(dt){G.now+=dt;if(G.immuneT>0){G.immuneT-=dt;if(G.immuneT<=0)toast('⚠️ 체포 면제 종료 — 계속 도주하시옵소서!',1.5);}
  if(G.started&&!G.shopOpen){readInput();if(fireCD>0)fireCD-=dt;const W=WEAP[G.weapon];if((mouseDown&&(locked||!IS_TOUCH))||touch.btn.fire){if(G.jailed){if(fireCD<=0){fireCD=0.25;hitBars();}}else if(W.auto||fireCD<=0)fireWeapon();if(!W.auto&&!touch.btn.fire)mouseDown=W.id==='rifle';}
   updPlayer(dt);updTraffic(dt);updateVehicles(dt);updStations(dt);updPeople(dt);updWanted(dt);}
  updCombatFx(dt);const pp=player.pos;updWorldFx(dt,pp.x,pp.y,pp.z,G.now);TREE.userData.star.rotation.y+=dt;
