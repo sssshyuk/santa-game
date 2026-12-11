@@ -5,22 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>산타 전하의 선물 대작전 3D — GTA 에디션</title>
 <style>
-:root{--ig1:#f09433;--ig2:#e6683c;--ig3:#dc2743;--ig4:#cc2366;--ig5:#bc1888;--ig-grad:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);--glass:rgba(24,16,32,.55);--glass-brd:rgba(255,255,255,.28)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 #game{position:fixed;inset:0}#game canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.8)}
-.panel{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid var(--glass-brd);border-radius:18px;padding:8px 12px;backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.panel{background:linear-gradient(135deg,rgba(10,14,30,.72),rgba(30,10,30,.55));border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 10px;backdrop-filter:blur(4px)}
 #tl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-#cash{font-size:24px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#ffd23f,#ff7ad1,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cash{font-size:24px;font-weight:900;color:#7dff8a;letter-spacing:1px}
 #mission{font-size:13px}
 #tr{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-#mm{width:180px;height:180px;border-radius:50%;border:3px solid transparent;background:linear-gradient(#123,#123) padding-box,var(--ig-grad) border-box;box-shadow:0 0 0 3px rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.55)}
+#mm{width:180px;height:180px;border-radius:50%;border:3px solid rgba(255,255,255,.6);box-shadow:0 0 18px rgba(0,0,0,.6);background:#123}
 #stars{font-size:26px;letter-spacing:2px;color:#555}#stars b{color:#ffd23f;text-shadow:0 0 10px #ff9d00}
 #stars.flash b{animation:fl .5s infinite alternate}@keyframes fl{to{color:#4aa3ff;text-shadow:0 0 12px #08f}}
-#cool{width:150px;height:6px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden;display:none}#cool i{display:block;height:100%;width:0;background:var(--ig-grad)}
+#cool{width:150px;height:6px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden;display:none}#cool i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4af,#fff)}
 #bl{position:absolute;left:10px;bottom:10px;width:220px}
-.bar{height:12px;background:rgba(0,0,0,.55);border-radius:999px;overflow:hidden;margin-top:4px;border:1px solid rgba(255,255,255,.25)}
+.bar{height:12px;background:rgba(0,0,0,.55);border-radius:6px;overflow:hidden;margin-top:4px;border:1px solid rgba(255,255,255,.25)}
 .bar i{display:block;height:100%;transition:width .2s}
 #hpb i{background:linear-gradient(90deg,#1fbf3a,#7dff8a)}#arb i{background:linear-gradient(90deg,#2d7bff,#8fd0ff)}
 #fuelw{display:none}#fuelb i{background:linear-gradient(90deg,#ff8a00,#ffd23f)}#fuelw.ev #fuelb i{background:linear-gradient(90deg,#00c2ff,#9fffea)}
@@ -32,18 +31,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:-a
 #cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}#cross:before{left:12px;top:0;width:2px;height:26px}#cross:after{top:12px;left:0;height:2px;width:26px}
 #hit{position:absolute;left:50%;top:46%;width:34px;height:34px;margin:-17px;opacity:0;font-size:30px;line-height:34px;text-align:center;color:#f44;font-weight:900}
 #prompt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font-size:16px;font-weight:800;display:none}
-#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:22px;font-weight:900;text-align:center;opacity:0;transition:opacity .3s;white-space:nowrap;color:#ffe66b;background:rgba(24,14,32,.55);padding:8px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
-#pops{position:absolute;inset:0;overflow:hidden}.pop{position:absolute;font-weight:900;font-size:22px;color:#ff5c8a;text-shadow:0 2px 14px rgba(220,39,67,.85);animation:up 1.6s forwards;white-space:nowrap}.pop:before{content:"\2764\FE0F "}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:22px;font-weight:900;text-align:center;opacity:0;transition:opacity .3s;white-space:nowrap;color:#ffe66b}
+#pops{position:absolute;inset:0;overflow:hidden}.pop{position:absolute;font-weight:900;font-size:22px;color:#7dff8a;animation:up 1.6s forwards;white-space:nowrap}
 @keyframes up{to{transform:translateY(-90px);opacity:0}}
 #banner{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.35)}
 #banner h1{font-size:64px;margin:0;font-family:Impact,sans-serif;letter-spacing:4px}
-#title{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 18% 18%,rgba(188,24,136,.45),transparent 55%),radial-gradient(circle at 82% 12%,rgba(240,148,51,.4),transparent 50%),radial-gradient(circle at 50% 100%,rgba(220,39,67,.35),transparent 60%),radial-gradient(circle at 50% 30%,#3a1d4f,#0b1020 70%);z-index:10;color:#fff;text-align:center;padding:16px}
-#title h1{font-size:clamp(26px,6vw,56px);margin:0 0 6px;background:linear-gradient(90deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);-webkit-background-clip:text;background-clip:text;color:transparent}
+#title{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 30%,#3a1d4f,#0b1020 70%);z-index:10;color:#fff;text-align:center;padding:16px}
+#title h1{font-size:clamp(26px,6vw,56px);margin:0 0 6px;background:linear-gradient(90deg,#ff4d6d,#ffd23f,#7dff8a);-webkit-background-clip:text;color:transparent}
 #title p{opacity:.85;max-width:720px;font-size:13px;line-height:1.6}
-#start{font-size:22px;font-weight:900;padding:14px 46px;border-radius:999px;border:0;background:var(--ig-grad);color:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(220,39,67,.55);margin-top:12px;animation:igpulse 2.2s ease-in-out infinite}#start:before{content:"\2764\FE0F "}@keyframes igpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#start{font-size:22px;font-weight:900;padding:14px 46px;border-radius:40px;border:0;background:linear-gradient(90deg,#ff3b5c,#ff9d00);color:#fff;cursor:pointer;box-shadow:0 0 30px rgba(255,80,80,.6);margin-top:12px}
 .hidden{display:none!important}
 #topbtn{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
-#topbtn button,.mbtn{pointer-events:auto;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;font-size:14px;padding:6px 12px;font-weight:700;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.3)}#topbtn button:hover,.mbtn:hover{border-color:#ff7ad1}
+#topbtn button,.mbtn{pointer-events:auto;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,30,.6);color:#fff;border-radius:10px;font-size:14px;padding:5px 9px;font-weight:700}
 #modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:8;pointer-events:auto}
 #modal .box{width:min(440px,92vw);background:linear-gradient(160deg,#1d1236,#0f1a2e);border:2px solid #ff3b9d;border-radius:18px;padding:16px;color:#fff;box-shadow:0 0 40px #ff3b9d88}
 #modal h2{margin:0 0 10px;color:#ff7ad1;text-shadow:0 0 12px #ff3b9d}
@@ -118,9 +117,15 @@ body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transf
 <div id="title"><h1>산타 전하의 선물 대작전 3D</h1><div style="font-size:18px;font-weight:800;color:#ffd23f">GTA 에디션 — 설산·스키·스카이다이빙·경찰 추격</div>
 <p>WASD 이동 · 마우스 시점(클릭하면 고정) / Q·E 회전 · 좌클릭 사격 · 1~6 무기 · Space 점프/낙하산/상승 · Shift 질주/수직강하/하강/니트로 · R 탑승/하차 · E 선물 · F 포옹 · G 뽀뽀 · B 상점 · X 낙하산 분리 · V 패러글라이더 · T 날씨 · M 지도 · P 화질<br>
 탈것: 사이버트럭(전기) · 오토바이 · 자전거 · 경찰차 · 택시 · 헬리콥터 · 루돌프 썰매 · 로켓 · 패러글라이더 · 스키 · 스노보드 · 백마</p>
-<button id="start">게임 시작</button></div>
+<button id="start">게임 시작</button><div id="loadstate" style="margin-top:10px;font-size:14px;font-weight:700;color:#ffd23f">⏳ 에셋 로딩 중…</div></div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
 <script src="js/core.js"></script><script src="js/audio.js"></script><script src="js/textures.js"></script>
 <script src="js/world.js"></script><script src="js/GLTFLoader.js"></script><script src="js/characters.js"></script><script src="js/vehicles.js"></script>
-<script>CHAR_READY.then(()=>{const a=document.createElement('script');a.src='js/combat.js';a.onload=()=>{const b=document.createElement('script');b.src='js/main.js';document.body.appendChild(b);};document.body.appendChild(a);}).catch(e=>console.error('캐릭터 GLB 로드 실패',e));</script>
+<script>
+// 로딩 먼저, 그다음 시작: GLB 14종 + 텍스처 프리로드가 끝나야 combat/main을 불러 게임 루프 시작
+const _st=document.getElementById('start'),_ls=document.getElementById('loadstate');
+_st.style.opacity=.45;_st.style.pointerEvents='none';
+window.__charProg=(n,t)=>{_ls.textContent='⏳ 캐릭터 로딩 중… '+n+'/'+t;};
+Promise.all([CHAR_READY,typeof TEX_READY==='function'?TEX_READY():Promise.resolve()]).then(()=>{const a=document.createElement('script');a.src='js/combat.js';a.onload=()=>{const b=document.createElement('script');b.src='js/main.js';document.body.appendChild(b);};document.body.appendChild(a);_ls.textContent='✅ 로딩 완료 — 게임을 시작하세요';_st.style.opacity=1;_st.style.pointerEvents='auto';}).catch(e=>{console.error('캐릭터 GLB 로드 실패',e);_ls.textContent='❌ 로딩 실패 — 새로고침해 주세요';});
+</script>
 </body></html>

@@ -1,7 +1,11 @@
 // ---------- textures ----------
 const TL=new THREE.TextureLoader();const TEX={};
-function tx(name,rep,normal){const k=name+rep;if(TEX[k])return TEX[k];const t=TL.load('textures/'+name+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=THREE.sRGBEncoding;t.anisotropy=MAXANI;
- let n=null;if(normal!==false&&name!=='sky'&&name!=='window'){n=TL.load('textures/'+name+'_n.jpg');n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(rep,rep);n.anisotropy=MAXANI;}
+const _texDone=[]; // 요청된 텍스처 로딩 완료(성공·실패 모두 resolve) 추적
+function _tl(url){let t;const p=new Promise(res=>{t=TL.load(url,()=>res(),undefined,()=>res());});_texDone.push(p);return t;}
+// 게임 시작 전 프리로드 대기용: 요청된 텍스처가 모두 끝나거나 8초 타임아웃 시 resolve (절대 reject 안 함)
+window.TEX_READY=function(){return Promise.race([Promise.all(_texDone),new Promise(r=>setTimeout(r,8000))]);};
+function tx(name,rep,normal){const k=name+rep;if(TEX[k])return TEX[k];const t=_tl('textures/'+name+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=THREE.sRGBEncoding;t.anisotropy=MAXANI;
+ let n=null;if(normal!==false&&name!=='sky'&&name!=='window'){n=_tl('textures/'+name+'_n.jpg');n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(rep,rep);n.anisotropy=MAXANI;}
  return TEX[k]={map:t,normalMap:n};}
 function pbr(name,rep,o){const t=tx(name,rep);const m=new THREE.MeshStandardMaterial(Object.assign({map:t.map,roughness:0.85,metalness:0},o||{}));if(t.normalMap){m.normalMap=t.normalMap;m.normalScale=new THREE.Vector2(0.8,0.8);}return m;}
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=MAXANI;return t;}

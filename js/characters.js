@@ -11,7 +11,8 @@ function prepCharTpl(g){g.scene.updateMatrixWorld(true);const J={},meshes=[];
   if(mt.name==='lens'){mt.envMapIntensity=0.5;mt.side=THREE.DoubleSide;}
   return {geo,mat:mt,names:m.skeleton.bones.map(b=>b.name)};})};}
 const CHAR_READY=new Promise((res,rej)=>{const L=new TX.GLTFLoader();const ks=Object.keys(GLB_FILES);let n=0;
- ks.forEach(k=>L.load('models/'+GLB_FILES[k]+'.glb',g=>{CHAR_TPL[k]=prepCharTpl(g);if(++n===ks.length)res();},undefined,e=>rej(e)));});
+ const prog=()=>{if(window.__charProg)window.__charProg(n,ks.length);};
+ ks.forEach(k=>L.load('models/'+GLB_FILES[k]+'.glb',g=>{CHAR_TPL[k]=prepCharTpl(g);n++;prog();if(n===ks.length)res();},undefined,e=>{n++;prog();rej(e);}));});
 const _V0=new THREE.Vector3();const _cyl=(rt,rb,h,s)=>new THREE.CylinderGeometry(rt,rb,h,s||14);
 function makeHuman(o){o=o||{};const T=CHAR_TPL[o.tpl||'cit_m'];const P={g:new THREE.Group(),o,ph:Math.random()*10,anim:'idle',meshes:[],ownMats:[]};const root=new THREE.Group();root.scale.setScalar(o.scale||1);P.g.add(root);P.root=root;
  const J=T.J,BN={};const bone=(n,par)=>{const b=new THREE.Bone();b.name=n;b.position.copy(J[n]).sub(par?J[par.name]:_V0);(par||root).add(b);BN[n]=b;return b;};
