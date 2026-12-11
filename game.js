@@ -579,30 +579,33 @@ function makeNPC_old(o){
   g.traverse(m=>{if(m.isMesh&&m.castShadow!==false)m.castShadow=true;});
   g.scale.setScalar(o.sc||1);return P;}
 
-// ===== remaster: photoreal character billboards from approved sheets =====
-const CHAR_META={"감찰관": {"front": {"w": 282, "h": 660}, "side": {"w": 182, "h": 662}, "back": {"w": 279, "h": 655}}, "교관": {"front": {"w": 288, "h": 646}, "side": {"w": 192, "h": 647}, "back": {"w": 278, "h": 640}}, "세자": {"front": {"w": 316, "h": 645}, "side": {"w": 205, "h": 648}, "back": {"w": 298, "h": 645}}, "전하": {"front": {"w": 296, "h": 614}, "side": {"w": 183, "h": 615}, "back": {"w": 287, "h": 609}}, "큐레이터": {"front": {"w": 330, "h": 629}, "side": {"w": 218, "h": 630}, "back": {"w": 255, "h": 622}}, "테랩핑": {"front": {"w": 232, "h": 639}, "side": {"w": 133, "h": 629}, "back": {"w": 232, "h": 631}}, "테빌더": {"front": {"w": 332, "h": 619}, "side": {"w": 185, "h": 621}, "back": {"w": 285, "h": 617}}, "테아키": {"front": {"w": 302, "h": 642}, "side": {"w": 194, "h": 642}, "back": {"w": 295, "h": 637}}, "테프롬프": {"front": {"w": 310, "h": 637}, "side": {"w": 204, "h": 639}, "back": {"w": 295, "h": 635}}, "편집장": {"front": {"w": 295, "h": 642}, "side": {"w": 188, "h": 647}, "back": {"w": 288, "h": 644}}, "혜빈": {"front": {"w": 238, "h": 655}, "side": {"w": 186, "h": 656}, "back": {"w": 237, "h": 655}}};
-const chT={};function chTex(n,v){const k=n+'_'+v;if(chT[k])return chT[k];const t=TL.load('chars/'+k+'.png');t.encoding=THREE.sRGBEncoding;t.anisotropy=MAXANI;return chT[k]=t;}
+// ===== remaster: 16-direction photoreal character billboards (9 frames 0..180deg + mirror) =====
+const CHAR9={"감찰관": {"cw": 300, "ch": 640, "frames": 9}, "교관": {"cw": 300, "ch": 640, "frames": 9}, "세자": {"cw": 300, "ch": 640, "frames": 9}, "전하": {"cw": 300, "ch": 640, "frames": 9}, "큐레이터": {"cw": 300, "ch": 640, "frames": 9}, "테랩핑": {"cw": 300, "ch": 640, "frames": 9}, "테빌더": {"cw": 300, "ch": 640, "frames": 9}, "테아키": {"cw": 300, "ch": 640, "frames": 9}, "테프롬프": {"cw": 300, "ch": 640, "frames": 9}, "편집장": {"cw": 300, "ch": 640, "frames": 9}, "혜빈": {"cw": 300, "ch": 640, "frames": 9}};
+const NF=9;const atlasSrc={};
+const atlasClones={};function atlasTex(n){if(!atlasSrc[n]){atlasClones[n]=[];const t=TL.load('chars/'+n+'_9dir.png',()=>{for(const c of atlasClones[n])c.needsUpdate=true;});t.encoding=THREE.sRGBEncoding;t.anisotropy=MAXANI;atlasSrc[n]=t;}const c=atlasSrc[n].clone();c.repeat.set(1/NF,1);atlasClones[n].push(c);if(atlasSrc[n].image)c.needsUpdate=true;return c;}
 const blobMat=new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(0,0,0,0.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})(),transparent:true,depthWrite:false});
 const SPR=[];const SPG=new THREE.PlaneGeometry(1,1).translate(0,0.5,0);
-function makeSpriteChar(name,H){const g=new THREE.Group(),P={g};const nm=CHAR_META[name]?name:'테빌더';const m=CHAR_META[nm];
-  for(const v of['front','side','back'])chTex(nm,v);
-  const mat=new THREE.MeshStandardMaterial({map:chT[nm+'_front'],alphaTest:0.5,roughness:0.85,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:chT[nm+'_front'],emissiveIntensity:0.42});
-  const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:mat.map,alphaTest:0.5,side:THREE.DoubleSide});
-  const body=new THREE.Group();g.add(body);const pl=new THREE.Mesh(SPG,mat);pl.castShadow=true;pl.customDepthMaterial=dm;body.add(pl);
+function makeSpriteChar(name,H){const g=new THREE.Group(),P={g};const nm=CHAR9[name]?name:'테빌더';const m=CHAR9[nm];
+  const tex=atlasTex(nm);
+  const mat=new THREE.MeshStandardMaterial({map:tex,alphaTest:0.5,roughness:0.85,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.42});
+  const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:0.5,side:THREE.DoubleSide});
+  const body=new THREE.Group();g.add(body);const pl=new THREE.Mesh(SPG,mat);pl.castShadow=true;pl.customDepthMaterial=dm;pl.scale.set(H*m.cw/m.ch,H,1);body.add(pl);
   const sh=new THREE.Mesh(new THREE.CircleGeometry(0.75,24).rotateX(-Math.PI/2),blobMat);sh.position.y=0.04;sh.castShadow=false;g.add(sh);
-  P.sp={pl,mat,dm,body,nm,m,H,view:'',mir:1,ph:0,lp:new THREE.Vector3(1e9,0,0)};
+  P.sp={pl,mat,tex,body,nm,H,sector:99,ph:0,lp:new THREE.Vector3(1e9,0,0)};
   P.arms=[new THREE.Object3D(),new THREE.Object3D()];P.legs=[new THREE.Object3D(),new THREE.Object3D()];P.head=new THREE.Object3D();P.skirt=new THREE.Object3D();
-  P.headMat=mat;P.skin=new THREE.Color(0xffffff);SPR.push(P);setView(P,'front',1);return P;}
-function setView(P,v,mir){const s=P.sp;if(s.view===v&&s.mir===mir)return;s.view=v;s.mir=mir;const t=chT[s.nm+'_'+v];s.mat.map=t;s.mat.emissiveMap=t;s.dm.map=t;const mm=s.m[v];s.pl.scale.set(s.H*mm.w/mm.h*mir,s.H,1);}
+  P.headMat=mat;P.skin=new THREE.Color(0xffffff);SPR.push(P);setSector(P,0);return P;}
+// sector s in -8..8 : s>0 = camera on the character's LEFT side -> frame |s| as drawn (faces viewer's left); s<0 -> mirrored
+function setSector(P,s){const sp=P.sp;if(sp.sector===s)return;sp.sector=s;const k=Math.abs(s),mir=s<0;const t=sp.tex;
+  if(mir){t.repeat.x=-1/NF;t.offset.x=(k+1)/NF;}else{t.repeat.x=1/NF;t.offset.x=k/NF;}}
 const _sv=new THREE.Vector3(),_sq=new THREE.Quaternion(),_sf=new THREE.Vector3();
 function updSprites(dt){for(const P of SPR){if(!P.g.visible||!P.g.parent)continue;const s=P.sp;P.g.getWorldPosition(_sv);P.g.getWorldQuaternion(_sq);_sf.set(0,0,1).applyQuaternion(_sq);
-  const hy=Math.atan2(_sf.x,_sf.z),ca=Math.atan2(camera.position.x-_sv.x,camera.position.z-_sv.z),rel=angDiff(ca,hy),ar=Math.abs(rel);
-  if(ar<0.85)setView(P,'front',1);else if(ar>2.3)setView(P,'back',1);else setView(P,'side',rel>0?-SIDE_SIGN:SIDE_SIGN);
+  const hy=Math.atan2(_sf.x,_sf.z),ca=Math.atan2(camera.position.x-_sv.x,camera.position.z-_sv.z),rel=angDiff(ca,hy);
+  let sec=Math.round(rel/(Math.PI/8));if(sec>8)sec-=16;if(sec<-8)sec+=16;if(sec===-8)sec=8;setSector(P,sec);
   s.body.rotation.y=rel;const d=Math.hypot(_sv.x-s.lp.x,_sv.z-s.lp.z);s.lp.copy(_sv);const mv=d<2&&d>0.002;if(mv)s.ph+=d*2.6;else s.ph*=0.9;
   s.pl.position.y=mv?Math.abs(Math.sin(s.ph))*0.07:0;s.pl.rotation.z=mv?Math.sin(s.ph)*0.035:0;}}
-const SIDE_SIGN=1;
-function makePlayer(){return makeSpriteChar('전하',2.55);}
-function makeNPC(o){const P=makeSpriteChar(o.name,2.4);P.g.scale.setScalar(o.sc||1);return P;}
+window.__SPR=SPR;
+function makePlayer(){return makeSpriteChar('전하',2.6);}
+function makeNPC(o){const P=makeSpriteChar(o.name,2.5);P.g.scale.setScalar(o.sc||1);return P;}
 // hand props
 const PROP={
   phone:a=>{const p=mesh(BOX,L(0x111418,0.2,0.4),0,-1.0,0.12,a);p.scale.set(0.2,0.36,0.04);mesh(BOX,E(0x3a5a9a,1.5),0,-1.0,0.15,a,false).scale.set(0.17,0.3,0.01);},
