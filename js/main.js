@@ -125,6 +125,19 @@ function updCamera(dt){if(keys.KeyQ)camYaw+=dt*2;if(keys.KeyE&&false)camYaw-=dt*
   const k=(p.state==='sky'||p.state==='para'||p.state==='glide')?0.3:p.state==='jail'?0.4:0.62;const phiF=Math.atan2(fy-cy,hd),th=Math.atan(k*Math.tan(TFOV*Math.PI/360));const phiC=clamp(phiF+th,-1.2,1.0);
   camera.lookAt(cx+hx/hd*Math.cos(phiC)*50,cy+Math.sin(phiC)*50,cz+hz/hd*Math.cos(phiC)*50);}if(shake>0){shake=Math.max(0,shake-dt*2.5);camera.position.x+=rand(-1,1)*shake*0.4;camera.position.y+=rand(-1,1)*shake*0.4;}
  camera.far=p.pos.y>200?6000:3500;camera.updateProjectionMatrix();updCamFrustum();}
+// ---------- 조준점(+): 전하 눈높이에 표시하고, 모든 무기는 이 조준점이 가리키는 광선을 따라 발사된다 ----------
+const AIM={x:0,y:0};const _xh=new THREE.Vector3();let _xhTop='',_xhLeft='';
+function updCrosshair(){const p=player;let nx=0,ny=0.08;
+ if(p.state==='foot'||p.state==='jail'||p.state==='tumble'){
+  // 전하 눈(약 1.6m) 높이에서 카메라 수평 진행 방향으로 살짝 앞(12m)에 있는 점을 화면에 투영 → 그 화면 Y가 눈높이 조준점
+  const fx=p.pos.x-camera.position.x,fz=p.pos.z-camera.position.z,fl=Math.hypot(fx,fz)||1;
+  _xh.set(p.pos.x+fx/fl*12,p.pos.y+1.6,p.pos.z+fz/fl*12).project(camera);
+  if(isFinite(_xh.x)&&isFinite(_xh.y)&&_xh.z<1){nx=clamp(_xh.x,-0.3,0.3);ny=clamp(_xh.y,-0.8,0.6);}
+ }
+ AIM.x=nx;AIM.y=ny;const top=((-ny*0.5+0.5)*100).toFixed(2)+'%',left=((nx*0.5+0.5)*100).toFixed(2)+'%';
+ if(top!==_xhTop){_xhTop=top;$('cross').style.top=top;$('hit').style.top=top;}
+ if(left!==_xhLeft){_xhLeft=left;$('cross').style.left=left;$('hit').style.left=left;}
+}
 // ---------- minimap / world map ----------
 const mm=$('mm'),mx_=mm.getContext('2d');
 function drawMap(ctx,W,H,cx,cz,scale,rot,full){ctx.save();ctx.clearRect(0,0,W,H);ctx.fillStyle='#dfe8f2';ctx.fillRect(0,0,W,H);ctx.translate(W/2,H/2);ctx.rotate(rot);ctx.scale(scale,scale);ctx.translate(-cx,-cz);
@@ -248,7 +261,7 @@ if(IS_TOUCH){document.body.classList.add('touchon');$('touch').classList.remove(
 let last=performance.now(),fpsA=60;setAtmo(0);applyQuality();equip(1);
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(0.05,(now-last)/1000);last=now;fpsA=lerp(fpsA,1/Math.max(dt,0.001),0.05);window.__fps=fpsA;
  simulate(dt);
- updCamera(dt);if(G.started)updHUD(dt);RENDERTAIL(dt);}
+ updCamera(dt);updCrosshair();if(G.started)updHUD(dt);RENDERTAIL(dt);}
 function simulate(dt){G.now+=dt;if(G.immuneT>0){G.immuneT-=dt;if(G.immuneT<=0)toast('⚠️ 체포 면제 종료 — 계속 도주하시옵소서!',1.5);}
  if(G.started&&!G.shopOpen){readInput();if(fireCD>0)fireCD-=dt;const W=WEAP[G.weapon];if((mouseDown&&(locked||!IS_TOUCH))||touch.btn.fire){if(G.jailed){if(fireCD<=0){fireCD=0.25;hitBars();}}else if(W.auto||fireCD<=0)fireWeapon();if(!W.auto&&!touch.btn.fire)mouseDown=W.id==='rifle';}
   updPlayer(dt);updTraffic(dt);updateVehicles(dt);updStations(dt);updPeople(dt);updWanted(dt);}
@@ -270,4 +283,4 @@ window.__G={toggleSprint,getCtx,doCtx,G,player,VEH,PEOPLE,COPS,FRIENDS,POI,MT,JA
  fire(){fireCD=0;fireWeapon();},equip,explode(x,z){explosion(new THREE.Vector3(x,getSurfaceHeight(x,z)+0.5,z),8,100,true);},setAtmo,openShop,closeShop,busted,hitBars,payBail,doGift,doHug,doKiss,toggleMap,
  wanted(n){G.wanted=n;SEARCH.x=player.pos.x;SEARCH.z=player.pos.z;},unlockRocket(){G.rocketUnlocked=true;},setQ(h){HIGH=h;applyQuality();},hijackChase(){},
  face(h){player.h=h;camYaw=h+Math.PI;},sim(sec){const n=Math.round(sec/0.05);for(let i=0;i<n;i++){simulate(0.05);}updCamera(0.05);},
- spawnCruiser(x,z){const V=buildVehicle('police',x,z,0);V.temp=true;V.ai={chase:true,cop:true};V.aiIn={f:0,s:0};V.driver='ai';V.h=Math.atan2(player.pos.x-x,player.pos.z-z);CRUISERS.push(V);return V;}};
+ AIM,spawnCruiser(x,z){const V=buildVehicle('police',x,z,0);V.temp=true;V.ai={chase:true,cop:true};V.aiIn={f:0,s:0};V.driver='ai';V.h=Math.atan2(player.pos.x-x,player.pos.z-z);CRUISERS.push(V);return V;}};
