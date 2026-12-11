@@ -135,7 +135,7 @@ flatB(80,34,22,14,9,'SANTA ARMORY 상점','#ff3b9d',0xf3e6ff);POI.shop={x:80,z:2
 flatB(80,-36,22,14,8,'POLICE 경찰서','#3b8bff',0xdfe8ff);POI.police={x:80,z:-26,r:8,name:'경찰서',icon:'🚓'};
 flatB(200,-36,18,12,14,'KINGDOM HOTEL','#ffd23f');flatB(200,34,18,12,12,'BAKERY 빵집','#7dff8a');flatB(-80,-36,20,12,10,'CAFE 카페','#ff9d00');
 // rooftop stairs (ramps)
-addRampDef(80+11+3.2,34-6,Math.PI,13,4,9.5);addRampDef(80+11+3.2,-36+6+0.5,0,13,4,8.5);addRampDef(-80+10+3.2,-36+6,0,13,4,10.5);
+addRampDef(93.3,41,Math.PI,13,4,9.5);addRampDef(93.3,-43,0,13,4,8.5);addRampDef(-67.7,-43,0,13,4,10.5);
 function rampMesh(R,matr){const L=Math.hypot(R.len,R.h);const g=new THREE.Mesh(new THREE.BoxGeometry(R.w,0.4,L),matr);const a=Math.atan2(R.h,R.len);g.position.set(R.x+Math.sin(R.ang)*R.len/2,R.y0+R.h/2,R.z+Math.cos(R.ang)*R.len/2);g.rotation.order='YXZ';g.rotation.y=R.ang;g.rotation.x=-a;g.castShadow=g.receiveShadow=true;scene.add(g);
  if(R.h>3){for(let i=1;i<6;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(R.w,0.08,0.3),mat(0xffd23f));st.position.copy(g.position);st.rotation.copy(g.rotation);st.translateZ(-L/2+i*L/6);st.translateY(0.22);scene.add(st);}}return g;}
 // jail cell inside police station area (behind station)
