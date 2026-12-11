@@ -1,0 +1,42 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),randi=(a,b)=>Math.floor(rand(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d;}
+function sstep(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+const IS_TOUCH=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
+const QK='santa3d_gta_q';let HIGH=localStorage.getItem(QK)?localStorage.getItem(QK)==='high':!IS_TOUCH;
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('game').appendChild(renderer.domElement);
+const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,5000);
+const MAXANI=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+let composer=null,bloom=null;
+const OutShader={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.);}void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 m=aces(c.rgb*0.78);m=pow(m,vec3(1./2.2));gl_FragColor=vec4(m,1.);}'};
+function setupComposer(){const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType});composer=new TX.EffectComposer(renderer,rt);composer.addPass(new TX.RenderPass(scene,camera));
+ bloom=new TX.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.55,0.45,0.85);composer.addPass(bloom);composer.addPass(new TX.ShaderPass(OutShader));}
+function applyQuality(){renderer.setPixelRatio(Math.min(devicePixelRatio,HIGH?1.75:1));renderer.shadowMap.enabled=true;if(HIGH&&!composer){try{setupComposer();}catch(e){composer=null;}}
+ if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}
+ if(typeof sun!=='undefined'){sun.shadow.mapSize.set(HIGH?2048:1024,HIGH?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
+ $('bQual').textContent=HIGH?'✨ 고화질':'⚡ 저화질';}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);});
+// ---------- input ----------
+const keys={};const touch={jx:0,jy:0,btn:{}};let mouseDown=false,locked=false;
+addEventListener('keydown',e=>{if(e.repeat&&keys[e.code])return;keys[e.code]=true;if(typeof onKey==='function')onKey(e.code);if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();});
+addEventListener('keyup',e=>{keys[e.code]=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+let camYaw=0,camPitch=0.28,camDist=7.5;
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){mouseDown=true;if(!locked&&!IS_TOUCH&&renderer.domElement.requestPointerLock){try{renderer.domElement.requestPointerLock();}catch(_){}}}});
+addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;});
+addEventListener('mousemove',e=>{if(locked){camYaw-=e.movementX*0.0028;camPitch=clamp(camPitch+e.movementY*0.0022,-0.5,1.25);}});
+addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*0.01,3,40);},{passive:true});
+// ---------- shared state ----------
+const G={cash:100000,hp:100,armor:0,wanted:0,delivered:0,started:false,muted:false,atmo:0,now:0};
+function fmt(n){return '₩'+Math.round(n).toLocaleString('ko-KR');}
+let toastT=0;function toast(t,d){const el=$('toast');el.innerHTML=t;el.style.opacity=1;toastT=d||2.2;}
+const _pv=new THREE.Vector3();
+function popup(text,col,wpos){const el=document.createElement('div');el.className='pop';el.textContent=text;el.style.color=col||'#7dff8a';let x=innerWidth/2,y=innerHeight*0.4;
+ if(wpos){_pv.copy(wpos).project(camera);if(_pv.z<1){x=(_pv.x*0.5+0.5)*innerWidth;y=(-_pv.y*0.5+0.5)*innerHeight;}}el.style.left=(x-80)+'px';el.style.top=y+'px';$('pops').appendChild(el);setTimeout(()=>el.remove(),1600);}
+function addCash(n,why,wpos){G.cash+=n;if(n>0){popup('+'+fmt(n)+(why?' '+why:''),'#7dff8a',wpos);SFX.cash();}}
+let shake=0;function addShake(v){shake=Math.min(1.5,shake+v);}
