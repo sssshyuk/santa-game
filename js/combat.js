@@ -32,8 +32,31 @@ function respawnVeh(V){V.dead=false;V.hp=100;V.fuel=100;V.g.traverse(o=>{if(o.is
 // ---------- people (friends, citizens, police) ----------
 const PEOPLE=[];
 function addPerson(kind,P,x,z,o){const e=Object.assign({kind,P,x,z,y:getSurfaceHeight(x,z),h:rand(0,TAU),hp:kind==='cop'?100:60,vy:0,speed:0,t:rand(0,3),tx:x,tz:z,home:[x,z],anim:'idle',dead:false,fire:0},o||{});P.g.position.set(x,e.y,z);scene.add(P.g);PEOPLE.push(e);return e;}
+// ---------- 선물 대상 친구 NPC 머리 위 이름표 (일반 시민과 구별) ----------
+const NAMEPLATES=[];
+function drawNameplate(e){const done=!!e.delivered;const c=document.createElement('canvas');const W=512,H=160;c.width=W;c.height=H;const x=c.getContext('2d');
+ const label=(done?'✅ ':'🎁 ')+e.name;x.font='900 78px "Noto Sans CJK KR","NanumGothic",sans-serif';const tw=x.measureText(label).width;
+ const pw=Math.min(W-12,tw+70),ph=116,px=(W-pw)/2,py=(H-ph)/2,rr=ph/2;
+ x.beginPath();x.moveTo(px+rr,py);x.arcTo(px+pw,py,px+pw,py+ph,rr);x.arcTo(px+pw,py+ph,px,py+ph,rr);x.arcTo(px,py+ph,px,py,rr);x.arcTo(px,py,px+pw,py,rr);x.closePath();
+ if(done){x.fillStyle='rgba(14,40,26,.82)';}else{const g=x.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'rgba(48,22,8,.94)');g.addColorStop(1,'rgba(18,8,14,.94)');x.fillStyle=g;}
+ x.shadowColor=done?'rgba(80,220,120,.55)':'rgba(255,190,40,.95)';x.shadowBlur=done?10:26;x.fill();
+ x.shadowBlur=0;x.lineWidth=done?7:10;x.strokeStyle=done?'#5fdc86':'#ffd23f';x.stroke();
+ x.lineWidth=3;x.strokeStyle=done?'rgba(200,255,215,.6)':'#fff3b0';x.stroke();
+ x.font='900 78px "Noto Sans CJK KR","NanumGothic",sans-serif';x.textAlign='center';x.textBaseline='middle';
+ x.lineJoin='round';x.lineWidth=8;x.strokeStyle=done?'rgba(0,20,8,.9)':'rgba(30,10,0,.95)';x.strokeText(label,W/2,H/2+4);
+ x.fillStyle=done?'#b9f5c9':'#ffe27a';x.fillText(label,W/2,H/2+4);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=MAXANI;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;return {t,aspect:1};}
+function addNameplate(e){const bb=new THREE.Box3().setFromObject(e.P.g);const top=(isFinite(bb.max.y)?bb.max.y-e.P.g.position.y:2.4);
+ const {t}=drawNameplate(e);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:true}));
+ const hgt=1.25;sp.scale.set(hgt*512/160,hgt,1);sp.position.set(0,Math.max(top,2.2)+0.95,0);sp.renderOrder=5;e.P.g.add(sp);
+ e.plate=sp;e.plateBaseY=sp.position.y;e.plateDone=!!e.delivered;NAMEPLATES.push(e);}
+function updNameplates(){for(const e of NAMEPLATES){if(!!e.delivered!==e.plateDone){e.plateDone=!!e.delivered;const old=e.plate.material.map;e.plate.material.map=drawNameplate(e).t;e.plate.material.needsUpdate=true;if(old)old.dispose();}
+  const d=Math.hypot(e.x-player.pos.x,e.z-player.pos.z);e.plate.visible=!e.dead&&d<140;const k=1+Math.min(1.6,d/45)*0.75;const hgt=1.25*k;e.plate.scale.set(hgt*512/160,hgt,1);
+  if(!e.delivered){e.plate.position.y=e.plateBaseY+Math.sin(G.now*3+e.x)*0.06;}else e.plate.position.y=e.plateBaseY;}
+}
 const FRIENDS=[];const FRIEND_POS={'혜빈':[10,14],'세자':[-14,-12],'편집장':[60,52],'테랩핑':[150,52],'테프롬프':[-70,-14],'테아키':[-125,-75],'큐레이터':[95,-14],'교관':[10,-120],'감찰관':[60,-20],'테빌더':[140,-12]};
-for(const n in FRIEND_POS){const [x,z]=FRIEND_POS[n];const e=addPerson('friend',makeChar(n),x,z,{name:n,delivered:false});const tag=document.createElement('div');FRIENDS.push(e);}
+for(const n in FRIEND_POS){const [x,z]=FRIEND_POS[n];const e=addPerson('friend',makeChar(n),x,z,{name:n,delivered:false});FRIENDS.push(e);addNameplate(e);}
+
 function routePt(){const s=pick([[0,1],[1,0]]);const t=rand(-200,200);const off=pick([-10,10]);return s[0]?[t,off]:[off,t];}
 for(let i=0;i<22;i++){const [x,z]=routePt();const e=addPerson('cit',makeCitizen(),x,z);const [tx_,tz]=routePt();e.tx=tx_;e.tz=tz;}
 const COPS=[];function spawnCop(x,z){const e=addPerson('cop',makeCop(),x,z);e.weap=weaponMesh('pistol');e.P.arms[1].grip.add(e.weap);e.weap.rotation.x=-Math.PI/2;COPS.push(e);return e;}
@@ -48,34 +71,37 @@ function updPeople(dt){const pp=player.pos;for(const e of PEOPLE){const P=e.P;if
  else if(e.busy>0){e.busy-=dt;}
  else{let spd=0;if(e.kind==='friend'){e.t-=dt;if(e.t<=0){e.t=rand(3,7);e.tx=e.home[0]+rand(-5,5);e.tz=e.home[1]+rand(-5,5);}const d=Math.hypot(e.tx-e.x,e.tz-e.z);if(d>0.6)spd=1.4;if(dpl<6){e.h=Math.atan2(pp.x-e.x,pp.z-e.z);spd=0;}}
   else if(e.kind==='cit'){if(e.panic>0){e.panic-=dt;spd=6;const a=Math.atan2(e.x-pp.x,e.z-pp.z);e.tx=e.x+Math.sin(a)*10;e.tz=e.z+Math.cos(a)*10;}else{spd=1.6;if(Math.hypot(e.tx-e.x,e.tz-e.z)<2){const [a,b]=routePt();e.tx=a;e.tz=b;}}}
-  else if(e.kind==='cop'){if(G.wanted>0&&!G.jailed){const seen=e.sees;const tx_=seen?pp.x:SEARCH.x,tz=seen?pp.z:SEARCH.z;e.tx=tx_;e.tz=tz;const d=Math.hypot(tx_-e.x,tz-e.z);spd=d>(seen?9:3)?5.5:0;
+  else if(e.kind==='cop'){if(G.wanted>0&&!G.jailed){const seen=e.sees;const tx_=seen?pp.x:SEARCH.x,tz=seen?pp.z:SEARCH.z;e.tx=tx_;e.tz=tz;const d=Math.hypot(tx_-e.x,tz-e.z);spd=d>(seen?9:3)?4.7:0;
     if(seen&&dpl<32&&player.state!=='jail'&&!(G.immuneT>0)){e.fire-=dt;e.aim=true;if(e.fire<=0){e.fire=rand(0.6,1.3)/(1+G.wanted*0.15);const hitP=Math.random()<clamp(0.55-dpl*0.012+G.wanted*0.04,0.1,0.75);const mz=new THREE.Vector3(e.x,e.y+1.45,e.z);const tgt=pp.clone().add(new THREE.Vector3(hitP?0:rand(-2,2),1.2+(hitP?0:rand(-1,1)),hitP?0:rand(-2,2)));tracer(mz,tgt,0xff8080);SFX.shot('pistol');if(hitP)damagePlayer(rand(4,8)+G.wanted);}}else e.aim=false;
-    if(dpl<2.4&&player.state==='foot'&&player.spd<3.5&&!(G.immuneT>0)){G.arrestT=(G.arrestT||0)+dt;if(G.arrestT>1.2)busted();}}
+    if(dpl<1.9&&player.state==='foot'&&player.spd<2.2&&!(G.immuneT>0)){G.arrestNear=true;}}
    else{e.aim=false;e.t-=dt;if(e.t<=0||Math.hypot(e.tx-e.x,e.tz-e.z)<1.5){e.t=rand(4,9);e.tx=e.home[0]+rand(-15,15);e.tz=e.home[1]+rand(-15,15);}spd=1.5;}}
   if(spd>0){const a=Math.atan2(e.tx-e.x,e.tz-e.z);e.h=lerpAng(e.h,a,dt*6);e.x+=Math.sin(e.h)*spd*dt;e.z+=Math.cos(e.h)*spd*dt;e.hitWall=false;collide(e,0.45,e.y);if(e.hitWall&&e.kind==='cit'){const [a2,b2]=routePt();e.tx=a2;e.tz=b2;}}
   e.speed=spd;e.anim=e.aim?'aim':spd>4?'run':spd>0.3?'walk':(e.cheer>0?'cheer':'idle');if(e.cheer>0)e.cheer-=dt;}
  if(e.kx){e.x+=e.kx*dt;e.z+=e.kz*dt;e.kx*=1-dt*4;e.kz*=1-dt*4;if(Math.abs(e.kx)<0.1)e.kx=e.kz=0;collide(e,0.45,e.y);}
  const g=getSurfaceHeight(e.x,e.z,e.y+0.5);if(e.y>g+0.05||e.vy>0){e.vy-=20*dt;e.y+=e.vy*dt;if(e.y<g){e.y=g;e.vy=0;}}else e.y=g;
  if(dpl<160){P.anim=e.anim;poseHuman(P,dt,{speed:e.speed});}P.g.position.set(e.x,e.y,e.z);P.g.rotation.y=e.h;P.g.visible=dpl<260;}
- for(let i=PEOPLE.length-1;i>=0;i--)if(PEOPLE[i].remove){scene.remove(PEOPLE[i].P.g);const ci=COPS.indexOf(PEOPLE[i]);if(ci>=0)COPS.splice(ci,1);PEOPLE.splice(i,1);}}
+ if(G.arrestNear){G.arrestT=(G.arrestT||0)+dt;if(G.arrestT>2.0&&!G.jailed)busted();}else if(G.arrestT>0)G.arrestT=Math.max(0,G.arrestT-dt*1.5);G.arrestNear=false;
+ updNameplates();for(let i=PEOPLE.length-1;i>=0;i--)if(PEOPLE[i].remove){scene.remove(PEOPLE[i].P.g);const ci=COPS.indexOf(PEOPLE[i]);if(ci>=0)COPS.splice(ci,1);PEOPLE.splice(i,1);}}
 function lerpAng(a,b,t){return a+angDiff(b,a)*Math.min(1,t);}
 // ---------- WANTED / POLICE ----------
 const SEARCH={x:0,z:0,r:0};G.cool=0;
 function coneSees(x,z,h,range,half,px,pz){const dx=px-x,dz=pz-z,d=Math.hypot(dx,dz);if(d>range)return false;return Math.abs(angDiff(Math.atan2(dx,dz),h))<half;}
-function witnessed(p){for(const e of COPS){if(e.dead)continue;if(coneSees(e.x,e.z,e.h,35,0.7,p.x,p.z))return true;}for(const V of VEH){if(V.type==='police'&&V.ai&&!V.dead&&coneSees(V.x,V.z,V.h,45,0.6,p.x,p.z))return true;}return false;}
+function witnessed(p){for(const e of COPS){if(e.dead)continue;if(coneSees(e.x,e.z,e.h,28,0.58,p.x,p.z))return true;}for(const V of VEH){if(V.type==='police'&&V.ai&&!V.dead&&coneSees(V.x,V.z,V.h,36,0.5,p.x,p.z))return true;}return false;}
 function crime(lvl,p,loud,copAttack){if(G.jailed)return;let seen=witnessed(player.pos)||witnessed(p);if(!seen&&loud){for(const e of COPS){if(!e.dead&&Math.hypot(e.x-p.x,e.z-p.z)<70){seen=true;break;}}}
  if(!seen&&copAttack)seen=true;if(!seen)return;const before=G.wanted;G.wanted=Math.min(5,Math.max(G.wanted,lvl)+(G.wanted>0?(G.heat=(G.heat||0)+lvl)>=4?(G.heat=0,1):0:0));if(G.wanted<1)G.wanted=1;
  SEARCH.x=player.pos.x;SEARCH.z=player.pos.z;G.cool=0;if(G.wanted>before){toast('🚨 수배 ★'+G.wanted+' — 경찰이 쫓아옵니다!',1.8);}}
 const CRUISERS=[];
+// 플레이어(또는 카메라)가 바라보는 앞쪽 시야 안에 증원이 갑자기 튀어나오지 않도록 검사
+function spawnInFront(x,z){const pp=player.pos;const fh=player.veh?player.veh.h:player.h;const a=Math.atan2(x-pp.x,z-pp.z);return Math.abs(angDiff(a,fh))<1.15||Math.abs(angDiff(a,camYaw+Math.PI))<1.0;}
 function updWanted(dt){const pp=player.pos;SEARCH.r=G.wanted?50+G.wanted*25:0;let seen=false;
- for(const e of COPS){e.sees=!e.dead&&coneSees(e.x,e.z,e.h,35,0.7,pp.x,pp.z);if(G.wanted&&!e.dead&&Math.hypot(e.x-pp.x,e.z-pp.z)<9)e.sees=true;if(e.sees)seen=true;}
- for(const V of CRUISERS){if(!V.dead&&coneSees(V.x,V.z,V.h,45,0.6,pp.x,pp.z))seen=true;}
- if(G.wanted>0&&!G.jailed){if(seen){SEARCH.x=pp.x;SEARCH.z=pp.z;G.cool=0;}else if(Math.hypot(pp.x-SEARCH.x,pp.z-SEARCH.z)>SEARCH.r){G.cool+=dt;if(G.cool>=8){G.wanted=0;G.cool=0;banner('수배 해제!','경찰의 수색 영역을 벗어났사옵니다 +₩10,000','#7dff8a',2.2);addCash(10000);}}else G.cool=Math.max(0,G.cool-dt*0.3);
+ for(const e of COPS){e.sees=!e.dead&&coneSees(e.x,e.z,e.h,28,0.58,pp.x,pp.z);if(G.wanted&&!e.dead&&Math.hypot(e.x-pp.x,e.z-pp.z)<6.5)e.sees=true;if(e.sees)seen=true;}
+ for(const V of CRUISERS){if(!V.dead&&coneSees(V.x,V.z,V.h,36,0.5,pp.x,pp.z))seen=true;}
+ if(G.wanted>0&&!G.jailed){if(seen){SEARCH.x=pp.x;SEARCH.z=pp.z;G.cool=0;}else{G.cool+=dt*(Math.hypot(pp.x-SEARCH.x,pp.z-SEARCH.z)>SEARCH.r?1:0.6);if(G.cool>=5.5){G.wanted=0;G.cool=0;banner('수배 해제!','경찰의 수색 영역을 벗어났사옵니다 +₩10,000','#7dff8a',2.2);addCash(10000);}}
   // reinforce: officers
-  const want=4+G.wanted*2;if(COPS.filter(c=>!c.dead).length<want&&Math.random()<dt*0.8){const a=rand(0,TAU),r=rand(60,90);const x=clamp(pp.x+Math.cos(a)*r,-480,480),z=clamp(pp.z+Math.sin(a)*r,-480,480);if(terrain(x,z)<20)spawnCop(x,z);}
-  const wc=G.wanted>=2?Math.min(4,G.wanted-1):0;if(CRUISERS.filter(c=>!c.dead).length<wc&&Math.random()<dt*0.5){const a=rand(0,TAU);const x=clamp(pp.x+Math.cos(a)*110,-480,480),z=clamp(pp.z+Math.sin(a)*110,-480,480);if(terrain(x,z)<5){const V=buildVehicle('police',x,z,0);V.ai={chase:true,cop:true};V.aiIn={f:0,s:0};V.driver='ai';V.h=Math.atan2(pp.x-x,pp.z-z);CRUISERS.push(V);}}}
+  const want=4+G.wanted*2;if(COPS.filter(c=>!c.dead).length<want&&Math.random()<dt*0.8){const a=rand(0,TAU),r=rand(85,120);const x=clamp(pp.x+Math.cos(a)*r,-480,480),z=clamp(pp.z+Math.sin(a)*r,-480,480);if(terrain(x,z)<20&&!spawnInFront(x,z))spawnCop(x,z);}
+  const wc=G.wanted>=2?Math.min(4,G.wanted-1):0;if(CRUISERS.filter(c=>!c.dead).length<wc&&Math.random()<dt*0.5){const a=rand(0,TAU);const x=clamp(pp.x+Math.cos(a)*140,-480,480),z=clamp(pp.z+Math.sin(a)*140,-480,480);if(terrain(x,z)<5&&!spawnInFront(x,z)){const V=buildVehicle('police',x,z,0);V.ai={chase:true,cop:true};V.aiIn={f:0,s:0};V.driver='ai';V.h=Math.atan2(pp.x-x,pp.z-z);CRUISERS.push(V);}}}
  for(const V of CRUISERS){if(V.dead||!V.ai)continue;const tx_=seen?pp.x:SEARCH.x,tz=seen?pp.z:SEARCH.z;if(G.wanted===0||G.jailed){V.aiIn.f=0.3;V.aiIn.s=0;continue;}const a=Math.atan2(tx_-V.x,tz-V.z);const da=angDiff(a,V.h);const d=Math.hypot(tx_-V.x,tz-V.z);
-  V.aiIn.s=clamp(-da*2,-1,1);V.aiIn.f=d>8?1:0.2;if(V.hitWall){V.stuck=(V.stuck||0)+dt;}if(V.stuck>1.5){V.aiIn.f=-1;V.stuck-=dt*2;}
+  V.aiIn.s=clamp(-da*2,-1,1);V.aiIn.f=d>8?(Math.abs(V.spd)>30?-0.4:0.8):0.2;if(V.hitWall){V.stuck=(V.stuck||0)+dt;}if(V.stuck>1.5){V.aiIn.f=-1;V.stuck-=dt*2;}
   const pd=Math.hypot(pp.x-V.x,pp.z-V.z);if(pd<3.2&&Math.abs(V.spd)>8){if(player.state==='foot'){damagePlayer(Math.abs(V.spd)*0.8,true);player.vy=6;}else if(player.veh){player.veh.spd*=0.4;player.veh.hp-=8;addShake(0.4);}V.spd*=0.3;}
   if(G.wanted>=3&&pd<30&&seen){V.fire=(V.fire||0)-dt;if(V.fire<=0){V.fire=0.5;tracer(new THREE.Vector3(V.x,V.y+1.5,V.z),pp.clone().add(new THREE.Vector3(rand(-1.5,1.5),1.2,rand(-1.5,1.5))),0xff8080);SFX.shot('rifle');if(Math.random()<0.35)damagePlayer(5);}}}
  // pedestrians hit by player vehicle
