@@ -11,10 +11,10 @@ function prepCharTpl(g){g.scene.updateMatrixWorld(true);const J={},meshes=[];
   if(mt.name==='lens'){mt.envMapIntensity=0.5;mt.side=THREE.DoubleSide;}
   return {geo,mat:mt,names:m.skeleton.bones.map(b=>b.name)};})};}
 const CHAR_READY=new Promise((res,rej)=>{const L=new TX.GLTFLoader();const ks=Object.keys(GLB_FILES);let n=0;
- const prog=()=>{if(window.__charProg)window.__charProg(n,ks.length);};
- ks.forEach(k=>L.load('models/'+GLB_FILES[k]+'.glb',g=>{CHAR_TPL[k]=prepCharTpl(g);n++;prog();if(n===ks.length)res();},undefined,e=>{n++;prog();rej(e);}));});
+ const prog=()=>{window.__charN=n;window.__charT=ks.length;if(window.__charProg)window.__charProg(n,ks.length);};
+ ks.forEach(k=>L.load('models/'+GLB_FILES[k]+'.glb',g=>{CHAR_TPL[k]=prepCharTpl(g);n++;prog();if(n===ks.length)res();},undefined,e=>{n++;prog();if(n===ks.length)res();}));});
 const _V0=new THREE.Vector3();const _cyl=(rt,rb,h,s)=>new THREE.CylinderGeometry(rt,rb,h,s||14);
-function makeHuman(o){o=o||{};const T=CHAR_TPL[o.tpl||'cit_m'];const P={g:new THREE.Group(),o,ph:Math.random()*10,anim:'idle',meshes:[],ownMats:[]};const root=new THREE.Group();root.scale.setScalar(o.scale||1);P.g.add(root);P.root=root;
+function makeHuman(o){o=o||{};const T=CHAR_TPL[o.tpl||'cit_m']||CHAR_TPL['cit_m']||CHAR_TPL[Object.keys(CHAR_TPL)[0]];const P={g:new THREE.Group(),o,ph:Math.random()*10,anim:'idle',meshes:[],ownMats:[]};const root=new THREE.Group();root.scale.setScalar(o.scale||1);P.g.add(root);P.root=root;if(!T)return P;
  const J=T.J,BN={};const bone=(n,par)=>{const b=new THREE.Bone();b.name=n;b.position.copy(J[n]).sub(par?J[par.name]:_V0);(par||root).add(b);BN[n]=b;return b;};
  const hips=bone('hips',null),torso=bone('torso',hips),neck=bone('neck',torso);P.hips=hips;P.torso=torso;P.neck=neck;P.head=neck;
  P.arms=[];P.legs=[];for(const s of['R','L']){const sh=bone('sh_'+s,torso),el=bone('el_'+s,sh);const grip=new THREE.Object3D();grip.position.set(0,-0.42,0.01);el.add(grip);P.arms.push({sh,el,grip});
