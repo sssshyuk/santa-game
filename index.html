@@ -91,10 +91,21 @@ body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transf
 @media (max-width:560px){#tl{max-width:27vw}#tl .panel{max-width:100%}#cash{font-size:15px}#bl{width:40vw;left:53%;top:6px;padding:4px 6px}.hv{min-width:56px;font-size:10px}.hrow .bar{height:10px}#tl .panel{padding:4px 6px}#mm{width:88px!important;height:88px!important}#bc{top:116px}#mission{font-size:11px}}
 /* 가로 모바일(낮은 화면): 우상단 미니맵·무기 알약과 우하단 달리기 버튼이 겹치지 않도록 축소/재배치 */
 @media (max-height:520px) and (orientation:landscape){#mm{width:104px!important;height:104px!important}#stars{font-size:20px}#bc{top:150px;padding:3px 8px}#weap{font-size:13px}#veh{font-size:11px!important}#tbtns{bottom:10px;right:10px}#tbtns button.spr{bottom:92px}#tbtns button.ctx{bottom:84px}#prompt{bottom:84px}}
+
+/* === 인스타 프로필·하이라이트 === */
+.pf{width:96px;height:96px;border-radius:50%;padding:4px;background:var(--ig-grad);box-shadow:0 8px 30px rgba(220,39,67,.5);margin-bottom:10px}
+.pf span{display:flex;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a2a6a,#1a1030);align-items:center;justify-content:center;font-size:52px;border:3px solid #fff}
+.uname{font-weight:800;font-size:17px;letter-spacing:.3px}
+.ubio{opacity:.78;font-size:13px;margin-top:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.chip{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.prof{display:flex;gap:10px;align-items:center}
+.pf-sm{width:46px;height:46px;border-radius:50%;padding:2px;background:var(--ig-grad);flex:none}
+.pf-sm span{display:flex;width:100%;height:100%;border-radius:50%;background:#2a1a3a;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(255,255,255,.85)}
 </style></head><body>
 <div id="game"></div>
 <div id="hud">
- <div id="tl"><div class="panel"><div id="cash">₩100,000</div><div id="mission">🎁 선물 배달 0/10</div></div></div>
+ <div id="tl"><div class="panel"><div class="prof"><div class="pf-sm"><span>🎅</span></div><div><div id="cash">₩100,000</div><div id="mission">🎁 선물 배달 0/10</div></div></div></div></div>
  <div id="topbtn"><button id="bAtmo">🌌 오로라 밤</button><button id="bMute">🔊</button><button id="bQual">✨ 고화질</button></div>
  <div id="tr"><canvas id="mm" width="360" height="360"></canvas><div id="stars"></div><div id="cool"><i></i></div></div>
  <div id="bl" class="panel">
@@ -115,7 +126,8 @@ body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transf
   <button data-k="fire" class="fire">🔫<br>발사</button><button data-k="jump" class="jump">⬆️<br>점프</button><button data-k="sprint" class="spr">🏃<br>달리기</button><button data-k="ctx" class="ctx idle">⚡</button>
  </div></div>
 <div id="modal"><div class="box"><h2>🎅 산타 무기고 &amp; 상점</h2><div id="items"></div><div class="item" id="mclose" style="justify-content:center">닫기 (B)</div></div></div>
-<div id="title"><h1>산타 전하의 선물 대작전 3D</h1><div style="font-size:18px;font-weight:800;color:#ffd23f">GTA 에디션 — 설산·스키·스카이다이빙·경찰 추격</div>
+<div id="title"><div class="pf"><span>🎅</span></div><div class="uname">@santa_royal</div><div class="ubio">산타 전하 · 크리스마스 마을 공식 계정</div><h1>산타 전하의 선물 대작전 3D</h1><div style="font-size:18px;font-weight:800;color:#ffd23f">GTA 에디션 — 설산·스키·스카이다이빙·경찰 추격</div>
+<div class="chips"><span class="chip">❄️ 설산</span><span class="chip">🎿 스키</span><span class="chip">🪂 스카이다이빙</span><span class="chip">🚓 경찰 추격</span><span class="chip">🎁 선물 배달</span></div>
 <p>WASD 이동 · 마우스 시점(클릭하면 고정) / Q·E 회전 · 좌클릭 사격 · 1~6 무기 · Space 점프/낙하산/상승 · Shift 질주/수직강하/하강/니트로 · R 탑승/하차 · E 선물 · F 포옹 · G 뽀뽀 · B 상점 · X 낙하산 분리 · V 패러글라이더 · T 날씨 · M 지도 · P 화질<br>
 탈것: 사이버트럭(전기) · 오토바이 · 자전거 · 경찰차 · 택시 · 헬리콥터 · 루돌프 썰매 · 로켓 · 패러글라이더 · 스키 · 스노보드 · 백마</p>
 <button id="start">게임 시작</button><div id="loadstate" style="margin-top:10px;font-size:14px;font-weight:700;color:#ffd23f">⏳ 에셋 로딩 중…</div></div>
