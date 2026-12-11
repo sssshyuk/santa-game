@@ -44,23 +44,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:-a
 .hidden{display:none!important}
 #topbtn{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
 #topbtn button,.mbtn{pointer-events:auto;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;font-size:14px;padding:6px 12px;font-weight:700;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.3)}#topbtn button:hover,.mbtn:hover{border-color:#ff7ad1}
-#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:8;pointer-events:auto}
-#modal .box{width:min(440px,92vw);background:linear-gradient(160deg,#1d1236,#0f1a2e);border:2px solid #ff3b9d;border-radius:18px;padding:16px;color:#fff;box-shadow:0 0 40px #ff3b9d88}
-#modal h2{margin:0 0 10px;color:#ff7ad1;text-shadow:0 0 12px #ff3b9d}
-.item{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;margin:6px 0;border-radius:10px;background:rgba(255,255,255,.07);cursor:pointer;font-weight:700}
-.item:hover{background:rgba(255,255,255,.16)}.item span{color:#7dff8a}
+#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:8;pointer-events:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#modal .box{width:min(440px,92vw);background:linear-gradient(#1d1236,#1d1236) padding-box,var(--ig-grad) border-box;border:2px solid transparent;border-radius:20px;padding:16px;color:#fff;box-shadow:0 12px 40px rgba(220,39,67,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#modal h2{margin:0 0 10px;background:linear-gradient(90deg,#f09433,#dc2743,#bc1888);-webkit-background-clip:text;background-clip:text;color:transparent}
+.item{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;margin:6px 0;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);cursor:pointer;font-weight:700}
+.item:hover{background:rgba(255,255,255,.16);border-color:#ff7ad1}.item span{color:#7dff8a}
 #touch{position:fixed;inset:0;pointer-events:none;z-index:5}
-#joy{position:absolute;left:20px;bottom:30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);pointer-events:auto}
-#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.5)}
+#joy{position:absolute;left:20px;bottom:30px;width:140px;height:140px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10)) padding-box,var(--ig-grad) border-box;border:2px solid transparent;pointer-events:auto;box-shadow:0 0 0 3px rgba(255,255,255,.15),0 8px 24px rgba(0,0,0,.4)}
+#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:var(--ig-grad);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(220,39,67,.55)}
 #tbtns{position:absolute;right:10px;bottom:20px;display:grid;grid-template-columns:repeat(4,58px);gap:7px;pointer-events:auto}
-#tbtns button{width:58px;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,30,.55);color:#fff;font-size:12px;font-weight:800;padding:0}
-#tbtns button.fire{background:rgba(220,40,60,.7)}
+#tbtns button{width:58px;height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:800;padding:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#tbtns button.fire{background:var(--ig-grad);box-shadow:0 6px 20px rgba(220,39,67,.55)}
 #wbar{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);display:flex;gap:4px;pointer-events:auto}
-#wbar button{border:1px solid rgba(255,255,255,.3);background:rgba(10,14,30,.6);color:#fff;border-radius:8px;font-size:18px;width:40px;height:34px;padding:0}
-#wbar button.on{background:#ff3b5c;border-color:#fff}
+#wbar button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-radius:12px;font-size:18px;width:40px;height:34px;padding:0}
+#wbar button.on{background:var(--ig-grad);border-color:#fff;box-shadow:0 4px 16px rgba(220,39,67,.55)}
 #jail{position:absolute;left:50%;top:60%;transform:translateX(-50%);display:none;gap:10px;pointer-events:auto;flex-direction:column;align-items:center}
-#jail button{font-size:17px;font-weight:900;padding:10px 18px;border-radius:12px;border:0;color:#fff;background:#c0392b}
-#jail button+button{background:#2d7bff}
+#jail button{font-size:17px;font-weight:900;padding:10px 22px;border-radius:999px;border:0;color:#fff;background:var(--ig-grad);box-shadow:0 8px 24px rgba(220,39,67,.5)}
+#jail button+button{background:linear-gradient(135deg,#2d7bff,#00c2ff);box-shadow:0 8px 24px rgba(45,123,255,.45)}
 
 /* === top-edge GTA HUD === */
 #bl{position:absolute;left:50%;top:8px;bottom:auto;transform:translateX(-50%);width:min(380px,34vw);padding:6px 10px 8px;background:linear-gradient(180deg,rgba(8,10,20,.82),rgba(14,16,30,.62));border:1px solid rgba(210,220,240,.35);box-shadow:0 4px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);pointer-events:none}
@@ -77,14 +77,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:-a
 #wcycle{display:none}
 body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);pointer-events:auto;border:1px solid rgba(210,220,240,.45);background:rgba(10,14,30,.7);color:#fff;border-radius:18px;font-size:14px;font-weight:900;padding:6px 16px}
 /* === minimal touch controls === */
-#joy{position:absolute;left:0;top:0;width:140px;height:140px;display:none;opacity:0;transition:opacity .18s;pointer-events:none;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.35)}
+#joy{position:absolute;left:0;top:0;width:140px;height:140px;display:none;opacity:0;transition:opacity .18s;pointer-events:none;background:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10)) padding-box,var(--ig-grad) border-box;border:2px solid transparent;box-shadow:0 0 0 3px rgba(255,255,255,.15),0 8px 24px rgba(0,0,0,.4)}
 #tbtns{right:14px;bottom:18px;display:block;width:230px;height:210px;pointer-events:none}
-#tbtns button{position:absolute;pointer-events:auto;border-radius:50%;width:64px;height:64px;font-size:13px;line-height:1.1;border:2px solid rgba(255,255,255,.4);background:rgba(10,14,30,.6);box-shadow:0 3px 12px rgba(0,0,0,.5)}
-#tbtns button.fire{width:86px;height:86px;right:0;bottom:0;font-size:17px;background:radial-gradient(circle at 35% 30%,rgba(255,90,110,.9),rgba(190,25,45,.8))}
+#tbtns button{position:absolute;pointer-events:auto;border-radius:50%;width:64px;height:64px;font-size:13px;line-height:1.1;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 3px 12px rgba(0,0,0,.5)}
+#tbtns button.fire{width:86px;height:86px;right:0;bottom:0;font-size:17px;background:radial-gradient(circle at 35% 30%,#f09433,rgba(220,39,67,.9) 55%,rgba(188,24,136,.9));box-shadow:0 8px 26px rgba(220,39,67,.6)}
 #tbtns button.jump{right:100px;bottom:8px}
 #tbtns button.spr{right:8px;bottom:100px}
 #tbtns button.spr.on{background:linear-gradient(135deg,#ffb300,#ff7a00);color:#111;border-color:#fff;box-shadow:0 0 18px #ffd23f}
-#tbtns button.ctx{right:106px;bottom:92px;width:76px;height:76px;background:rgba(20,60,120,.72);font-size:12px}
+#tbtns button.ctx{right:106px;bottom:92px;width:76px;height:76px;background:linear-gradient(135deg,rgba(45,123,255,.85),rgba(188,24,136,.75));font-size:12px;box-shadow:0 6px 20px rgba(45,123,255,.45)}
 #tbtns button.ctx.idle{opacity:.0;pointer-events:none}
 #tbtns button[data-k="up"],#tbtns button[data-k="down"],#tbtns button[data-k="boost"],#tbtns button[data-k="enter"],#tbtns button[data-k="weapon"],#tbtns button[data-k="shop"],#tbtns button[data-k="gift"],#tbtns button[data-k="hug"],#tbtns button[data-k="kiss"],#tbtns button[data-k="cut"]{display:none}
 @media (max-width:900px){#bl{width:min(300px,36vw)}#mm{width:130px!important;height:130px!important}#bc{top:156px}#cash{font-size:19px}}
