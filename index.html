@@ -102,6 +102,19 @@ body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transf
 .prof{display:flex;gap:10px;align-items:center}
 .pf-sm{width:46px;height:46px;border-radius:50%;padding:2px;background:var(--ig-grad);flex:none}
 .pf-sm span{display:flex;width:100%;height:100%;border-radius:50%;background:#2a1a3a;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(255,255,255,.85)}
+
+/* === 시작화면 로딩 바·스크롤 === */
+#title{overflow-y:auto}
+.title-inner{margin:auto;width:100%;max-width:780px;display:flex;flex-direction:column;align-items:center;padding:20px 0}
+#loadbox{width:min(430px,92vw);margin-top:16px;background:rgba(0,0,0,.4);border:1px solid var(--glass-brd);border-radius:18px;padding:14px 16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#ffd23f;margin:0 auto 8px;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loadbar{height:14px;border-radius:999px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+#loadfill{display:block;height:100%;width:0%;background:var(--ig-grad);transition:width .25s}
+#loadpct{font-weight:900;font-size:16px;margin-top:8px;color:#ffd23f}
+#start.loading{animation:none;background:linear-gradient(135deg,#5a5a6e,#888);box-shadow:none}
+#retry{display:none;margin-top:10px;font-size:16px;font-weight:900;padding:10px 28px;border-radius:999px;border:0;background:var(--ig-grad);color:#fff;cursor:pointer}
+.ver{font-size:11px;opacity:.55;margin-top:12px}
 </style></head><body>
 <div id="game"></div>
 <div id="hud">
@@ -126,19 +139,22 @@ body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transf
   <button data-k="fire" class="fire">🔫<br>발사</button><button data-k="jump" class="jump">⬆️<br>점프</button><button data-k="sprint" class="spr">🏃<br>달리기</button><button data-k="ctx" class="ctx idle">⚡</button>
  </div></div>
 <div id="modal"><div class="box"><h2>🎅 산타 무기고 &amp; 상점</h2><div id="items"></div><div class="item" id="mclose" style="justify-content:center">닫기 (B)</div></div></div>
-<div id="title"><div class="pf"><span>🎅</span></div><div class="uname">@santa_royal</div><div class="ubio">산타 전하 · 크리스마스 마을 공식 계정</div><h1>산타 전하의 선물 대작전 3D</h1><div style="font-size:18px;font-weight:800;color:#ffd23f">GTA 에디션 — 설산·스키·스카이다이빙·경찰 추격</div>
+<div id="title"><div class="title-inner"><div class="pf"><span>🎅</span></div><div class="uname">@santa_royal</div><div class="ubio">산타 전하 · 크리스마스 마을 공식 계정</div><h1>산타 전하의 선물 대작전 3D</h1><div style="font-size:18px;font-weight:800;color:#ffd23f">GTA 에디션 — 설산·스키·스카이다이빙·경찰 추격</div>
 <div class="chips"><span class="chip">❄️ 설산</span><span class="chip">🎿 스키</span><span class="chip">🪂 스카이다이빙</span><span class="chip">🚓 경찰 추격</span><span class="chip">🎁 선물 배달</span></div>
 <p>WASD 이동 · 마우스 시점(클릭하면 고정) / Q·E 회전 · 좌클릭 사격 · 1~6 무기 · Space 점프/낙하산/상승 · Shift 질주/수직강하/하강/니트로 · R 탑승/하차 · E 선물 · F 포옹 · G 뽀뽀 · B 상점 · X 낙하산 분리 · V 패러글라이더 · T 날씨 · M 지도 · P 화질<br>
 탈것: 사이버트럭(전기) · 오토바이 · 자전거 · 경찰차 · 택시 · 헬리콥터 · 루돌프 썰매 · 로켓 · 패러글라이더 · 스키 · 스노보드 · 백마</p>
-<button id="start">게임 시작</button><div id="loadstate" style="margin-top:10px;font-size:14px;font-weight:700;color:#ffd23f">⏳ 에셋 로딩 중…</div></div>
+<button id="start">게임 시작</button><div id="loadbox"><div class="spin" id="loadspin"></div><div id="loadbar"><i id="loadfill"></i></div><div id="loadpct">0% · 0/14</div><div id="loadstate" style="margin-top:10px;font-size:14px;font-weight:700;color:#ffd23f">⏳ 캐릭터·텍스처 로딩 중…</div><button id="retry" onclick="location.reload()">🔄 새로고침</button></div><div class="ver">v2026.12.12 · 타이틀 리뉴얼</div></div></div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
 <script src="js/core.js"></script><script src="js/audio.js"></script><script src="js/textures.js"></script>
 <script src="js/world.js"></script><script src="js/GLTFLoader.js"></script><script src="js/characters.js"></script><script src="js/vehicles.js"></script>
 <script>
 // 로딩 먼저, 그다음 시작: GLB 14종 + 텍스처 프리로드가 끝나야 combat/main을 불러 게임 루프 시작
-const _st=document.getElementById('start'),_ls=document.getElementById('loadstate');
-_st.style.opacity=.45;_st.style.pointerEvents='none';
-window.__charProg=(n,t)=>{_ls.textContent='⏳ 캐릭터 로딩 중… '+n+'/'+t;};
-Promise.all([CHAR_READY,typeof TEX_READY==='function'?TEX_READY():Promise.resolve()]).then(()=>{const a=document.createElement('script');a.src='js/combat.js';a.onload=()=>{const b=document.createElement('script');b.src='js/main.js';document.body.appendChild(b);};document.body.appendChild(a);_ls.textContent='✅ 로딩 완료 — 게임을 시작하세요';_st.style.opacity=1;_st.style.pointerEvents='auto';}).catch(e=>{console.error('캐릭터 GLB 로드 실패',e);_ls.textContent='❌ 로딩 실패 — 새로고침해 주세요';});
+const _st=document.getElementById('start'),_ls=document.getElementById('loadstate'),_lf=document.getElementById('loadfill'),_lp=document.getElementById('loadpct'),_sp=document.getElementById('loadspin'),_rt=document.getElementById('retry');
+_st.style.opacity=.45;_st.style.pointerEvents='none';_st.classList.add('loading');_st.textContent='로딩 중…';
+const _bar=p=>{_lf.style.width=p+'%';};
+const _pct=(n,t)=>{const pc=Math.round(n/t*90);_lp.textContent=pc+'% · '+n+'/'+t;_bar(pc);};
+window.__charProg=(n,t)=>{_ls.textContent='⏳ 캐릭터 로딩 중… '+n+'/'+t;_pct(n,t);};
+if(window.__charN!==undefined&&window.__charT!==undefined)_pct(window.__charN,window.__charT);
+Promise.all([CHAR_READY,typeof TEX_READY==='function'?TEX_READY():Promise.resolve()]).then(()=>{const a=document.createElement('script');a.src='js/combat.js';a.onload=()=>{const b=document.createElement('script');b.src='js/main.js';document.body.appendChild(b);};document.body.appendChild(a);_bar(100);_lp.textContent='100% · 14/14';_ls.textContent='✅ 로딩 완료 — 게임을 시작하세요';_sp.style.display='none';_st.style.opacity=1;_st.style.pointerEvents='auto';_st.classList.remove('loading');_st.textContent='게임 시작';}).catch(e=>{console.error('캐릭터 GLB 로드 실패',e);_ls.textContent='❌ 로딩 실패 — 아래 새로고침을 눌러주세요';_sp.style.display='none';_rt.style.display='inline-block';});
 </script>
 </body></html>
