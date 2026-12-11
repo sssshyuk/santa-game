@@ -91,6 +91,7 @@ function poseHuman(P,dt,st){P.ph+=dt*(st.speed?Math.min(12,2+st.speed*1.7):2);co
  let ny2=0,breathe=0;if(a==='idle'){breathe=Math.sin(t*1.6)*0.012;ny2=Math.sin(t*0.37)>0.85?Math.sin(t*0.9)*0.5:0;P.hips.position.x=Math.sin(t*0.5)*0.025;}else P.hips.position.x*=0.9;
  if(a==='walk'||a==='run'){P.torso.rotation.y=Math.sin(t)*(a==='run'?0.18:0.1);P.hips.rotation.y=-Math.sin(t)*0.08;}else P.hips.rotation.y*=0.85;
  const k=P.snap?1:Math.min(1,dt*12);P.snap=false;const LR=(o,ax,v)=>{o.rotation[ax]=lerp(o.rotation[ax],v,k);};
+ if(a==='run')tx+=st.sprint?0.22:0.12;
  if(a!=='swing'&&a!=='walk'&&a!=='run')P.torso.rotation.y=lerp(P.torso.rotation.y,0,k);if(a!=='ride'){LR(L[0].hp,'z',0);LR(L[1].hp,'z',0);}
  LR(A[0].sh,'x',la[0]);LR(A[0].sh,'y',la[1]);LR(A[0].sh,'z',la[2]);LR(A[1].sh,'x',ra[0]);LR(A[1].sh,'y',ra[1]);LR(A[1].sh,'z',ra[2]);LR(A[0].el,'x',le);LR(A[1].el,'x',re);
  LR(L[0].hp,'x',ll);LR(L[1].hp,'x',rl);LR(L[0].kn,'x',lk);LR(L[1].kn,'x',rk);P.hips.position.y=lerp(P.hips.position.y,hipY,k);LR(P.torso,'x',tx);
