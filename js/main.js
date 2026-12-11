@@ -39,10 +39,18 @@ function enterVehicle(V){if(V.type==='rocket'&&G.delivered<10&&!G.rocketUnlocked
  player.P.anim=V.S.anim||'drive';const g=player.P.arms[1].grip;g.visible=false;if(V.type==='rocket'){V.rstate='count';V.rt=3;toast('🚀 카운트다운 3… 2… 1…',2.5);}if(V.type==='horse')SFX.neigh();
  if(V.S.cls==='ski'){toast(V.type==='ski'?'⛷️ 스키 장착! W 밀기 · A/D 카빙 · Space 점프':'🏂 스노보드 장착! A/D 카빙 · Space 점프',2.4);}else toast(V.name+' 탑승! (R: 하차)',1.4);}
 function exitVehicle(force){const V=player.veh;if(!V)return;scene.add(player.P.g);player.P.g.visible=true;player.P.arms[1].grip.visible=true;V.driver=null;player.veh=null;
- const gnd=getSurfaceHeight(V.x,V.z,V.y+1);const high=V.y-gnd>8;player.h=V.h;
- if(high){player.pos.set(V.x+Math.cos(V.h)*2,V.y-1,V.z-Math.sin(V.h)*2);player.state='sky';player.vy=Math.min(V.vy||0,0);player.vx=Math.sin(V.h)*V.spd*0.5;player.vz=Math.cos(V.h)*V.spd*0.5;toast('🪂 스카이다이빙! Space 낙하산 · Shift 수직강하 · V 패러글라이더',2.6);SFX.pop();
+ const gnd=getSurfaceHeight(V.x,V.z,V.y+1);const fly=V.S.cls==='heli'||V.S.cls==='sleigh'||V.S.cls==='rocket';const agl=V.y-gnd;const high=fly?agl>4:agl>8;player.h=V.h;
+ if(high){player.pos.set(V.x+Math.cos(V.h)*2,V.y-1,V.z-Math.sin(V.h)*2);player.state='sky';player.vy=Math.min(V.vy||0,0);player.vx=Math.sin(V.h)*V.spd*0.5;player.vz=Math.cos(V.h)*V.spd*0.5;toast(fly?'🪂 다이빙! 자유낙하 중 — Space(또는 F) 낙하산 펼치기 · Shift 수직강하 · V 패러글라이더':'🪂 스카이다이빙! Space 낙하산 · Shift 수직강하 · V 패러글라이더',2.6);
+  if(fly&&V.type!=='rocket'){V.bailLand=true;V.spd*=0.3;}
+  player.bailLock=0.7;SFX.pop();
   if(V.type==='rocket'){V.rstate='gone';V.rt=18;}}
  else{player.pos.set(V.x+Math.cos(V.h)*(V.S.r+0.6),gnd,V.z-Math.sin(V.h)*(V.S.r+0.6));if(V.S.cls==='ski'){player.pos.set(V.x,V.y,V.z);V.x+=Math.cos(V.h)*1.2;V.z-=Math.sin(V.h)*1.2;}player.state='foot';player.vy=0;if(V.type==='rocket'){V.rstate='pad';}}}
+// 하늘 탈 것(헬기·썰매·로켓) 공중 여부 / 패러글라이딩 중 다이빙
+function vehAGL(V){return V.y-getSurfaceHeight(V.x,V.z,V.y+1);}
+function airborneVeh(){const V=player.veh;return !!(V&&(V.S.cls==='heli'||V.S.cls==='sleigh'||(V.S.cls==='rocket'&&V.rstate!=='pad'))&&vehAGL(V)>4);}
+function bailFromGlide(){const p=player;if(p.state!=='glide')return;wing.visible=false;const agl=p.pos.y-getSurfaceHeight(p.pos.x,p.pos.z,p.pos.y+0.4);
+ if(agl>4){p.state='sky';p.vy=Math.min(p.vy||0,-2);p.vx=Math.sin(p.h)*p.spd;p.vz=Math.cos(p.h)*p.spd;p.bailLock=0.7;toast('🪂 다이빙! 자유낙하 중 — Space(또는 F) 낙하산 펼치기 · Shift 수직강하',2.6);SFX.pop();}
+ else{p.state='foot';p.vy=0;p.spd=0;}}
 function startGlide(){if(player.state==='foot'){player.pos.set(DECK.x0-1.5,MT.PK+1.5,(DECK.z0+DECK.z1)/2);player.h=-Math.PI/2;}player.state='glide';player.spd=11;player.vy=0;wing.visible=true;chute.visible=false;toast('🪂 패러글라이딩! A/D 선회 · W 가속 · S 감속 · 상승기류를 찾으시옵소서',3);SFX.pop();}
 // ---------- interactions ----------
 function nearestPerson(r,filter){let b=null,bd=r;for(const e of PEOPLE){if(e.dead||e.inVeh||(filter&&!filter(e)))continue;const d=Math.hypot(e.x-player.pos.x,e.z-player.pos.z);if(d<bd){bd=d;b=e;}}return b;}
@@ -90,7 +98,8 @@ function updPlayer(dt){const p=player,P=p.P;if(G.dead){P.anim='fall';poseHuman(P
  else if(p.state==='sky'){const dive=pIn.down;const term=dive?-88:-54;p.vy=Math.max(term,p.vy-9.8*dt*(p.vy<term?-2:1));if(p.vy<term)p.vy=lerp(p.vy,term,dt*2);const hs=dive?5:16;p.vx=lerp(p.vx||0,mx*hs,dt*1.5);p.vz=lerp(p.vz||0,mz*hs,dt*1.5);
   p.pos.x+=p.vx*dt;p.pos.z+=p.vz*dt;p.pos.y+=p.vy*dt;if(ml>0.1)p.h=lerpAng(p.h,Math.atan2(mx,mz),dt*3);P.anim=dive?'nosedive':'skydive';poseHuman(P,dt,{});
   for(let i=0;i<3;i++)spawnFx('wind',p.pos.clone().add(new THREE.Vector3(rand(-6,6),rand(-12,-4),rand(-6,6))),new THREE.Vector3(0,-p.vy*0.9,0),0.35);
-  if(pIn.jump){p.state='para';chute.visible=true;SFX.pop();p.vy=Math.max(p.vy,-20);p.spd=7;toast('🪂 낙하산 전개! A/D 조종 · X 분리(컷어웨이)',2);}
+  if(p.bailLock>0)p.bailLock-=dt;
+  if((pIn.jump&&!(p.bailLock>0))||keys.KeyF||keys.KeyE){keys.KeyF=false;keys.KeyE=false;p.state='para';chute.visible=true;SFX.pop();p.vy=Math.max(p.vy,-20);p.spd=7;toast('🪂 낙하산 전개! A/D 조종 · X 분리(컷어웨이)',2);p.bailLock=0;}
   if(keys.KeyV||touch.btn.cut){touch.btn.cut=false;keys.KeyV=false;startGlide();}
   if(p.pos.y<=gnd){p.pos.y=gnd;const imp=-p.vy;p.vy=0;p.state='tumble';p.tumble=1.6;damagePlayer(imp>40?100:imp*1.6,true);addShake(1);SFX.boom(false);}}
  else if(p.state==='para'||p.state==='glide'){const gl=p.state==='glide';let fwd=gl?11:7,sink=gl?1.5:4.5;if(pIn.f>0){fwd*=1.35;sink*=1.8;}if(pIn.f<0){fwd*=0.6;sink*=0.75;}
@@ -154,11 +163,14 @@ function updHUD(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;$('cash').textContent=fmt
  let pr='';if(!V&&player.state==='foot'){const nv=nearestVeh();if(nv)pr=nv.type==='rocket'&&G.delivered<10&&!G.rocketUnlocked?'🚀 로켓 잠김 — 친구 10명에게 선물 배달 후 탑승 가능 ('+G.delivered+'/10)':'R: '+(nv.type==='glider'?'패러글라이더 장착':nv.name+' 탑승')+(nv.ai?' (탈취!)':'');
   const nf=nearestPerson(3.5,e=>e.kind==='friend');if(nf)pr=(pr?pr+' · ':'')+(nf.delivered?'F 포옹 · G 뽀뽀 — '+nf.name:'E: '+nf.name+'에게 선물 🎁');if(Math.hypot(player.pos.x-POI.shop.x,player.pos.z-POI.shop.z)<12)pr=(pr?pr+' · ':'')+'B: 🛒 상점';}
  if(V&&V.S.ft==='ev'&&Math.hypot(V.x-POI.ev.x,V.z-POI.ev.z)<POI.ev.r)pr='⚡ 슈퍼차저 충전 중… 정차하시옵소서';if(V&&V.S.ft==='gas'&&Math.hypot(V.x-POI.gas.x,V.z-POI.gas.z)<POI.gas.r)pr='⛽ 주유 중… 정차하시옵소서';
- if(V&&V.type==='rocket'&&V.rstate!=='pad')pr='🚀 R: 탈출 → 스카이다이빙';$('prompt').style.display=pr?'block':'none';$('prompt').textContent=pr;}
+ if(V&&V.type==='rocket'&&V.rstate!=='pad')pr='🚀 R: 탈출 → 스카이다이빙';
+ else if(airborneVeh())pr='🪂 R: 다이빙 (공중 탈출 → 자유낙하 → Space/F 낙하산 펼치기)';
+ else if(player.state==='glide'&&player.pos.y-getSurfaceHeight(player.pos.x,player.pos.z,player.pos.y+0.4)>4)pr='🪂 R: 다이빙 (패러글라이더 탈출 → 자유낙하)';
+ else if(player.state==='sky')pr='🪂 Space 또는 F: 낙하산 펼치기 · Shift 수직강하';$('prompt').style.display=pr?'block':'none';$('prompt').textContent=pr;}
 // ---------- keys ----------
 function onKey(c){if(!G.started)return;if(c==='Space')G.jumpQ=true;if(c==='KeyM'){toggleMap();return;}if(G.shopOpen){if(c==='KeyB'||c==='Escape')closeShop();return;}
- if(c==='KeyR'){if(player.veh)exitVehicle();else if(player.state==='foot'){const v=nearestVeh();if(v)enterVehicle(v);}}
- else if(c==='KeyE')doGift();else if(c==='KeyF'&&!player.veh)doHug();else if(c==='KeyG')doKiss();else if(c==='KeyB')openShop();else if(c==='KeyT')setAtmo((G.atmo+1)%3);else if(c==='KeyP')toggleQ();
+ if(c==='KeyR'){if(player.veh)exitVehicle();else if(player.state==='glide')bailFromGlide();else if(player.state==='foot'){const v=nearestVeh();if(v)enterVehicle(v);}}
+ else if(c==='KeyE'&&player.state!=='sky')doGift();else if(c==='KeyF'&&!player.veh&&player.state!=='sky')doHug();else if(c==='KeyG')doKiss();else if(c==='KeyB')openShop();else if(c==='KeyT')setAtmo((G.atmo+1)%3);else if(c==='KeyP')toggleQ();
  else if(c.startsWith('Digit')){const n=+c.slice(5);if(n>=1&&n<=6)equip(n-1);}
  else if((c==='ShiftLeft'||c==='KeyN')&&player.veh&&player.veh.S.cls==='ground'&&G.nitro>0&&!(G.nitroT>0)){G.nitro--;G.nitroT=4;toast('🚀 니트로!',1);}
  if(G.jailed&&(c==='KeyF'||c==='Space'))hitBars();}
@@ -184,10 +196,10 @@ function updStamina(dt,moving){const p=player;const shift=!!(keys.ShiftLeft||key
 let ctxKind=null;
 function getCtx(){const p=player,V=p.veh;
  if(G.jailed)return['🔨','창살 부수기','bars'];
- if(V){if(V.type==='rocket'&&V.rstate!=='pad')return['🪂','탈출','exit'];if(V.S.cls==='ground'&&G.nitro>0&&!(G.nitroT>0))return['🚀','니트로','nitro'];return['🚪','하차','exit'];}
- if(p.state==='sky')return['🪂','낙하산','chute'];
+ if(V){if(airborneVeh())return['🪂','다이빙','exit'];if(V.type==='rocket'&&V.rstate!=='pad')return['🪂','탈출','exit'];if(V.S.cls==='ground'&&G.nitro>0&&!(G.nitroT>0))return['🚀','니트로','nitro'];return['🚪','하차','exit'];}
+ if(p.state==='sky')return['🪂','낙하산 펼치기','chute'];
  if(p.state==='para')return['✂️','낙하산 분리','cut'];
- if(p.state==='glide')return null;
+ if(p.state==='glide')return ['🪂','다이빙','gdive'];
  if(p.state!=='foot')return null;
  const nf=nearestPerson(3.5,e=>e.kind==='friend');const nv=nearestVeh();
  if(nf&&!nf.delivered)return['🎁','선물','gift'];
@@ -197,7 +209,7 @@ function getCtx(){const p=player,V=p.veh;
  return null;}
 function doCtx(){const c=getCtx();if(!c)return;const k=c[2];
  if(k==='bars')hitBars();else if(k==='exit')exitVehicle();else if(k==='nitro'){G.nitro--;G.nitroT=4;toast('🚀 니트로!',1);}
- else if(k==='chute'){G.jumpQ=true;}else if(k==='cut'){touch.btn.cut=true;}else if(k==='gift')doGift();else if(k==='enter')onKey('KeyR');else if(k==='hug')doHug();else if(k==='shop')openShop();}
+ else if(k==='chute'){G.jumpQ=true;}else if(k==='gdive'){bailFromGlide();}else if(k==='cut'){touch.btn.cut=true;}else if(k==='gift')doGift();else if(k==='enter')onKey('KeyR');else if(k==='hug')doHug();else if(k==='shop')openShop();}
 function updCtxBtn(){const b=$('bCtx');if(!b)return;const c=getCtx();ctxKind=c&&c[2];
  if(c){b.classList.remove('idle');b.innerHTML=c[0]+'<br>'+c[1];}else b.classList.add('idle');
  const j=$('bJump');if(j){const V=player.veh;j.innerHTML=player.state==='sky'?'🪂<br>낙하산':V&&(V.S.cls==='heli'||V.S.cls==='sleigh')?'⬆<br>상승':V&&V.S.cls==='ground'?'🛑<br>브레이크':'⬆️<br>점프';}

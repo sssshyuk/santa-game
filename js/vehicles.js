@@ -69,12 +69,29 @@ function buildVehicle(type,x,z,h){const S=VSPEC[type];const V={type,name:S.name,
  else if(type==='glider'){const rack=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.2,0.6),pbr('wood',1));rack.position.y=0.6;g.add(rack);const w=gliderWing();w.scale.setScalar(0.25);w.position.y=1.6;g.add(w);}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(g);V.y=getSurfaceHeight(x,z);VEH.push(V);syncV(V);return V;}
 function stripeTex(cols){return canvasTex(256,32,(x,W,H)=>{const n=cols.length*2;for(let i=0;i<n;i++){x.fillStyle=cols[i%cols.length];x.fillRect(i*W/n,0,W/n+1,H);}});}
-function gliderWing(){const g=new THREE.Group();const w=new THREE.Mesh(new THREE.CylinderGeometry(5,5,2.2,32,1,true,-1.2,2.4).rotateZ(Math.PI/2),new THREE.MeshStandardMaterial({map:stripeTex(['#ff3b5c','#ffd23f','#00c2ff','#7dff8a']),side:THREE.DoubleSide,roughness:0.6}));w.rotation.y=Math.PI/2;w.position.y=0;g.add(w);
- const lp=[];for(let i=-4;i<=4;i++){const a=i*0.27;lp.push(0,-4.6,0,Math.sin(a)*5,Math.cos(a)*5-4.8,0.6,0,-4.6,0,Math.sin(a)*5,Math.cos(a)*5-4.8,-0.6);}
- const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));const lines=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xeeeeee}));g.add(lines);w.position.y=-4.8+5;w.rotation.x=0;
- const wrap=new THREE.Group();wrap.add(g);g.position.y=4.6;return wrap;}
-function parachuteMesh(){const g=new THREE.Group();const d=new THREE.Mesh(new THREE.SphereGeometry(3.4,24,12,0,TAU,0,Math.PI*0.42),new THREE.MeshStandardMaterial({map:stripeTex(['#e01030','#ffffff','#1d5eff','#ffd23f']),side:THREE.DoubleSide,roughness:0.6}));d.scale.y=0.7;d.position.y=5.2;g.add(d);
- const lp=[];for(let i=0;i<12;i++){const a=i/12*TAU;lp.push(0,1.4,0,Math.cos(a)*3.15,5.2+0.0,Math.sin(a)*3.15);}const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffffff})));g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;}
+function suspLines(lp){const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));return new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffffff}));}
+// 패러글라이더 캐노피: 머리 바로 위에 좌우(X)로 펼쳐진 수평 아치, 진행 방향(+Z)으로 코드(앞뒤 폭). 줄은 어깨/하네스 → 캐노피 앞·뒤 가장자리 실제 정점
+function gliderWing(){const g=new THREE.Group();const R=5.6,CH=1.25,A0=0.62,TOP=6.6,CY=TOP-R,half=1.2;
+ const arc=(a,z)=>[R*Math.sin(a),CY+R*Math.cos(a),z];
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(R,R,CH*2,36,1,true,-half,half*2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:stripeTex(['#ff3b5c','#ffd23f','#00c2ff','#7dff8a']),side:THREE.DoubleSide,roughness:0.6}));
+ w.position.y=CY;g.add(w);
+ // 셀(공기 주입 단면) 느낌을 위한 아랫면
+ const lo=new THREE.Mesh(new THREE.CylinderGeometry(R-0.28,R-0.28,CH*2,36,1,true,-half,half*2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xf4f4f4,side:THREE.DoubleSide,roughness:0.8}));
+ lo.position.y=CY;g.add(lo);
+ const H=[[-0.3,1.5,0.02],[0.3,1.5,0.02]];const lp=[];
+ for(let i=-4;i<=4;i++){const a=i*0.27;const h=a<0?H[0]:H[1];for(const z of [-CH+0.08,CH-0.08]){const e=arc(a,z);lp.push(h[0],h[1],h[2],e[0],e[1],e[2]);}}
+ for(const h of H){const e=arc(h===H[0]?-0.55:0.55,0);lp.push(h[0],h[1],h[2],e[0],e[1]-0.28,e[2]);} // 중앙 라이저 보조줄 → 아랫면
+ lp.push(H[0][0],H[0][1],H[0][2],H[1][0],H[1][1],H[1][2]); // 하네스 연결
+ g.add(suspLines(lp));g.userData.arcInfo={R,CY,CH,TOP};
+ const wrap=new THREE.Group();wrap.add(g);return wrap;}
+// 낙하산: 머리 위 돔. 줄은 어깨/하네스 → 돔 하단 테두리 실제 정점
+function parachuteMesh(){const g=new THREE.Group();const RR=3.4,SY=0.7,PY=5.2,PH=Math.PI*0.42;
+ const d=new THREE.Mesh(new THREE.SphereGeometry(RR,24,12,0,TAU,0,PH),new THREE.MeshStandardMaterial({map:stripeTex(['#e01030','#ffffff','#1d5eff','#ffd23f']),side:THREE.DoubleSide,roughness:0.6}));d.scale.y=SY;d.position.y=PY;g.add(d);
+ const rimR=RR*Math.sin(PH),rimY=PY+RR*Math.cos(PH)*SY;const lp=[];
+ for(let i=0;i<12;i++){const a=i/12*TAU;const hx=Math.cos(a)<0?-0.28:0.28;lp.push(hx,A0H(),0.02,Math.cos(a)*rimR,rimY,Math.sin(a)*rimR);}
+ lp.push(-0.28,A0H(),0.02,0.28,A0H(),0.02);
+ g.add(suspLines(lp));g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;}
+function A0H(){return 1.5;}
 function syncV(V){V.g.position.set(V.x,V.y,V.z);V.g.rotation.set(0,0,0);V.g.rotation.order='YXZ';V.g.rotation.y=V.h;V.g.rotation.x=V.pitch;V.g.rotation.z=V.roll;}
 const _gd={x:0,z:0};
 function groundVehicle(V,dt,I){const S=V.S;let max=S.max,acc=S.acc;const empty=(S.ft==='ev'||S.ft==='gas')&&V.fuel<=0;if(empty)max=5;
