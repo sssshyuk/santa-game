@@ -73,7 +73,7 @@ function updStations(dt){beam.visible=false;const V=player.veh;if(!V)return;let 
  if(V.S.ft==='gas'&&(Math.hypot(V.x-POI.gas.x,V.z-POI.gas.z)<POI.gas.r||(V.type==='heli'&&(Math.hypot(V.x-POI.heli.x,V.z-POI.heli.z)<8||Math.hypot(V.x-MT.x,V.z-(MT.z-8))<8)))&&Math.abs(V.spd)<3&&V.y-getSurfaceHeight(V.x,V.z,V.y+1)<1)src=[V.x>POI.gas.x?POI.gas.x+6:POI.gas.x-6,1.5,POI.gas.z];
  if(!src||V.fuel>=100){if(src&&V.fuel>=100&&!V.fullMsg){V.fullMsg=true;}return;}const was=V.fuel;V.fuel=Math.min(100,V.fuel+dt*(V.S.ft==='ev'?22:30));V.fullMsg=false;
  const p=beam.geometry.attributes.position;p.setXYZ(0,src[0],src[1],src[2]);p.setXYZ(1,V.x,V.y+1.2,V.z);p.needsUpdate=true;beam.material.color.setHex(V.S.ft==='ev'?0x66e0ff:0xffc040);beam.visible=true;
- if(Math.random()<0.4)spawnFx('spark',new THREE.Vector3(V.x,V.y+1.2,V.z),new THREE.Vector3(rand(-1,1),rand(0,2),rand(-1,1)),0.4,V.S.ft==='ev'?0x66e0ff:0xffc040);
+ if(Math.random()<0.4)spawnFx('spark',_fxP.set(V.x,V.y+1.2,V.z),_fxV.set(rand(-1,1),rand(0,2),rand(-1,1)),0.4,V.S.ft==='ev'?0x66e0ff:0xffc040);
  if(was<100&&V.fuel>=100){SFX.chime();toast(V.S.ft==='ev'?'⚡ 배터리 100% 충전 완료!':'⛽ 연료 100% 주유 완료!',1.6);}}
 // ---------- player update ----------
 let wasJump=false;
@@ -81,7 +81,7 @@ function readInput(){let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||k
  const jh=!!(keys.Space||touch.btn.jump);pIn.f=clamp(f,-1,1);pIn.s=clamp(s,-1,1);pIn.jumpHeld=jh;pIn.jump=(jh&&!wasJump)||!!G.jumpQ;G.jumpQ=false;wasJump=jh;pIn.up=jh||!!touch.btn.up;pIn.down=!!(keys.ShiftLeft||keys.ShiftRight||keys.KeyC||touch.btn.down);
  pIn.boost=!!(keys.ShiftLeft||keys.ShiftRight||touch.btn.boost);pIn.brake=player.veh&&player.veh.S.cls==='ground'&&jh;if(player.veh&&(player.veh.S.cls==='heli'||player.veh.S.cls==='sleigh')){pIn.boost=!!touch.btn.boost||!!keys.KeyF;}}
 function updPlayer(dt){const p=player,P=p.P;if(!isFinite(p.pos.x+p.pos.y+p.pos.z)){if(p.veh)exitVehicle(true);p.pos.set(0,0,30);p.vy=0;p.state='foot';camT.set(0,1.7,30);}if(G.dead){P.anim='fall';poseHuman(P,dt,{});return;}
- if(p.state==='veh'){const V=p.veh;p.pos.set(V.x,V.y,V.z);if(V.S.cls==='ski'){P.anim=V.S.anim;poseHuman(P,dt,{lean:V.roll*2});if(Math.abs(V.spd)>5&&V.air<=0){const k=Math.abs(pIn.s)+0.3;for(let i=0;i<Math.ceil(k*2);i++)spawnFx('snow',new THREE.Vector3(V.x-Math.sin(V.h)*0.8,V.y+0.2,V.z-Math.cos(V.h)*0.8),new THREE.Vector3(rand(-2,2)+Math.cos(V.h)*pIn.s*5,rand(1,3),rand(-2,2)-Math.sin(V.h)*pIn.s*5),0.8);}}
+ if(p.state==='veh'){const V=p.veh;p.pos.set(V.x,V.y,V.z);if(V.S.cls==='ski'){P.anim=V.S.anim;poseHuman(P,dt,{lean:V.roll*2});if(Math.abs(V.spd)>5&&V.air<=0){const k=Math.abs(pIn.s)+0.3;for(let i=0;i<Math.ceil(k*2);i++)spawnFx('snow',_fxP.set(V.x-Math.sin(V.h)*0.8,V.y+0.2,V.z-Math.cos(V.h)*0.8),_fxV.set(rand(-2,2)+Math.cos(V.h)*pIn.s*5,rand(1,3),rand(-2,2)-Math.sin(V.h)*pIn.s*5),0.8);}}
   else{if(V.type==='bike')P.anim=Math.abs(V.spd)>0.5?'pedal':'ride';poseHuman(P,dt,{speed:V.type==='bike'?Math.abs(V.spd)*1.5:Math.abs(V.spd),lean:V.roll*2});if(V.type==='horse'&&V.air<=0)P.root.position.y=Math.abs(Math.sin(V.horse.ph))*0.08*clamp(Math.abs(V.spd)/10,0,1);}if(G.nitroT>0)G.nitroT-=dt;return;}
  if(p.state==='jail'){p.pos.y=getSurfaceHeight(p.pos.x,p.pos.z,1);const o={x:p.pos.x,z:p.pos.z};const ang=camYaw+Math.PI;const mx=Math.sin(ang)*pIn.f+Math.cos(ang)*pIn.s*-1,mz=Math.cos(ang)*pIn.f-Math.sin(ang)*pIn.s*-1;o.x+=mx*3*dt;o.z+=mz*3*dt;
   o.x=clamp(o.x,JAIL.x-JAIL.w/2+0.6,JAIL.x+JAIL.w/2-0.6);o.z=clamp(o.z,JAIL.z-JAIL.d/2+0.7,JAIL.z+JAIL.d/2-0.6);p.pos.x=o.x;p.pos.z=o.z;P.anim=p.pryT>0?'pry':(mx||mz)?'walk':'idle';if(p.pryT>0)p.pryT-=dt;if(mx||mz)p.h=Math.atan2(mx,mz);P.g.position.copy(p.pos);P.g.rotation.set(0,p.h,0);poseHuman(P,dt,{speed:(mx||mz)?3:0});return;}
@@ -97,7 +97,7 @@ function updPlayer(dt){const p=player,P=p.P;if(!isFinite(p.pos.x+p.pos.y+p.pos.z
   if(p.throwT>0){p.throwT-=dt;P.anim='throw';}if(p.recoil>0)p.recoil=Math.max(0,p.recoil-dt*8);const wid=WEAP[G.weapon].id;poseHuman(P,dt,{sprint:P.anim==='run',speed:p.spd,swing:p.swingT>0?1-p.swingT/0.35:p.throwT>0?1-p.throwT/0.4:0,pitch:camPitch*0.5-0.1,recoil:p.recoil,two:wid==='rifle'||wid==='shotgun'||wid==='rpg'});}
  else if(p.state==='sky'){const dive=pIn.down;const term=dive?-88:-54;p.vy=Math.max(term,p.vy-9.8*dt*(p.vy<term?-2:1));if(p.vy<term)p.vy=lerp(p.vy,term,dt*2);const hs=dive?5:16;p.vx=lerp(p.vx||0,mx*hs,dt*1.5);p.vz=lerp(p.vz||0,mz*hs,dt*1.5);
   p.pos.x+=p.vx*dt;p.pos.z+=p.vz*dt;p.pos.y+=p.vy*dt;if(ml>0.1)p.h=lerpAng(p.h,Math.atan2(mx,mz),dt*3);P.anim=dive?'nosedive':'skydive';poseHuman(P,dt,{});
-  for(let i=0;i<3;i++)spawnFx('wind',p.pos.clone().add(new THREE.Vector3(rand(-6,6),rand(-12,-4),rand(-6,6))),new THREE.Vector3(0,-p.vy*0.9,0),0.35);
+  for(let i=0;i<3;i++)spawnFx('wind',_fxP.set(p.pos.x+rand(-6,6),p.pos.y+rand(-12,-4),p.pos.z+rand(-6,6)),_fxV.set(0,-p.vy*0.9,0),0.35);
   if(p.bailLock>0)p.bailLock-=dt;
   if((pIn.jump&&!(p.bailLock>0))||keys.KeyF||keys.KeyE){keys.KeyF=false;keys.KeyE=false;p.state='para';chute.visible=true;SFX.pop();p.vy=Math.max(p.vy,-20);p.spd=7;toast('🪂 낙하산 전개! A/D 조종 · X 분리(컷어웨이)',2);p.bailLock=0;}
   if(keys.KeyV||touch.btn.cut){touch.btn.cut=false;keys.KeyV=false;startGlide();}
@@ -111,12 +111,12 @@ function updPlayer(dt){const p=player,P=p.P;if(!isFinite(p.pos.x+p.pos.y+p.pos.z
  if(p.state!=='para'&&p.state!=='glide'){chute.visible=false;wing.visible=false;}
  P.g.position.copy(p.pos);P.g.rotation.set(0,p.h,0);}
 // ---------- camera ----------
-const camT=new THREE.Vector3();let camD=camDist;
+const camT=new THREE.Vector3();const _camV=new THREE.Vector3(),_fxP=new THREE.Vector3(),_fxV=new THREE.Vector3();let camD=camDist;
 function updCamera(dt){if(keys.KeyQ)camYaw+=dt*2;if(keys.KeyE&&false)camYaw-=dt*2;const p=player;const V=p.veh;let d=camDist,ty=1.7;
  const asp=innerWidth/innerHeight,port=clamp((1.2-asp)/0.6,0,1),TFOV=lerp(64,77,port),DMUL=1+0.4*port;camera.fov=lerp(camera.fov,TFOV,Math.min(1,dt*6));
  if(V){const c=V.S.cls;d=c==='rocket'?55:c==='heli'?16:c==='sleigh'?14:c==='ski'?7:V.type==='bike'||V.type==='moto'||c==='horse'?8:11;ty=c==='rocket'?25:c==='horse'?2.6:1.5;if(!locked&&!dragging&&Math.abs(V.spd)>2){camYaw=lerpAng(camYaw,V.h+Math.PI,dt*2.2);}}
  else if(p.state==='sky'){d=10;}else if(p.state==='para'||p.state==='glide'){d=13;ty=3;if(!locked&&!dragging)camYaw=lerpAng(camYaw,p.h+Math.PI,dt*1.5);}else if(p.state==='jail'){d=7;}
- camD=lerp(camD,d*(camDist/7.5)*DMUL,dt*3);if(!isFinite(camT.x+camT.y+camT.z))camT.set(p.pos.x,p.pos.y+ty,p.pos.z);camT.lerp(new THREE.Vector3(p.pos.x,p.pos.y+ty,p.pos.z),Math.min(1,dt*12));if(camT.distanceTo(p.pos)>40)camT.set(p.pos.x,p.pos.y+ty,p.pos.z);
+ camD=lerp(camD,d*(camDist/7.5)*DMUL,dt*3);if(!isFinite(camT.x+camT.y+camT.z))camT.set(p.pos.x,p.pos.y+ty,p.pos.z);camT.lerp(_camV.set(p.pos.x,p.pos.y+ty,p.pos.z),Math.min(1,dt*12));if(camT.distanceTo(p.pos)>40)camT.set(p.pos.x,p.pos.y+ty,p.pos.z);
  const cp=Math.cos(camPitch);let cx=camT.x+Math.sin(camYaw)*cp*camD,cz=camT.z+Math.cos(camYaw)*cp*camD,cy=camT.y+Math.sin(camPitch)*camD;
  if(p.state==='foot'&&p.aimT>0){cx+=Math.cos(camYaw)*-0.9;cz-=Math.sin(camYaw)*-0.9;}const gh=getSurfaceHeight(cx,cz)+0.6;if(cy<gh)cy=gh;
  camera.position.set(cx,cy,cz);
@@ -266,7 +266,7 @@ function simulate(dt){G.now+=dt;if(G.immuneT>0){G.immuneT-=dt;if(G.immuneT<=0)to
  if(G.started&&!G.shopOpen){readInput();if(fireCD>0)fireCD-=dt;const W=WEAP[G.weapon];if((mouseDown&&(locked||!IS_TOUCH))||touch.btn.fire){if(G.jailed){if(fireCD<=0){fireCD=0.25;hitBars();}}else if(W.auto||fireCD<=0)fireWeapon();if(!W.auto&&!touch.btn.fire)mouseDown=W.id==='rifle';}
   updPlayer(dt);updTraffic(dt);updateVehicles(dt);updStations(dt);updPeople(dt);updWanted(dt);}
  updCombatFx(dt);const pp=player.pos;updWorldFx(dt,pp.x,pp.y,pp.z,G.now);TREE.userData.star.rotation.y+=dt;
- if(Math.hypot(pp.x-MT.x-90,pp.z-MT.z)<200&&Math.random()<0.5)for(const c of SKIFX.cannons)spawnFx('mist',c.clone(),new THREE.Vector3(rand(-1,1),rand(1,3),rand(-6,-3)),2.5);
+ if(Math.hypot(pp.x-MT.x-90,pp.z-MT.z)<200&&Math.random()<0.5)for(const c of SKIFX.cannons)spawnFx('mist',_fxP.copy(c),_fxV.set(rand(-1,1),rand(1,3),rand(-6,-3)),2.5);
  if(G.wp){WAYPT.material.opacity=0.25+0.15*Math.sin(G.now*4);if(Math.hypot(pp.x-G.wp.x,pp.z-G.wp.z)<8){G.wp=null;WAYPT.visible=false;toast('📍 목적지 도착!',1.2);}}
 }
 function RENDERTAIL(dt){const pp=player.pos;const V=player.veh;if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.display='none';}

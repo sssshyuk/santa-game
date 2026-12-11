@@ -4,7 +4,7 @@ const steelM=new THREE.MeshStandardMaterial({color:0xc9ccd2,metalness:0.95,rough
 const glassM=new THREE.MeshStandardMaterial({color:0x0b0f18,metalness:0.6,roughness:0.08,envMap:ENV,envMapIntensity:1.2});
 const tireM=mat(0x161616,{roughness:0.9}),rimM=new THREE.MeshStandardMaterial({color:0x888c94,metalness:0.9,roughness:0.3,envMap:ENV});
 function wheel(r,w){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,20).rotateZ(Math.PI/2),tireM);g.add(t);const rm=new THREE.Mesh(new THREE.CylinderGeometry(r*0.6,r*0.6,w+0.02,10).rotateZ(Math.PI/2),rimM);g.add(rm);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;}
-const VEH=[];
+const VEH=[];const _fxP=new THREE.Vector3(),_fxV=new THREE.Vector3();
 const VSPEC={cyber:{name:'사이버트럭',max:36,acc:16,ft:'ev',cls:'ground',r:2.4,seat:[0.5,0.7,0.2]},moto:{name:'오토바이',max:44,acc:20,ft:'gas',cls:'ground',r:1.2,seat:[0,0.65,-0.2],anim:'ride'},bike:{name:'자전거',max:15,acc:8,ft:'none',cls:'ground',r:1.0,seat:[0,0.55,-0.2],anim:'ride'},
  police:{name:'경찰 순찰차',max:38,acc:17,ft:'gas',cls:'ground',r:2.3,seat:[0.45,0.55,0]},taxi:{name:'택시',max:30,acc:13,ft:'gas',cls:'ground',r:2.2,seat:[0.45,0.55,0]},
  heli:{name:'헬리콥터',max:45,ft:'gas',cls:'heli',r:3,seat:[0.45,0.9,1.2]},sleigh:{name:'루돌프 썰매',max:40,ft:'magic',cls:'sleigh',r:2.5,seat:[0,0.65,-0.4]},rocket:{name:'로켓',ft:'magic',cls:'rocket',r:3,seat:[0,24,0]},
@@ -131,10 +131,10 @@ function flyVehicle(V,dt,I){const S=V.S;const gnd=getSurfaceHeight(V.x,V.z,V.y+1
  else if(S.cls==='sleigh'){const air=V.y>gnd+0.5;if(V.driver){V.spd=lerp(V.spd,I.f>0?(I.boost?60:S.max):I.f<0?0:V.spd*0.99,dt*0.7);V.h-=I.s*1.3*dt;let tv=(I.up?12:0)-(I.down?14:0)+(V.spd>10&&!air&&I.up?4:0);V.vy=lerp(V.vy,tv,dt*2);}else{V.spd*=0.97;V.vy=air?V.vy-9*dt:0;}
   V.y+=V.vy*dt;if(V.y<gnd){V.y=gnd;V.vy=0;}if(V.y>1200)V.y=1200;V.x+=Math.sin(V.h)*V.spd*dt;V.z+=Math.cos(V.h)*V.spd*dt;V.hitWall=false;collide(V,S.r,V.y);if(V.hitWall)V.spd*=0.4;
   V.pitch=lerp(V.pitch,-V.vy*0.03,dt*3);V.roll=lerp(V.roll,V.driver?I.s*0.4*clamp(V.spd/20,0,1):0,dt*3);for(const d of V.deer)poseHorse(d,dt,V.spd*0.6);
-  if(V.spd>5&&Math.random()<0.6)spawnFx('spark',V.g.position.clone().add(new THREE.Vector3(rand(-0.6,0.6),rand(0.5,1.2),0)),new THREE.Vector3(rand(-1,1),rand(-0.5,0.5),rand(-1,1)),0.8);}
- else if(S.cls==='rocket'){if(V.rstate==='count'){V.rt-=dt;V.flame.visible=Math.random()<0.5;V.flame.scale.setScalar(0.3);if(Math.random()<0.4)spawnFx('smoke',new THREE.Vector3(V.x+rand(-6,6),V.y+1,V.z+rand(-6,6)),new THREE.Vector3(rand(-4,4),rand(0,2),rand(-4,4)),4);if(V.rt<=0){V.rstate='fly';V.vy=2;toast('🚀 발사! (R: 탈출 → 스카이다이빙)',2.5);addShake(1);SFX.boom(true);}}
+  if(V.spd>5&&Math.random()<0.6)spawnFx('spark',_fxP.set(V.g.position.x+rand(-0.6,0.6),V.g.position.y+rand(0.5,1.2),V.g.position.z),_fxV.set(rand(-1,1),rand(-0.5,0.5),rand(-1,1)),0.8);}
+ else if(S.cls==='rocket'){if(V.rstate==='count'){V.rt-=dt;V.flame.visible=Math.random()<0.5;V.flame.scale.setScalar(0.3);if(Math.random()<0.4)spawnFx('smoke',_fxP.set(V.x+rand(-6,6),V.y+1,V.z+rand(-6,6)),_fxV.set(rand(-4,4),rand(0,2),rand(-4,4)),4);if(V.rt<=0){V.rstate='fly';V.vy=2;toast('🚀 발사! (R: 탈출 → 스카이다이빙)',2.5);addShake(1);SFX.boom(true);}}
   else if(V.rstate==='fly'||V.rstate==='gone'){V.flame.visible=true;V.flame.scale.set(1,rand(0.9,1.3),1);V.vy=Math.min(170,V.vy+28*dt);V.y+=V.vy*dt;if(V.driver){V.roll=lerp(V.roll,-I.s*0.25,dt*2);V.pitch=lerp(V.pitch,I.f*0.25,dt*2);}
-   V.x+=Math.sin(V.roll)*-V.vy*dt*0.3;V.z+=Math.sin(V.pitch)*V.vy*dt*0.3;if(V.y<300)addShake(dt*2);if(Math.random()<0.8)spawnFx('smoke',new THREE.Vector3(V.x+rand(-1,1),V.y-4,V.z+rand(-1,1)),new THREE.Vector3(rand(-3,3),-10,rand(-3,3)),5);
+   V.x+=Math.sin(V.roll)*-V.vy*dt*0.3;V.z+=Math.sin(V.pitch)*V.vy*dt*0.3;if(V.y<300)addShake(dt*2);if(Math.random()<0.8)spawnFx('smoke',_fxP.set(V.x+rand(-1,1),V.y-4,V.z+rand(-1,1)),_fxV.set(rand(-3,3),-10,rand(-3,3)),5);
    if(V.driver==='player'&&V.y>1500){toast('🚀 최고 고도! R로 탈출하시옵소서',1);}if(V.y>1700){V.y=1700;V.vy=0;}if(V.rstate==='gone'){V.rt-=dt;if(V.rt<=0){V.rstate='pad';V.flame.visible=false;V.x=V.home.x;V.z=V.home.z;V.y=1.2;V.vy=0;V.roll=V.pitch=0;}}}
   else{V.flame.visible=false;V.y=1.2;}}}
 function updateVehicles(dt){for(const V of VEH){if(V.type==='glider'){continue;}const ctrl=V.driver==='player'?pIn:V.ai?V.aiIn:{f:0,s:0};
