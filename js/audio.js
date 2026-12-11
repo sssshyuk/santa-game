@@ -27,7 +27,7 @@ return {init,get ctx(){return ctx;},
  jump(){tone(300,0.15,'sine',0.2,600);},
  update(st){if(!ctx)return;const t=ctx.currentTime;
   const en=loop('engine',()=>mkOsc('sawtooth',60));en.o.frequency.setTargetAtTime(st.engF||50,t,0.1);en.g.gain.setTargetAtTime(st.eng||0,t,0.15);
-  const ro=loop('rotor',()=>{const n=mkNoise(160,0.8);const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=14;lg.gain.value=0.5;l.connect(lg);lg.connect(n.g.gain);l.start();n.l=l;return n;});ro.g.gain.setTargetAtTime(st.rotor||0,t,0.2);
+  const ro=loop('rotor',()=>{const n=mkNoise(160,0.8);const out=ctx.createGain();out.gain.value=0;n.g.disconnect();n.g.gain.value=0.5;n.g.connect(out);out.connect(master);const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=14;lg.gain.value=0.45;l.connect(lg);lg.connect(n.g.gain);l.start();return {n,out,l};});ro.out.gain.setTargetAtTime(st.rotor||0,t,0.2);
   const wi=loop('wind',()=>mkNoise(700,0.4));wi.g.gain.setTargetAtTime(st.wind||0,t,0.2);wi.fl.frequency.setTargetAtTime(400+(st.wind||0)*1500,t,0.2);
   const si=loop('siren',()=>mkOsc('square',700));si.fl.frequency.value=2500;si.o.frequency.setTargetAtTime(700+Math.sin(t*3.2)*250,t,0.03);si.g.gain.setTargetAtTime(st.siren||0,t,0.2);
   const sk=loop('ski',()=>mkNoise(3000,0.6));sk.g.gain.setTargetAtTime(st.ski||0,t,0.1);}
