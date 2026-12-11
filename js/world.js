@@ -47,6 +47,8 @@ const NIGHT_ENV=(()=>{const es=new THREE.Scene();const g=new THREE.SphereGeometr
  const pm=new THREE.PMREMGenerator(renderer);const t=pm.fromScene(es,0.02).texture;pm.dispose();return t;})();
 scene.environment=NIGHT_ENV;
 const sun=new THREE.DirectionalLight(0xbfd2ff,0.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const SC=sun.shadow.camera;SC.left=SC.bottom=-70;SC.right=SC.top=70;SC.near=1;SC.far=400;sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.04;scene.add(sun);scene.add(sun.target);
+// 캐릭터 히어로 보조광 (그래픽 전용, 플레이어 추적 — 밤에 주인공이 묻히지 않게)
+const heroLight=new THREE.PointLight(0xffe8c8,0.9,26,1.4);scene.add(heroLight);
 scene.fog=new THREE.Fog(0x1a2550,60,700);
 const skyTex=TL.load('textures/sky.jpg');skyTex.encoding=THREE.sRGBEncoding;
 const skyMat=new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false});
@@ -62,6 +64,9 @@ const starPts=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,
 // snowfall
 const SNOWN=6000;const snowGeo=new THREE.BufferGeometry();const sp=new Float32Array(SNOWN*3);for(let i=0;i<SNOWN;i++){sp[i*3]=rand(-80,80);sp[i*3+1]=rand(0,60);sp[i*3+2]=rand(-80,80);}snowGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
 const snowPts=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:0.22,transparent:true,opacity:0.85,depthWrite:false}));snowPts.frustumCulled=false;scene.add(snowPts);
+// 근경 눈 입자 (2단 레이어 — 깊이감 강화)
+const SNOW2_N=1200;const snow2Geo=new THREE.BufferGeometry();const sp2=new Float32Array(SNOW2_N*3);for(let i=0;i<SNOW2_N;i++){sp2[i*3]=rand(-25,25);sp2[i*3+1]=rand(0,25);sp2[i*3+2]=rand(-25,25);}snow2Geo.setAttribute('position',new THREE.BufferAttribute(sp2,3));
+const snow2Pts=new THREE.Points(snow2Geo,new THREE.PointsMaterial({color:0xffffff,size:0.5,transparent:true,opacity:0.9,depthWrite:false}));snow2Pts.frustumCulled=false;scene.add(snow2Pts);
 const ATMO=[{n:'🌌 오로라 밤',sky:0x8fa6ff,fog:0x111a38,near:70,far:720,hemi:[0x5d6f9c,0x1b1f2e,0.42],sun:[0xd6deff,0.95],exp:1.0,snow:0.35,wind:0,aur:true,amb:0.25,env:0.85},
  {n:'🌅 노을',sky:0xffa070,fog:0x8a5a58,near:80,far:820,hemi:[0xffc9a0,0x403040,0.5],sun:[0xffa060,1.8],exp:0.95,snow:0.15,wind:0,aur:false,amb:0.3,env:1.0},
  {n:'🌨️ 눈보라',sky:0x8890a0,fog:0x8e97a8,near:8,far:170,hemi:[0xd8e0f0,0x606878,0.7],sun:[0xdde6ff,0.4],exp:0.95,snow:1,wind:14,aur:false,amb:0.2,env:0.7}];
@@ -69,10 +74,10 @@ function setAtmo(i){G.atmo=i;const A=ATMO[i];skyMat.color.setHex(A.sky);scene.fo
  sun.color.setHex(A.sun[0]);sun.intensity=A.sun[1];renderer.toneMappingExposure=A.exp;if(typeof OutShader!=='undefined'&&composer&&composer.passes[2])composer.passes[2].uniforms.exposure&&(composer.passes[2].uniforms.exposure.value=A.exp);for(const a of auroras)a.visible=A.aur;moon.visible=i===0;starPts.visible=i===0;if(typeof setBloom==='function')setBloom([0.65,0.45,0.3][i]);snowPts.material.size=i===2?0.32:0.22;$('bAtmo').textContent=A.n;
  scene.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial&&!o.material.userData.envFixed)o.material.envMapIntensity=A.env*(o.material.metalness>0.5?1.3:0.6);});}
 const SUNDIR=[new THREE.Vector3(-0.5,0.8,-0.4),new THREE.Vector3(-0.9,0.35,-0.3),new THREE.Vector3(0.2,1,0.3)];
-function updWorldFx(dt,px,py,pz,t){const A=ATMO[G.atmo];const d=SUNDIR[G.atmo];sun.position.set(px+d.x*150,py+d.y*150,pz+d.z*150);sun.target.position.set(px,py,pz);sky.position.set(px,0,pz);
+function updWorldFx(dt,px,py,pz,t){const A=ATMO[G.atmo];const d=SUNDIR[G.atmo];sun.position.set(px+d.x*150,py+d.y*150,pz+d.z*150);sun.target.position.set(px,py,pz);sky.position.set(px,0,pz);heroLight.position.set(px+2,py+4,pz+3);if(typeof OutShader!=='undefined'&&OutShader.uniforms.time)OutShader.uniforms.time.value=t;
  scene.fog.far=A.far+Math.max(0,py-20)*2.5;
  for(const a of auroras){if(!a.visible)continue;const p=a.geometry.attributes.position,b=a.userData.base;for(let i=0;i<p.count;i++){p.array[i*3+2]=b[i*3+2]+Math.sin(b[i*3]*0.006+t*0.5)*80;p.array[i*3+1]=b[i*3+1]+Math.sin(b[i*3]*0.01+t*0.8)*12;}p.needsUpdate=true;}
- const arr=snowGeo.attributes.position.array,fall=G.atmo===2?9:2.2;snowPts.position.set(px,py-15,pz);for(let i=0;i<SNOWN;i++){let y=arr[i*3+1]-fall*dt;arr[i*3]+=(A.wind+Math.sin(t+i)*0.6)*dt;if(y<0){y=60;arr[i*3]=rand(-80,80);arr[i*3+2]=rand(-80,80);}if(arr[i*3]>80)arr[i*3]-=160;arr[i*3+1]=y;}snowGeo.attributes.position.needsUpdate=true;snowPts.visible=A.snow>0.2||true;}
+ const arr=snowGeo.attributes.position.array,fall=G.atmo===2?9:2.2;snowPts.position.set(px,py-15,pz);for(let i=0;i<SNOWN;i++){let y=arr[i*3+1]-fall*dt;arr[i*3]+=(A.wind+Math.sin(t+i)*0.6)*dt;if(y<0){y=60;arr[i*3]=rand(-80,80);arr[i*3+2]=rand(-80,80);}if(arr[i*3]>80)arr[i*3]-=160;arr[i*3+1]=y;}snowGeo.attributes.position.needsUpdate=true;snowPts.visible=A.snow>0.2||true; const a2=snow2Geo.attributes.position.array;snow2Pts.position.set(px,py-6,pz);for(let i=0;i<SNOW2_N;i++){let y=a2[i*3+1]-fall*1.6*dt;a2[i*3]+=(A.wind*0.5+Math.sin(t*1.3+i)*0.8)*dt;if(y<0){y=25;a2[i*3]=rand(-25,25);a2[i*3+2]=rand(-25,25);}if(a2[i*3]>25)a2[i*3]-=50;if(a2[i*3]<-25)a2[i*3]+=50;a2[i*3+1]=y;}snow2Geo.attributes.position.needsUpdate=true;}
 // ---------- ground ----------
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000).rotateX(-Math.PI/2),pbr('snow',700,{roughness:0.9,color:0xdfe6f2}));ground.receiveShadow=true;ground.position.y=-0.02;scene.add(ground);
 {const S=360,N=200;const g=new THREE.PlaneGeometry(S,S,N,N).rotateX(-Math.PI/2);const p=g.attributes.position;const col=new Float32Array(p.count*3);
