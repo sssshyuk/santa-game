@@ -88,6 +88,8 @@ body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transf
 #tbtns button[data-k="up"],#tbtns button[data-k="down"],#tbtns button[data-k="boost"],#tbtns button[data-k="enter"],#tbtns button[data-k="weapon"],#tbtns button[data-k="shop"],#tbtns button[data-k="gift"],#tbtns button[data-k="hug"],#tbtns button[data-k="kiss"],#tbtns button[data-k="cut"]{display:none}
 @media (max-width:900px){#bl{width:min(300px,36vw)}#mm{width:130px!important;height:130px!important}#bc{top:156px}#cash{font-size:19px}}
 @media (max-width:560px){#tl{max-width:27vw}#tl .panel{max-width:100%}#cash{font-size:15px}#bl{width:40vw;left:53%;top:6px;padding:4px 6px}.hv{min-width:56px;font-size:10px}.hrow .bar{height:10px}#tl .panel{padding:4px 6px}#mm{width:88px!important;height:88px!important}#bc{top:116px}#mission{font-size:11px}}
+/* 가로 모바일(낮은 화면): 우상단 미니맵·무기 알약과 우하단 달리기 버튼이 겹치지 않도록 축소/재배치 */
+@media (max-height:520px) and (orientation:landscape){#mm{width:104px!important;height:104px!important}#stars{font-size:20px}#bc{top:150px;padding:3px 8px}#weap{font-size:13px}#veh{font-size:11px!important}#tbtns{bottom:10px;right:10px}#tbtns button.spr{bottom:92px}#tbtns button.ctx{bottom:84px}#prompt{bottom:84px}}
 </style></head><body>
 <div id="game"></div>
 <div id="hud">

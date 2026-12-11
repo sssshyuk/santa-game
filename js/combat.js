@@ -12,7 +12,7 @@ const TRACERS=[];function tracer(a,b,col){const g=new THREE.BufferGeometry().set
 function updTracers(dt){for(let i=TRACERS.length-1;i>=0;i--){const t=TRACERS[i];t.t-=dt;t.l.material.opacity=Math.max(0,t.t/0.08);if(t.t<=0){scene.remove(t.l);t.l.geometry.dispose();t.l.material.dispose();TRACERS.splice(i,1);}}}
 const flashLight=new THREE.PointLight(0xffc070,0,14,2);scene.add(flashLight);let flashT=0;
 const boomLights=[0,1,2].map(()=>{const l=new THREE.PointLight(0xff8030,0,40,2);scene.add(l);return {l,t:0};});
-const RINGS=[];function shockRing(p){const m=new THREE.Mesh(new THREE.RingGeometry(0.8,1.2,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd0a0,transparent:true,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p);m.position.y+=0.3;scene.add(m);RINGS.push({m,t:0});}
+const RINGS=[];const RING_GEO=new THREE.RingGeometry(0.8,1.2,40).rotateX(-Math.PI/2);function shockRing(p){const m=new THREE.Mesh(RING_GEO,new THREE.MeshBasicMaterial({color:0xffd0a0,transparent:true,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p);m.position.y+=0.3;scene.add(m);RINGS.push({m,t:0});}
 // ---------- props: barrels & crates ----------
 const PROPS=[];function addProp(kind,x,z){const g=kind==='barrel'?new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,1.2,14),new THREE.MeshStandardMaterial({color:0xc81414,metalness:0.6,roughness:0.4,envMap:ENV})):new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.2),pbr('wood',1));
  const y=getSurfaceHeight(x,z);g.position.set(x,y+0.6,z);g.castShadow=true;scene.add(g);if(kind==='barrel'){const st=new THREE.Mesh(new THREE.TorusGeometry(0.46,0.04,6,16).rotateX(Math.PI/2),mat(0xffd23f));st.position.y=0.3;g.add(st);}
@@ -27,13 +27,18 @@ function explosion(p,rad,dmg,loud){SFX.boom(rad>6);addShake(clamp(1.4-p.distance
  for(const V of VEH){if(V.dead||V.type==='glider')continue;const d=Math.hypot(V.x-p.x,V.z-p.z,V.y+1-p.y);if(d<rad+1){V.hp-=dmg*(1-d/(rad+1))*0.9;if(V.S.cls==='ground'){V.vy=8;V.y+=0.2;V.air=0.01;}if(V.hp<=0)destroyVeh(V);}}
  for(const P of PROPS){if(P.dead)continue;const d=Math.hypot(P.x-p.x,P.z-p.z);if(d<rad&&d>0.3)setTimeout(()=>killProp(P),120);}
  const d=player.pos.distanceTo(p);if(d<rad)damagePlayer(dmg*(1-d/rad)*0.7,true);if(loud)crime(1,p,true);}
-function destroyVeh(V){if(V.dead)return;V.dead=true;V.hp=0;if(V.driver==='player')exitVehicle(true);if(V.ai){ejectAI(V);}V.g.traverse(o=>{if(o.isMesh){o.userData.om=o.material;o.material=mat(0x1a1a1a,{roughness:1});}});V.spd=0;V.respawn=30;explosion(new THREE.Vector3(V.x,V.y+1,V.z),8,90,false);crime(1,V.g.position,true);}
-function respawnVeh(V){V.dead=false;V.hp=100;V.fuel=100;V.g.traverse(o=>{if(o.isMesh&&o.userData.om)o.material=o.userData.om;});V.x=V.home.x;V.z=V.home.z;V.h=V.home.h;V.y=getSurfaceHeight(V.x,V.z);V.vy=0;V.spd=0;}
+function destroyVeh(V){if(V.dead)return;V.dead=true;V.hp=0;if(V.driver==='player')exitVehicle(true);if(V.ai){ejectAI(V);}V.g.traverse(o=>{if(o.isMesh&&!o.userData.om){o.userData.om=o.material;o.material=WRECK_M;}});V.spd=0;V.respawn=V.temp?8:30;explosion(new THREE.Vector3(V.x,V.y+1,V.z),8,90,false);crime(1,V.g.position,true);}
+function respawnVeh(V){V.dead=false;V.hp=100;V.fuel=100;V.g.traverse(o=>{if(o.isMesh&&o.userData.om){o.material=o.userData.om;o.userData.om=null;}});V.x=V.home.x;V.z=V.home.z;V.h=V.home.h;V.y=getSurfaceHeight(V.x,V.z);V.vy=0;V.spd=0;}
 // ---------- people (friends, citizens, police) ----------
 const PEOPLE=[];
 function addPerson(kind,P,x,z,o){const e=Object.assign({kind,P,x,z,y:getSurfaceHeight(x,z),h:rand(0,TAU),hp:kind==='cop'?100:60,vy:0,speed:0,t:rand(0,3),tx:x,tz:z,home:[x,z],anim:'idle',dead:false,fire:0},o||{});P.g.position.set(x,e.y,z);scene.add(P.g);PEOPLE.push(e);return e;}
 // ---------- 선물 대상 친구 NPC 머리 위 이름표 (일반 시민과 구별) ----------
 const NAMEPLATES=[];
+// 인물 완전 제거: scene·PEOPLE·COPS·NAMEPLATES 에서 빼고 skeleton/복제 material/무기 mesh 자원 해제
+function removePerson(e){if(e.removed)return;e.removed=true;if(e.P.g.parent)e.P.g.parent.remove(e.P.g);disposeHuman(e.P);
+ if(e.weap)e.weap.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&o.material.map.isCanvasTexture)o.material.map.dispose();o.material.dispose();}});
+ if(e.plate){if(e.plate.material.map)e.plate.material.map.dispose();e.plate.material.dispose();}
+ for(const a of[PEOPLE,COPS,NAMEPLATES]){const i=a.indexOf(e);if(i>=0)a.splice(i,1);}}
 function drawNameplate(e){const done=!!e.delivered;const c=document.createElement('canvas');const W=512,H=160;c.width=W;c.height=H;const x=c.getContext('2d');
  const label=(done?'✅ ':'🎁 ')+e.name;x.font='900 78px "Noto Sans CJK KR","NanumGothic",sans-serif';const tw=x.measureText(label).width;
  const pw=Math.min(W-12,tw+70),ph=116,px=(W-pw)/2,py=(H-ph)/2,rr=ph/2;
@@ -59,7 +64,7 @@ for(const n in FRIEND_POS){const [x,z]=FRIEND_POS[n];const e=addPerson('friend',
 
 function routePt(){const s=pick([[0,1],[1,0]]);const t=rand(-200,200);const off=pick([-10,10]);return s[0]?[t,off]:[off,t];}
 for(let i=0;i<22;i++){const [x,z]=routePt();const e=addPerson('cit',makeCitizen(),x,z);const [tx_,tz]=routePt();e.tx=tx_;e.tz=tz;}
-const COPS=[];function spawnCop(x,z){const e=addPerson('cop',makeCop(),x,z);e.weap=weaponMesh('pistol');e.P.arms[1].grip.add(e.weap);e.weap.rotation.x=-Math.PI/2;COPS.push(e);return e;}
+const COPS=[];function spawnCop(x,z,spawned){const e=addPerson('cop',makeCop(),x,z);if(spawned)e.spawned=true;e.weap=weaponMesh('pistol');e.P.arms[1].grip.add(e.weap);e.weap.rotation.x=-Math.PI/2;COPS.push(e);return e;}
 [[30,10],[-30,-10],[80,-20],[70,-30],[0,40],[-40,40]].forEach(p=>spawnCop(p[0],p[1]));
 function hurtPerson(e,dmg,boom,from){if(e.dead)return;if(e.kind==='friend'){e.anim='fall';e.t=1.5;e.knock=1.5;SFX.hurt();return;}e.hp-=dmg;e.panic=10;SFX.hit();hitMark();for(let i=0;i<5;i++)spawnFx('spark',new THREE.Vector3(e.x,e.y+1.3,e.z),new THREE.Vector3(rand(-2,2),rand(1,3),rand(-2,2)),0.4,0xff3030);
  if(from){const dx=e.x-from.x,dz=e.z-from.z,d=Math.hypot(dx,dz)||1;e.kx=dx/d*(boom?14:5);e.kz=dz/d*(boom?14:5);if(boom)e.vy=7;}
@@ -79,9 +84,10 @@ function updPeople(dt){const pp=player.pos;for(const e of PEOPLE){const P=e.P;if
   e.speed=spd;e.anim=e.aim?'aim':spd>4?'run':spd>0.3?'walk':(e.cheer>0?'cheer':'idle');if(e.cheer>0)e.cheer-=dt;}
  if(e.kx){e.x+=e.kx*dt;e.z+=e.kz*dt;e.kx*=1-dt*4;e.kz*=1-dt*4;if(Math.abs(e.kx)<0.1)e.kx=e.kz=0;collide(e,0.45,e.y);}
  const g=getSurfaceHeight(e.x,e.z,e.y+0.5);if(e.y>g+0.05||e.vy>0){e.vy-=20*dt;e.y+=e.vy*dt;if(e.y<g){e.y=g;e.vy=0;}}else e.y=g;
- if(dpl<160){P.anim=e.anim;poseHuman(P,dt,{speed:e.speed});}P.g.position.set(e.x,e.y,e.z);P.g.rotation.y=e.h;P.g.visible=dpl<260;}
+ const far=e.kind==='friend'?170:110;const vis=dpl<45||(dpl<far&&inView(e.x,e.y+1,e.z,2.6));P.g.visible=vis;
+  if(vis){const sh=dpl<42;if(P.shadowOn!==sh){P.shadowOn=sh;for(const m of P.meshes)m.castShadow=sh;}P.anim=e.anim;poseHuman(P,dt,{speed:e.speed});}P.g.position.set(e.x,e.y,e.z);P.g.rotation.y=e.h;}
  if(G.arrestNear){G.arrestT=(G.arrestT||0)+dt;if(G.arrestT>2.0&&!G.jailed)busted();}else if(G.arrestT>0)G.arrestT=Math.max(0,G.arrestT-dt*1.5);G.arrestNear=false;
- updNameplates();for(let i=PEOPLE.length-1;i>=0;i--)if(PEOPLE[i].remove){scene.remove(PEOPLE[i].P.g);const ci=COPS.indexOf(PEOPLE[i]);if(ci>=0)COPS.splice(ci,1);PEOPLE.splice(i,1);}}
+ updNameplates();for(let i=PEOPLE.length-1;i>=0;i--)if(PEOPLE[i].remove)removePerson(PEOPLE[i]);}
 function lerpAng(a,b,t){return a+angDiff(b,a)*Math.min(1,t);}
 // ---------- WANTED / POLICE ----------
 const SEARCH={x:0,z:0,r:0};G.cool=0;
@@ -98,15 +104,25 @@ function updWanted(dt){const pp=player.pos;SEARCH.r=G.wanted?50+G.wanted*25:0;le
  for(const V of CRUISERS){if(!V.dead&&coneSees(V.x,V.z,V.h,36,0.5,pp.x,pp.z))seen=true;}
  if(G.wanted>0&&!G.jailed){if(seen){SEARCH.x=pp.x;SEARCH.z=pp.z;G.cool=0;}else{G.cool+=dt*(Math.hypot(pp.x-SEARCH.x,pp.z-SEARCH.z)>SEARCH.r?1:0.6);if(G.cool>=5.5){G.wanted=0;G.cool=0;banner('수배 해제!','경찰의 수색 영역을 벗어났사옵니다 +₩10,000','#7dff8a',2.2);addCash(10000);}}
   // reinforce: officers
-  const want=4+G.wanted*2;if(COPS.filter(c=>!c.dead).length<want&&Math.random()<dt*0.8){const a=rand(0,TAU),r=rand(85,120);const x=clamp(pp.x+Math.cos(a)*r,-480,480),z=clamp(pp.z+Math.sin(a)*r,-480,480);if(terrain(x,z)<20&&!spawnInFront(x,z))spawnCop(x,z);}
-  const wc=G.wanted>=2?Math.min(4,G.wanted-1):0;if(CRUISERS.filter(c=>!c.dead).length<wc&&Math.random()<dt*0.5){const a=rand(0,TAU);const x=clamp(pp.x+Math.cos(a)*140,-480,480),z=clamp(pp.z+Math.sin(a)*140,-480,480);if(terrain(x,z)<5&&!spawnInFront(x,z)){const V=buildVehicle('police',x,z,0);V.ai={chase:true,cop:true};V.aiIn={f:0,s:0};V.driver='ai';V.h=Math.atan2(pp.x-x,pp.z-z);CRUISERS.push(V);}}}
+  const want=4+G.wanted*2;if(COPS.filter(c=>!c.dead).length<want&&Math.random()<dt*0.8){const a=rand(0,TAU),r=rand(85,120);const x=clamp(pp.x+Math.cos(a)*r,-480,480),z=clamp(pp.z+Math.sin(a)*r,-480,480);if(COPS.length<20&&terrain(x,z)<20&&!spawnInFront(x,z))spawnCop(x,z,true);}
+  const wc=G.wanted>=2?Math.min(4,G.wanted-1):0;if(CRUISERS.filter(c=>!c.dead).length<wc&&Math.random()<dt*0.5){const a=rand(0,TAU);const x=clamp(pp.x+Math.cos(a)*140,-480,480),z=clamp(pp.z+Math.sin(a)*140,-480,480);if(terrain(x,z)<5&&!spawnInFront(x,z)){const V=buildVehicle('police',x,z,0);V.temp=true;V.ai={chase:true,cop:true};V.aiIn={f:0,s:0};V.driver='ai';V.h=Math.atan2(pp.x-x,pp.z-z);CRUISERS.push(V);}}}
+ cullSpawned(dt);
  for(const V of CRUISERS){if(V.dead||!V.ai)continue;const tx_=seen?pp.x:SEARCH.x,tz=seen?pp.z:SEARCH.z;if(G.wanted===0||G.jailed){V.aiIn.f=0.3;V.aiIn.s=0;continue;}const a=Math.atan2(tx_-V.x,tz-V.z);const da=angDiff(a,V.h);const d=Math.hypot(tx_-V.x,tz-V.z);
   V.aiIn.s=clamp(-da*2,-1,1);V.aiIn.f=d>8?(Math.abs(V.spd)>30?-0.4:0.8):0.2;if(V.hitWall){V.stuck=(V.stuck||0)+dt;}if(V.stuck>1.5){V.aiIn.f=-1;V.stuck-=dt*2;}
   const pd=Math.hypot(pp.x-V.x,pp.z-V.z);if(pd<3.2&&Math.abs(V.spd)>8){if(player.state==='foot'){damagePlayer(Math.abs(V.spd)*0.8,true);player.vy=6;}else if(player.veh){player.veh.spd*=0.4;player.veh.hp-=8;addShake(0.4);}V.spd*=0.3;}
   if(G.wanted>=3&&pd<30&&seen){V.fire=(V.fire||0)-dt;if(V.fire<=0){V.fire=0.5;tracer(new THREE.Vector3(V.x,V.y+1.5,V.z),pp.clone().add(new THREE.Vector3(rand(-1.5,1.5),1.2,rand(-1.5,1.5))),0xff8080);SFX.shot('rifle');if(Math.random()<0.35)damagePlayer(5);}}}
  // pedestrians hit by player vehicle
  if(player.veh&&Math.abs(player.veh.spd)>6){for(const e of PEOPLE){if(e.dead||e.inVeh)continue;if(Math.hypot(e.x-player.veh.x,e.z-player.veh.z)<player.veh.S.r+0.3){hurtPerson(e,Math.abs(player.veh.spd)*3,true,player.veh.g.position);e.vy=6;}}}}
-function ejectAI(V){if(!V.aiPerson){const e=addPerson(V.type==='police'?'cop':'cit',V.type==='police'?makeCop():makeCitizen(),V.x+2,V.z);if(e.kind==='cop')COPS.push(e);V.aiPerson=e;}const e=V.aiPerson;e.inVeh=false;e.x=V.x+Math.cos(V.h)*2.2;e.z=V.z-Math.sin(V.h)*2.2;e.vy=4;e.knock=1.2;e.panic=8;V.ai=null;V.driver=null;V.aiPerson=null;const ci=CRUISERS.indexOf(V);if(ci>=0)CRUISERS.splice(ci,1);}
+// ---------- 수명 관리: 수배 중 생성된 경찰·순찰차·탈취로 튀어나온 인물이 영원히 남아 프레임을 갉아먹지 않도록 정리 ----------
+function cullSpawned(dt){const pp=player.pos;
+ for(let i=VEH.length-1;i>=0;i--){const V=VEH[i];if(V.driver==='player'){V.idleT=0;continue;}if(!V.temp||V.removed)continue;const d=Math.hypot(V.x-pp.x,V.z-pp.z);
+  if(V.ai&&G.wanted>0&&!G.jailed&&!V.dead){V.idleT=0;if(d>300)removeVehicle(V);continue;}
+  V.idleT=(V.idleT||0)+dt;if((V.idleT>10&&d>40&&!inView(V.x,V.y+1,V.z,4))||V.idleT>45)removeVehicle(V);}
+ for(let i=PEOPLE.length-1;i>=0;i--){const e=PEOPLE[i];if(!e.spawned||e.remove||e.removed||e.inVeh)continue;e.life=(e.life||0)+dt;const d=Math.hypot(e.x-pp.x,e.z-pp.z);
+  if(e.kind==='cop'){if(G.wanted>0&&!G.jailed){if(d>320)e.remove=true;}else{e.idleT=(e.idleT||0)+dt;if((e.idleT>8&&d>35&&!inView(e.x,e.y+1,e.z,2.5))||e.idleT>40)e.remove=true;}
+   if(e.dead&&e.respawn<19)e.remove=true;}
+  else if(e.life>20&&(d>60||!inView(e.x,e.y+1,e.z,2.5)))e.remove=true;}}
+function ejectAI(V){if(!V.aiPerson){const e=addPerson(V.type==='police'?'cop':'cit',V.type==='police'?makeCop():makeCitizen(),V.x+2,V.z);e.spawned=true;if(e.kind==='cop')COPS.push(e);V.aiPerson=e;}const e=V.aiPerson;e.inVeh=false;e.x=V.x+Math.cos(V.h)*2.2;e.z=V.z-Math.sin(V.h)*2.2;e.vy=4;e.knock=1.2;e.panic=8;V.ai=null;V.driver=null;V.aiPerson=null;const ci=CRUISERS.indexOf(V);if(ci>=0)CRUISERS.splice(ci,1);}
 // ---------- BUSTED / JAIL ----------
 function busted(){G.arrestT=0;if(player.veh)exitVehicle(false);banner('체포됨! BUSTED','경찰서 유치장으로 연행되었사옵니다','#4aa3ff',2.4);G.wanted=0;G.cool=0;G.jailed=true;player.state='jail';player.pos.set(JAIL.x,0.3,JAIL.z-0.5);player.vy=0;player.hp=100;G.hp=100;
  JAIL.barsHP=100;JAIL.bars.visible=true;JAIL.col.top=4.4;$('jail').style.display='flex';updJailUI();for(const V of CRUISERS)if(V.ai)V.ai.chase=false;}
@@ -145,13 +161,13 @@ function updProj(dt){for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.t-=dt;i
  const g=getSurfaceHeight(pos.x,pos.z,pos.y);let hit=pos.y<=g;if(p.kind==='grenade'&&hit){pos.y=g+0.15;p.v.y=Math.abs(p.v.y)*0.4;p.v.x*=0.6;p.v.z*=0.6;hit=false;}
  if(!hit){for(const b of nearCols(pos.x,pos.z))if(pos.x>b.x0&&pos.x<b.x1&&pos.z>b.z0&&pos.z<b.z1&&pos.y<b.top){if(p.kind==='grenade'){p.v.x*=-0.5;p.v.z*=-0.5;}else hit=true;}}
  if(!hit&&p.kind==='rpg'){for(const e of PEOPLE)if(!e.dead&&!e.inVeh&&Math.hypot(e.x-pos.x,e.z-pos.z,e.y+1-pos.y)<1)hit=true;for(const V of VEH)if(!V.dead&&V!==player.veh&&V.type!=='glider'&&Math.hypot(V.x-pos.x,V.z-pos.z,V.y+1-pos.y)<V.S.r)hit=true;for(const P of PROPS)if(!P.dead&&pos.distanceTo(P.g.position)<1)hit=true;}
- if(hit||p.t<=0){explosion(pos.clone(),p.kind==='rpg'?9:7,p.kind==='rpg'?140:110,true);scene.remove(p.m);PROJ.splice(i,1);}}}
+ if(hit||p.t<=0){explosion(pos.clone(),p.kind==='rpg'?9:7,p.kind==='rpg'?140:110,true);scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();PROJ.splice(i,1);}}}
 function updCombatFx(dt){updFx(dt);updTracers(dt);updProj(dt);if(flashT>0){flashT-=dt;flashLight.intensity=4;}else flashLight.intensity=0;for(const b of boomLights){if(b.t>0){b.t-=dt;b.l.intensity=b.t*12;}else b.l.intensity=0;}
- for(let i=RINGS.length-1;i>=0;i--){const r=RINGS[i];r.t+=dt;r.m.scale.setScalar(1+r.t*30);r.m.material.opacity=Math.max(0,1-r.t*2.2);if(r.t>0.5){scene.remove(r.m);RINGS.splice(i,1);}}
+ for(let i=RINGS.length-1;i>=0;i--){const r=RINGS[i];r.t+=dt;r.m.scale.setScalar(1+r.t*30);r.m.material.opacity=Math.max(0,1-r.t*2.2);if(r.t>0.5){scene.remove(r.m);r.m.material.dispose();RINGS.splice(i,1);}}
  for(const P of PROPS)if(P.dead){P.respawn-=dt;if(P.respawn<=0){P.dead=false;P.hp=P.kind==='barrel'?15:25;P.g.visible=true;}}
- for(const V of VEH)if(V.dead){V.respawn-=dt;if(V.respawn<=0&&!CRUISERS.includes(V))respawnVeh(V);}}
+ for(let i=VEH.length-1;i>=0;i--){const V=VEH[i];if(V.dead){V.respawn-=dt;if(V.respawn<=0){if(V.temp)removeVehicle(V);else if(!CRUISERS.includes(V))respawnVeh(V);}}}}
 function jailbreakEscape(){G.immuneT=5;const cx=JAIL.x,cz=JAIL.z+6;
  for(const e of COPS){const d=Math.hypot(e.x-cx,e.z-cz);if(d<55){const a=rand(0,TAU),r=rand(48,60);e.x=clamp(cx+Math.cos(a)*r,-480,480);e.z=clamp(cz+Math.sin(a)*r,-480,480);e.y=getSurfaceHeight(e.x,e.z);e.fire=2;}}
  for(const V of CRUISERS){if(Math.hypot(V.x-cx,V.z-cz)<55){const a=rand(0,TAU);V.x=cx+Math.cos(a)*55;V.z=cz+Math.sin(a)*55;V.y=getSurfaceHeight(V.x,V.z);V.spd=0;}}
- if(!G.getaway||G.getaway.dead){G.getaway=buildVehicle('moto',JAIL.x+6,JAIL.z+8,Math.PI/2);G.getaway.name='도주용 오토바이';}else if(!G.getaway.driver){const V=G.getaway;V.x=JAIL.x+6;V.z=JAIL.z+8;V.h=Math.PI/2;V.y=0;V.fuel=100;}
+ if(!G.getaway||G.getaway.dead||G.getaway.removed){if(G.getaway&&!G.getaway.removed)removeVehicle(G.getaway);G.getaway=buildVehicle('moto',JAIL.x+6,JAIL.z+8,Math.PI/2);G.getaway.name='도주용 오토바이';}else if(!G.getaway.driver){const V=G.getaway;V.x=JAIL.x+6;V.z=JAIL.z+8;V.h=Math.PI/2;V.y=0;V.fuel=100;}
  toast('🏃 탈옥 성공! 5초간 체포 면제 — 도주하시오! 🏍️ 바로 옆 오토바이에 R로 탑승',3.5);}

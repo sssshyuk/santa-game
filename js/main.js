@@ -80,7 +80,7 @@ let wasJump=false;
 function readInput(){let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA||keys.ArrowLeft)s-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(touch.jx||touch.jy){f=-touch.jy;s=touch.jx;}
  const jh=!!(keys.Space||touch.btn.jump);pIn.f=clamp(f,-1,1);pIn.s=clamp(s,-1,1);pIn.jumpHeld=jh;pIn.jump=(jh&&!wasJump)||!!G.jumpQ;G.jumpQ=false;wasJump=jh;pIn.up=jh||!!touch.btn.up;pIn.down=!!(keys.ShiftLeft||keys.ShiftRight||keys.KeyC||touch.btn.down);
  pIn.boost=!!(keys.ShiftLeft||keys.ShiftRight||touch.btn.boost);pIn.brake=player.veh&&player.veh.S.cls==='ground'&&jh;if(player.veh&&(player.veh.S.cls==='heli'||player.veh.S.cls==='sleigh')){pIn.boost=!!touch.btn.boost||!!keys.KeyF;}}
-function updPlayer(dt){const p=player,P=p.P;if(G.dead){P.anim='fall';poseHuman(P,dt,{});return;}
+function updPlayer(dt){const p=player,P=p.P;if(!isFinite(p.pos.x+p.pos.y+p.pos.z)){if(p.veh)exitVehicle(true);p.pos.set(0,0,30);p.vy=0;p.state='foot';camT.set(0,1.7,30);}if(G.dead){P.anim='fall';poseHuman(P,dt,{});return;}
  if(p.state==='veh'){const V=p.veh;p.pos.set(V.x,V.y,V.z);if(V.S.cls==='ski'){P.anim=V.S.anim;poseHuman(P,dt,{lean:V.roll*2});if(Math.abs(V.spd)>5&&V.air<=0){const k=Math.abs(pIn.s)+0.3;for(let i=0;i<Math.ceil(k*2);i++)spawnFx('snow',new THREE.Vector3(V.x-Math.sin(V.h)*0.8,V.y+0.2,V.z-Math.cos(V.h)*0.8),new THREE.Vector3(rand(-2,2)+Math.cos(V.h)*pIn.s*5,rand(1,3),rand(-2,2)-Math.sin(V.h)*pIn.s*5),0.8);}}
   else{if(V.type==='bike')P.anim=Math.abs(V.spd)>0.5?'pedal':'ride';poseHuman(P,dt,{speed:V.type==='bike'?Math.abs(V.spd)*1.5:Math.abs(V.spd),lean:V.roll*2});if(V.type==='horse'&&V.air<=0)P.root.position.y=Math.abs(Math.sin(V.horse.ph))*0.08*clamp(Math.abs(V.spd)/10,0,1);}if(G.nitroT>0)G.nitroT-=dt;return;}
  if(p.state==='jail'){p.pos.y=getSurfaceHeight(p.pos.x,p.pos.z,1);const o={x:p.pos.x,z:p.pos.z};const ang=camYaw+Math.PI;const mx=Math.sin(ang)*pIn.f+Math.cos(ang)*pIn.s*-1,mz=Math.cos(ang)*pIn.f-Math.sin(ang)*pIn.s*-1;o.x+=mx*3*dt;o.z+=mz*3*dt;
@@ -113,13 +113,18 @@ function updPlayer(dt){const p=player,P=p.P;if(G.dead){P.anim='fall';poseHuman(P
 // ---------- camera ----------
 const camT=new THREE.Vector3();let camD=camDist;
 function updCamera(dt){if(keys.KeyQ)camYaw+=dt*2;if(keys.KeyE&&false)camYaw-=dt*2;const p=player;const V=p.veh;let d=camDist,ty=1.7;
+ const asp=innerWidth/innerHeight,port=clamp((1.2-asp)/0.6,0,1),TFOV=lerp(64,77,port),DMUL=1+0.4*port;camera.fov=lerp(camera.fov,TFOV,Math.min(1,dt*6));
  if(V){const c=V.S.cls;d=c==='rocket'?55:c==='heli'?16:c==='sleigh'?14:c==='ski'?7:V.type==='bike'||V.type==='moto'||c==='horse'?8:11;ty=c==='rocket'?25:c==='horse'?2.6:1.5;if(!locked&&!dragging&&Math.abs(V.spd)>2){camYaw=lerpAng(camYaw,V.h+Math.PI,dt*2.2);}}
  else if(p.state==='sky'){d=10;}else if(p.state==='para'||p.state==='glide'){d=13;ty=3;if(!locked&&!dragging)camYaw=lerpAng(camYaw,p.h+Math.PI,dt*1.5);}else if(p.state==='jail'){d=7;}
- camD=lerp(camD,d*(camDist/7.5),dt*3);camT.lerp(new THREE.Vector3(p.pos.x,p.pos.y+ty,p.pos.z),Math.min(1,dt*12));if(camT.distanceTo(p.pos)>40)camT.set(p.pos.x,p.pos.y+ty,p.pos.z);
+ camD=lerp(camD,d*(camDist/7.5)*DMUL,dt*3);if(!isFinite(camT.x+camT.y+camT.z))camT.set(p.pos.x,p.pos.y+ty,p.pos.z);camT.lerp(new THREE.Vector3(p.pos.x,p.pos.y+ty,p.pos.z),Math.min(1,dt*12));if(camT.distanceTo(p.pos)>40)camT.set(p.pos.x,p.pos.y+ty,p.pos.z);
  const cp=Math.cos(camPitch);let cx=camT.x+Math.sin(camYaw)*cp*camD,cz=camT.z+Math.cos(camYaw)*cp*camD,cy=camT.y+Math.sin(camPitch)*camD;
  if(p.state==='foot'&&p.aimT>0){cx+=Math.cos(camYaw)*-0.9;cz-=Math.sin(camYaw)*-0.9;}const gh=getSurfaceHeight(cx,cz)+0.6;if(cy<gh)cy=gh;
- camera.position.set(cx,cy,cz);camera.lookAt(camT.x,camT.y+(p.state==='foot'?0.3:0),camT.z);if(shake>0){shake=Math.max(0,shake-dt*2.5);camera.position.x+=rand(-1,1)*shake*0.4;camera.position.y+=rand(-1,1)*shake*0.4;}
- camera.far=p.pos.y>200?6000:3500;camera.updateProjectionMatrix();}
+ camera.position.set(cx,cy,cz);
+ // 프레임 구도: 캐릭터 발 위치가 화면 하단(아래 약 20%)에 오도록 시선을 캐릭터보다 위(지평선 쪽)로 든다 → 화면 대부분이 앞쪽 월드·하늘
+ {const feetOff=V?(V.S.cls==='horse'?2.6:V.S.cls==='rocket'?2:1.5):p.state==='foot'?1.7:ty;const fy=camT.y-feetOff;const hx=camT.x-cx,hz=camT.z-cz,hd=Math.hypot(hx,hz)||1e-3;
+  const k=(p.state==='sky'||p.state==='para'||p.state==='glide')?0.3:p.state==='jail'?0.4:0.62;const phiF=Math.atan2(fy-cy,hd),th=Math.atan(k*Math.tan(TFOV*Math.PI/360));const phiC=clamp(phiF+th,-1.2,1.0);
+  camera.lookAt(cx+hx/hd*Math.cos(phiC)*50,cy+Math.sin(phiC)*50,cz+hz/hd*Math.cos(phiC)*50);}if(shake>0){shake=Math.max(0,shake-dt*2.5);camera.position.x+=rand(-1,1)*shake*0.4;camera.position.y+=rand(-1,1)*shake*0.4;}
+ camera.far=p.pos.y>200?6000:3500;camera.updateProjectionMatrix();updCamFrustum();}
 // ---------- minimap / world map ----------
 const mm=$('mm'),mx_=mm.getContext('2d');
 function drawMap(ctx,W,H,cx,cz,scale,rot,full){ctx.save();ctx.clearRect(0,0,W,H);ctx.fillStyle='#dfe8f2';ctx.fillRect(0,0,W,H);ctx.translate(W/2,H/2);ctx.rotate(rot);ctx.scale(scale,scale);ctx.translate(-cx,-cz);
@@ -179,7 +184,7 @@ function toggleQ(){HIGH=!HIGH;localStorage.setItem(QK,HIGH?'high':'low');applyQu
 $('bQual').addEventListener('pointerdown',e=>{e.stopPropagation();toggleQ();});$('bAtmo').addEventListener('pointerdown',e=>{e.stopPropagation();setAtmo((G.atmo+1)%3);});
 $('bMute').addEventListener('pointerdown',e=>{e.stopPropagation();G.muted=!G.muted;SFX.setMute(G.muted);$('bMute').textContent=G.muted?'🔇':'🔊';});
 // ---------- sprint & stamina ----------
-G.stam=100;G.sprintOn=false;G.sprinting=false;G.stamLock=false;G.stamDelay=0;G.stamFlash=0;
+const _stb=$('stb'),_stv=$('stv');let _stw='',_stt='',_stx=null;G.stam=100;G.sprintOn=false;G.sprinting=false;G.stamLock=false;G.stamDelay=0;G.stamFlash=0;
 function toggleSprint(){if(!G.sprintOn&&(G.stamLock||G.stam<15)){toast('😮‍💨 스테미나 부족! 잠시 회복 후 달릴 수 있사옵니다',1.2);G.stamFlash=0.4;return;}G.sprintOn=!G.sprintOn;}
 function updStamina(dt,moving){const p=player;const shift=!!(keys.ShiftLeft||keys.ShiftRight);
  let want=p.state==='foot'&&moving&&!G.dead&&!G.jailed&&(shift||G.sprintOn);
@@ -189,8 +194,7 @@ function updStamina(dt,moving){const p=player;const shift=!!(keys.ShiftLeft||key
  else{if(G.stamDelay>0)G.stamDelay-=dt;else G.stam=Math.min(100,G.stam+15*dt);}
  G.sprinting=want;
  if(G.stamFlash>0)G.stamFlash-=dt;
- const sb=$('stb');sb.firstChild.style.width=G.stam+'%';sb.classList.toggle('ex',G.stamFlash>0||G.stamLock);
- $('stv').textContent='⚡ '+Math.round(G.stam);
+ {const w=Math.round(G.stam)+'%',ex=G.stamFlash>0||G.stamLock,tt='⚡ '+Math.round(G.stam);if(w!==_stw){_stw=w;_stb.firstChild.style.width=w;}if(ex!==_stx){_stx=ex;_stb.classList.toggle('ex',ex);}if(tt!==_stt){_stt=tt;_stv.textContent=tt;}}
  const btn=$('bSprint');if(btn)btn.classList.toggle('on',!!(G.sprintOn||(shift&&G.sprinting)));}
 // ---------- context action (mobile smart button) ----------
 let ctxKind=null;
@@ -253,11 +257,11 @@ function simulate(dt){G.now+=dt;if(G.immuneT>0){G.immuneT-=dt;if(G.immuneT<=0)to
  if(G.wp){WAYPT.material.opacity=0.25+0.15*Math.sin(G.now*4);if(Math.hypot(pp.x-G.wp.x,pp.z-G.wp.z)<8){G.wp=null;WAYPT.visible=false;toast('📍 목적지 도착!',1.2);}}
 }
 function RENDERTAIL(dt){const pp=player.pos;const V=player.veh;if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.display='none';}
- SFX.update({eng:V&&V.S.ft!=='none'&&V.S.cls!=='heli'&&V.S.cls!=='horse'&&V.S.cls!=='sleigh'?(V.type==='cyber'?0.05:0.12):0,engF:V?40+Math.abs(V.spd)*4:40,rotor:V&&V.S.cls==='heli'?0.5*V.ph:(V_HELI.ph>0.1||V_HELI2.ph>0.1?0.1:0),
-  wind:player.state==='sky'?clamp(-player.vy/80,0,0.6):player.state==='para'||player.state==='glide'?0.12:V&&V.S.cls==='rocket'&&V.rstate!=='pad'?0.5:0,siren:G.wanted>0?0.06:0,ski:V&&V.S.cls==='ski'?clamp(Math.abs(V.spd)/40,0,0.25):0});
+ if((sfxT-=dt)<=0){sfxT=0.1;SFX.update({eng:V&&V.S.ft!=='none'&&V.S.cls!=='heli'&&V.S.cls!=='horse'&&V.S.cls!=='sleigh'?(V.type==='cyber'?0.05:0.12):0,engF:V?40+Math.abs(V.spd)*4:40,rotor:V&&V.S.cls==='heli'?0.5*V.ph:(V_HELI.ph>0.1||V_HELI2.ph>0.1?0.1:0),
+  wind:player.state==='sky'?clamp(-player.vy/80,0,0.6):player.state==='para'||player.state==='glide'?0.12:V&&V.S.cls==='rocket'&&V.rstate!=='pad'?0.5:0,siren:G.wanted>0?0.06:0,ski:V&&V.S.cls==='ski'?clamp(Math.abs(V.spd)/40,0,0.25):0});}
  mmT-=dt;if(mmT<=0&&G.started){mmT=0.1;const cx=V?V.x:pp.x,cz=V?V.z:pp.z;drawMap(mx_,360,360,cx,cz,0.9,Math.PI-camYaw,false);}
  if(HIGH&&composer)composer.render(dt);else renderer.render(scene,camera);}
-let mmT=0;requestAnimationFrame(frame);
+let mmT=0,sfxT=0;requestAnimationFrame(frame);
 $('start').addEventListener('click',()=>{SFX.init();G.started=true;$('title').classList.add('hidden');camYaw=player.h+Math.PI;SFX.jingle();toast('친구 10명에게 선물을 배달하시옵소서! 🎁',3);});
 // ---------- test hooks ----------
 window.__G={toggleSprint,getCtx,doCtx,G,player,VEH,PEOPLE,COPS,FRIENDS,POI,MT,JAIL,SEARCH,keys,touch,get state(){return{state:player.state,veh:player.veh&&player.veh.type,x:+player.pos.x.toFixed(1),y:+player.pos.y.toFixed(1),z:+player.pos.z.toFixed(1),hp:Math.round(G.hp),cash:G.cash,wanted:G.wanted,cool:+G.cool.toFixed(1),delivered:G.delivered,jailed:!!G.jailed,fps:Math.round(window.__fps),vspd:player.veh?+player.veh.spd.toFixed(1):0,fuel:player.veh?Math.round(player.veh.fuel):null};},
@@ -266,4 +270,4 @@ window.__G={toggleSprint,getCtx,doCtx,G,player,VEH,PEOPLE,COPS,FRIENDS,POI,MT,JA
  fire(){fireCD=0;fireWeapon();},equip,explode(x,z){explosion(new THREE.Vector3(x,getSurfaceHeight(x,z)+0.5,z),8,100,true);},setAtmo,openShop,closeShop,busted,hitBars,payBail,doGift,doHug,doKiss,toggleMap,
  wanted(n){G.wanted=n;SEARCH.x=player.pos.x;SEARCH.z=player.pos.z;},unlockRocket(){G.rocketUnlocked=true;},setQ(h){HIGH=h;applyQuality();},hijackChase(){},
  face(h){player.h=h;camYaw=h+Math.PI;},sim(sec){const n=Math.round(sec/0.05);for(let i=0;i<n;i++){simulate(0.05);}updCamera(0.05);},
- spawnCruiser(x,z){const V=buildVehicle('police',x,z,0);V.ai={chase:true,cop:true};V.aiIn={f:0,s:0};V.driver='ai';V.h=Math.atan2(player.pos.x-x,player.pos.z-z);CRUISERS.push(V);return V;}};
+ spawnCruiser(x,z){const V=buildVehicle('police',x,z,0);V.temp=true;V.ai={chase:true,cop:true};V.aiIn={f:0,s:0};V.driver='ai';V.h=Math.atan2(player.pos.x-x,player.pos.z-z);CRUISERS.push(V);return V;}};

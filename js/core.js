@@ -25,7 +25,7 @@ const keys={};const touch={jx:0,jy:0,btn:{}};let mouseDown=false,locked=false;
 addEventListener('keydown',e=>{if(e.repeat&&keys[e.code])return;keys[e.code]=true;if(typeof onKey==='function')onKey(e.code);if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
-let camYaw=0,camPitch=0.28,camDist=7.5;
+let camYaw=0,camPitch=0.2,camDist=7.5;
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){mouseDown=true;if(!locked&&!IS_TOUCH&&renderer.domElement.requestPointerLock){try{renderer.domElement.requestPointerLock();}catch(_){}}}});
 addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;});
@@ -40,3 +40,8 @@ function popup(text,col,wpos){const el=document.createElement('div');el.classNam
  if(wpos){_pv.copy(wpos).project(camera);if(_pv.z<1){x=(_pv.x*0.5+0.5)*innerWidth;y=(-_pv.y*0.5+0.5)*innerHeight;}}el.style.left=(x-80)+'px';el.style.top=y+'px';$('pops').appendChild(el);setTimeout(()=>el.remove(),1600);}
 function addCash(n,why,wpos){G.cash+=n;if(n>0){popup('+'+fmt(n)+(why?' '+why:''),'#7dff8a',wpos);SFX.cash();}}
 let shake=0;function addShake(v){shake=Math.min(1.5,shake+v);}
+
+// 카메라 절두체(컬링용): updCamera 가 매 프레임 갱신, inView(x,y,z,반경) 로 화면 안 여부 확인
+const CAMFR=new THREE.Frustum(),_cfm=new THREE.Matrix4(),_cfi=new THREE.Matrix4(),_cs=new THREE.Sphere();
+function updCamFrustum(){camera.updateMatrixWorld();_cfi.copy(camera.matrixWorld).invert();_cfm.multiplyMatrices(camera.projectionMatrix,_cfi);CAMFR.setFromProjectionMatrix(_cfm);}
+function inView(x,y,z,r){_cs.center.set(x,y,z);_cs.radius=r;return CAMFR.intersectsSphere(_cs);}

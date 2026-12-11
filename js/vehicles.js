@@ -8,7 +8,7 @@ const VEH=[];
 const VSPEC={cyber:{name:'사이버트럭',max:36,acc:16,ft:'ev',cls:'ground',r:2.4,seat:[0.5,0.7,0.2]},moto:{name:'오토바이',max:44,acc:20,ft:'gas',cls:'ground',r:1.2,seat:[0,0.65,-0.2],anim:'ride'},bike:{name:'자전거',max:15,acc:8,ft:'none',cls:'ground',r:1.0,seat:[0,0.55,-0.2],anim:'ride'},
  police:{name:'경찰 순찰차',max:38,acc:17,ft:'gas',cls:'ground',r:2.3,seat:[0.45,0.55,0]},taxi:{name:'택시',max:30,acc:13,ft:'gas',cls:'ground',r:2.2,seat:[0.45,0.55,0]},
  heli:{name:'헬리콥터',max:45,ft:'gas',cls:'heli',r:3,seat:[0.45,0.9,1.2]},sleigh:{name:'루돌프 썰매',max:40,ft:'magic',cls:'sleigh',r:2.5,seat:[0,0.65,-0.4]},rocket:{name:'로켓',ft:'magic',cls:'rocket',r:3,seat:[0,24,0]},
- ski:{name:'스키',max:38,ft:'none',cls:'ski',r:0.8,seat:[0,0,0],anim:'ski'},board:{name:'스노보드',max:36,ft:'none',cls:'ski',r:0.8,seat:[0,0,0],anim:'board'},horse:{name:'백마',max:15,ft:'stamina',cls:'horse',r:1.4,seat:[0,1.55,-0.05],anim:'ride'},
+ ski:{name:'스키',max:38,ft:'none',cls:'ski',r:0.8,seat:[0,0,0],anim:'ski'},board:{name:'스노보드',max:36,ft:'none',cls:'ski',r:0.8,seat:[0,0,0],anim:'board'},horse:{name:'백마',max:15,acc:12,ft:'stamina',cls:'horse',r:1.4,seat:[0,1.55,-0.05],anim:'ride'},
  glider:{name:'패러글라이더',ft:'none',cls:'pickup',r:1.5}};
 function carBody(col,cabCol){const g=new THREE.Group();const bm=new THREE.MeshStandardMaterial({color:col,metalness:0.6,roughness:0.35,envMap:ENV,envMapIntensity:0.7});
  const b=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.7,4.4),bm);b.position.y=0.75;g.add(b);const hood=new THREE.Mesh(new THREE.BoxGeometry(1.96,0.2,1.2),bm);hood.position.set(0,1.15,1.4);hood.rotation.x=0.08;g.add(hood);
@@ -94,7 +94,17 @@ function parachuteMesh(){const g=new THREE.Group();const RR=3.4,SY=0.7,PY=5.2,PH
 function A0H(){return 1.5;}
 function syncV(V){V.g.position.set(V.x,V.y,V.z);V.g.rotation.set(0,0,0);V.g.rotation.order='YXZ';V.g.rotation.y=V.h;V.g.rotation.x=V.pitch;V.g.rotation.z=V.roll;}
 const _gd={x:0,z:0};
-function groundVehicle(V,dt,I){const S=V.S;let max=S.max,acc=S.acc;const empty=(S.ft==='ev'||S.ft==='gas')&&V.fuel<=0;if(empty)max=5;
+// 방어: 어떤 이유로든 수치가 NaN/Infinity 가 되면 카메라·렌더러가 먹통이 되므로 즉시 출발 지점으로 복구
+function resetVeh(V){V.x=V.home.x;V.z=V.home.z;V.h=V.home.h||0;V.spd=0;V.vy=0;V.pitch=0;V.roll=0;V.air=0;V.y=getSurfaceHeight(V.x,V.z);if(V.driver==='player'&&typeof player!=='undefined'){player.pos.set(V.x,V.y,V.z);}}
+// 임시 탈것(경찰 순찰차 등)을 씬/GPU 에서 완전히 제거 (geometry·material·canvas texture dispose)
+const WRECK_M=new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:1});
+const SHARED_MATS=new Set([steelM,glassM,tireM,rimM,WRECK_M]);
+function removeVehicle(V){if(V.removed)return;V.removed=true;if(typeof player!=='undefined'&&player.veh===V)exitVehicle(true);scene.remove(V.g);
+ const dm=m=>{if(!m||SHARED_MATS.has(m))return;if(m.map&&m.map.isCanvasTexture)m.map.dispose();m.dispose();};
+ V.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(dm);else dm(o.material);}if(o.userData&&o.userData.om)dm(o.userData.om);});
+ let i=VEH.indexOf(V);if(i>=0)VEH.splice(i,1);if(typeof CRUISERS!=='undefined'){i=CRUISERS.indexOf(V);if(i>=0)CRUISERS.splice(i,1);}
+ if(V.aiPerson&&typeof removePerson==='function'){removePerson(V.aiPerson);V.aiPerson=null;}}
+function groundVehicle(V,dt,I){const S=V.S;let max=S.max,acc=S.acc||12;const empty=(S.ft==='ev'||S.ft==='gas')&&V.fuel<=0;if(empty)max=5;
  if(I.boost&&!empty&&S.cls!=='ski'){if(G.nitroT>0){max*=1.6;acc*=2;}else if(S.ft==='ev'){max*=1.25;acc*=1.5;}else if(S.ft==='stamina'&&V.fuel>0){max=24;acc=14;V.fuel-=dt*12;}}
  if(S.ft==='stamina'&&!I.boost)V.fuel=Math.min(100,V.fuel+dt*8);
  if(S.cls==='ski'){const sh=Math.sin(V.h),chh=Math.cos(V.h);const h0=terrain(V.x,V.z),h1=terrain(V.x+sh,V.z+chh);const slope=(h1-h0);const onSnow=Math.hypot(V.x-MT.x,V.z-MT.z)<MT.R;
@@ -130,4 +140,4 @@ function flyVehicle(V,dt,I){const S=V.S;const gnd=getSurfaceHeight(V.x,V.z,V.y+1
 function updateVehicles(dt){for(const V of VEH){if(V.type==='glider'){continue;}const ctrl=V.driver==='player'?pIn:V.ai?V.aiIn:{f:0,s:0};
  if(V.S.cls==='ground'||V.S.cls==='ski'||V.S.cls==='horse'){if(!V.driver&&V.S.cls!=='ground'){V.spd*=0.9;if(V.horse)poseHorse(V.horse,dt,Math.abs(V.spd));}else if(V.driver||Math.abs(V.spd)>0.05||V.y>getSurfaceHeight(V.x,V.z,V.y+0.5)+0.05)groundVehicle(V,dt,ctrl);}
  else flyVehicle(V,dt,ctrl);if(V.lights){const on=V.ai&&V.ai.chase||V.driver==='player';const f=Math.floor(G.now*6)%2;V.lights[0].visible=!on||f===0;V.lights[1].visible=!on||f===1;}
- syncV(V);}}
+ if(!isFinite(V.x+V.y+V.z+V.h+V.spd+V.vy+V.pitch+V.roll)){resetVeh(V);}syncV(V);}}

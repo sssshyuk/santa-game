@@ -13,16 +13,18 @@ function prepCharTpl(g){g.scene.updateMatrixWorld(true);const J={},meshes=[];
 const CHAR_READY=new Promise((res,rej)=>{const L=new TX.GLTFLoader();const ks=Object.keys(GLB_FILES);let n=0;
  ks.forEach(k=>L.load('models/'+GLB_FILES[k]+'.glb',g=>{CHAR_TPL[k]=prepCharTpl(g);if(++n===ks.length)res();},undefined,e=>rej(e)));});
 const _V0=new THREE.Vector3();const _cyl=(rt,rb,h,s)=>new THREE.CylinderGeometry(rt,rb,h,s||14);
-function makeHuman(o){o=o||{};const T=CHAR_TPL[o.tpl||'cit_m'];const P={g:new THREE.Group(),o,ph:Math.random()*10,anim:'idle'};const root=new THREE.Group();root.scale.setScalar(o.scale||1);P.g.add(root);P.root=root;
+function makeHuman(o){o=o||{};const T=CHAR_TPL[o.tpl||'cit_m'];const P={g:new THREE.Group(),o,ph:Math.random()*10,anim:'idle',meshes:[],ownMats:[]};const root=new THREE.Group();root.scale.setScalar(o.scale||1);P.g.add(root);P.root=root;
  const J=T.J,BN={};const bone=(n,par)=>{const b=new THREE.Bone();b.name=n;b.position.copy(J[n]).sub(par?J[par.name]:_V0);(par||root).add(b);BN[n]=b;return b;};
  const hips=bone('hips',null),torso=bone('torso',hips),neck=bone('neck',torso);P.hips=hips;P.torso=torso;P.neck=neck;P.head=neck;
  P.arms=[];P.legs=[];for(const s of['R','L']){const sh=bone('sh_'+s,torso),el=bone('el_'+s,sh);const grip=new THREE.Object3D();grip.position.set(0,-0.42,0.01);el.add(grip);P.arms.push({sh,el,grip});
   const hp=bone('hp_'+s,hips),kn=bone('kn_'+s,hp);P.legs.push({hp,kn});}
  P.g.updateMatrixWorld(true);let skel=null;
- for(const m of T.meshes){let mt=m.mat;if(o.recolor&&o.recolor[mt.name]!==undefined){mt=mt.clone();mt.color.setHex(o.recolor[mt.name]).convertSRGBToLinear();}
-  const sm=new THREE.SkinnedMesh(m.geo,mt);sm.castShadow=true;sm.receiveShadow=false;sm.frustumCulled=false;root.add(sm);
-  if(!skel)skel=new THREE.Skeleton(m.names.map(n=>BN[n]));sm.bind(skel);}
+ for(const m of T.meshes){let mt=m.mat;if(o.recolor&&o.recolor[mt.name]!==undefined){mt=mt.clone();mt.color.setHex(o.recolor[mt.name]).convertSRGBToLinear();P.ownMats.push(mt);}
+  const sm=new THREE.SkinnedMesh(m.geo,mt);sm.castShadow=true;sm.receiveShadow=false;sm.frustumCulled=false;root.add(sm);P.meshes.push(sm);
+  if(!skel)skel=new THREE.Skeleton(m.names.map(n=>BN[n]));sm.bind(skel);}P.skel=skel;
  P.g.traverse(x=>{if(x.isMesh)x.castShadow=true;});return P;}
+// 제거된 인물의 GPU 자원 해제 (geometry·원본 material 은 템플릿 공유이므로 dispose 금지)
+function disposeHuman(P){if(P.skel){P.skel.dispose();P.skel=null;}for(const m of P.ownMats)m.dispose();P.ownMats.length=0;}
 function makeChar(name,extra){const d=Object.assign({},CHARDEF[name]||{tpl:'cit_m'},extra||{});return makeHuman(d);}
 // pose / animation
 function poseHuman(P,dt,st){P.ph+=dt*(st.speed?Math.min(12,2+st.speed*1.7):2);const a=P.anim,t=P.ph,A=P.arms,L=P.legs;let hipY=0.95,tx=0,tz=0,ny=0;
