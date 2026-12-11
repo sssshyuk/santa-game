@@ -28,10 +28,10 @@ function getSurfaceHeight(x,z,y){if(y===undefined)y=1e9;let h=terrain(x,z);
  for(const R of RAMPS){const v=rampH(R,x,z);if(v>h&&(v<y+1.6))h=v;}
  const bh=bridgeH(x,z);if(bh>h&&bh<y+1.6)h=bh;
  if(x>DECK.x0&&x<DECK.x1&&z>DECK.z0&&z<DECK.z1&&y>MT.PK-2)h=Math.max(h,MT.PK+0.3);
- for(const b of nearCols(x,z)){if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y>=b.top-0.6&&b.top>h)h=b.top;}
+ for(const b of nearCols(x,z)){if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y>=b.top-1.3&&b.top>h)h=b.top;}
  return h;}
 function collide(o,rad,y){// push out of walls (only when below roof)
- for(const b of nearCols(o.x,o.z)){if(y>=b.top-0.5||(b.bottom!==undefined&&y+1.8<b.bottom))continue;const cx=clamp(o.x,b.x0,b.x1),cz=clamp(o.z,b.z0,b.z1);let dx=o.x-cx,dz=o.z-cz;const d=Math.hypot(dx,dz);
+ for(const b of nearCols(o.x,o.z)){if(y>=b.top-1.2||(b.bottom!==undefined&&y+1.8<b.bottom))continue;const cx=clamp(o.x,b.x0,b.x1),cz=clamp(o.z,b.z0,b.z1);let dx=o.x-cx,dz=o.z-cz;const d=Math.hypot(dx,dz);
   if(d<rad){if(d<1e-4){const l=o.x-b.x0,r=b.x1-o.x,t=o.z-b.z0,bt=b.z1-o.z,m=Math.min(l,r,t,bt);if(m===l)o.x=b.x0-rad;else if(m===r)o.x=b.x1+rad;else if(m===t)o.z=b.z0-rad;else o.z=b.z1+rad;}else{o.x=cx+dx/d*rad;o.z=cz+dz/d*rad;}o.hitWall=true;}}
  const tl=TREEG[gk(o.x,o.z)];if(tl&&y<terrain(o.x,o.z)+6)for(const t of tl){const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz),m=rad+t.r;if(d<m&&d>1e-4){o.x=t.x+dx/d*m;o.z=t.z+dz/d*m;o.hitWall=true;}}
  o.x=clamp(o.x,-WORLD+2,WORLD-2);o.z=clamp(o.z,-WORLD+2,WORLD-2);}
