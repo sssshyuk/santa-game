@@ -118,6 +118,6 @@ body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transf
 <button id="start">게임 시작</button></div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
 <script src="js/core.js"></script><script src="js/audio.js"></script><script src="js/textures.js"></script>
-<script src="js/world.js"></script><script src="js/characters.js"></script><script src="js/vehicles.js"></script>
-<script src="js/combat.js"></script><script src="js/main.js"></script>
+<script src="js/world.js"></script><script src="js/GLTFLoader.js"></script><script src="js/characters.js"></script><script src="js/vehicles.js"></script>
+<script>CHAR_READY.then(()=>{const a=document.createElement('script');a.src='js/combat.js';a.onload=()=>{const b=document.createElement('script');b.src='js/main.js';document.body.appendChild(b);};document.body.appendChild(a);}).catch(e=>console.error('캐릭터 GLB 로드 실패',e));</script>
 </body></html>
