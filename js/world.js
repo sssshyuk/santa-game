@@ -94,16 +94,16 @@ for(const s of [220,440]){road(-s,-s,s,-s,14);road(-s,s,s,s,14);road(-s,-s,-s,s,
 road(-220,150,220,150,12);road(-220,-110,220,-110,12);road(120,-220,120,220,12);road(-120,-220,-120,220,12);
 // plaza
 const PLAZA={x:0,z:0,r:36};
-{const p=new THREE.Mesh(new THREE.CircleGeometry(PLAZA.r,64).rotateX(-Math.PI/2),pbr('pave',14,{color:0xd8d2c8,roughness:0.7}));p.position.y=0.05;p.receiveShadow=true;scene.add(p);
+{const p=new THREE.Mesh(new THREE.CircleGeometry(PLAZA.r,64).rotateX(-Math.PI/2),pbr('pave',14,{color:0xF4F1EA,roughness:0.7}));p.position.y=0.05;p.receiveShadow=true;scene.add(p);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(PLAZA.r,0.5,8,96).rotateX(Math.PI/2),pbr('granite',6));ring.position.y=0.2;scene.add(ring);}
 // giant tree
-const TREE=new THREE.Group();{const fm=new THREE.MeshStandardMaterial({color:0x1f5a30,roughness:0.85,map:tx('pine',2).map,normalMap:tx('pine',2).normalMap});const sm=new THREE.MeshStandardMaterial({color:0xf2f6ff,roughness:0.75});
+const TREE=new THREE.Group();{const fm=new THREE.MeshStandardMaterial({color:0x2E5E45,roughness:0.85,map:tx('pine',2).map,normalMap:tx('pine',2).normalMap});const sm=new THREE.MeshStandardMaterial({color:0xf2f6ff,roughness:0.75});
  for(let i=0;i<10;i++){const r=10.5-i*0.95,y=3+i*2.35;const c=new THREE.Mesh(new THREE.ConeGeometry(r,4.2,28,3,true),fm);const p=c.geometry.attributes.position;for(let k=0;k<p.count;k++){const yy=p.getY(k);if(yy<-1.5){const a=Math.atan2(p.getZ(k),p.getX(k));p.setY(k,yy-0.35*Math.abs(Math.sin(a*7)));}}c.geometry.computeVertexNormals();c.material.side=THREE.DoubleSide;c.position.y=y;c.castShadow=true;TREE.add(c);
   const s=new THREE.Mesh(new THREE.ConeGeometry(r*0.55,1.3,20,1,true),sm);s.position.y=y+1.6;TREE.add(s);}
  const tr=new THREE.Mesh(new THREE.CylinderGeometry(1,1.4,4,14),pbr('bark',1));tr.position.y=1.5;TREE.add(tr);
  const pot=new THREE.Mesh(new THREE.CylinderGeometry(3,3.4,1.6,24),new THREE.MeshStandardMaterial({color:0x7a0d14,roughness:0.4,metalness:0.3}));pot.position.y=0.8;TREE.add(pot);const potr=new THREE.Mesh(new THREE.TorusGeometry(3.05,0.12,8,32).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0xffcc33,metalness:1,roughness:0.25}));potr.position.y=1.5;TREE.add(potr);
  const st=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*TAU-Math.PI/2,rr=i%2?0.75:1.8;i?st.lineTo(Math.cos(a)*rr,-Math.sin(a)*rr):st.moveTo(Math.cos(a)*rr,-Math.sin(a)*rr);}
- const star=new THREE.Mesh(new THREE.ExtrudeGeometry(st,{depth:0.4,bevelEnabled:true,bevelSize:0.12,bevelThickness:0.12,bevelSegments:2}).center(),new THREE.MeshStandardMaterial({color:0xffd75a,emissive:0xffc030,emissiveIntensity:3.5,metalness:0.6,roughness:0.3}));star.position.y=28;TREE.add(star);TREE.userData.star=star;
+ const star=new THREE.Mesh(new THREE.ExtrudeGeometry(st,{depth:0.4,bevelEnabled:true,bevelSize:0.12,bevelThickness:0.12,bevelSegments:2}).center(),new THREE.MeshStandardMaterial({color:0xE8B04B,emissive:0xE8B04B,emissiveIntensity:3.5,metalness:0.6,roughness:0.3}));star.position.y=28;TREE.add(star);TREE.userData.star=star;
  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(64,64,(x,W,H)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,230,140,1)');g.addColorStop(1,'rgba(255,200,80,0)');x.fillStyle=g;x.fillRect(0,0,W,H);}),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));halo.scale.setScalar(9);halo.position.y=28;TREE.add(halo);
  const pts=[];for(let i=0;i<=400;i++){const t=i/400;const y=2+t*24;const r=(10.6-(y-3)/2.35*0.95)*0.66+0.2;const a=t*TAU*7;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));}
  const gar=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),800,0.13,6,false),new THREE.MeshStandardMaterial({color:0xffd75a,emissive:0xffb020,emissiveIntensity:1.2,metalness:0.8,roughness:0.3}));TREE.add(gar);
@@ -136,10 +136,10 @@ haetae(-9,30,0);haetae(9,30,0);
  for(let i=0;i<4;i++){const a=i/4*TAU+0.4;const L=new THREE.PointLight(0xffb060,1.4,40,1.8);L.position.set(Math.cos(a)*24,6,Math.sin(a)*24);scene.add(L);}}
 // ---------- buildings ----------
 const BLD=[];// for map
-const wallM=pbr('plaster',1),woodM=pbr('wood',1,{color:0x6b4528}),giwaM=pbr('giwa',1,{color:0x55585e,roughness:0.6}),doldamM=pbr('doldam',2),stoneM=pbr('granite',1),snowCapM=new THREE.MeshStandardMaterial({color:0xf4f7ff,roughness:0.7,map:tx('snow',1).map});
+const wallM=pbr('plaster',1),woodM=pbr('wood',1,{color:0x6b4528}),giwaM=pbr('giwa',1,{color:0x3B4250,roughness:0.6}),doldamM=pbr('doldam',2),stoneM=pbr('granite',1),snowCapM=new THREE.MeshStandardMaterial({color:0xf4f7ff,roughness:0.7,map:tx('snow',1).map});
 giwaM.map.repeat.set(0.35,0.35);if(giwaM.normalMap)giwaM.normalMap.repeat.set(0.35,0.35);
 const winTex=tx('window',1).map;const winM=new THREE.MeshStandardMaterial({map:winTex,emissive:0xffa040,emissiveMap:winTex,emissiveIntensity:1.6,roughness:0.4});
-const frameM=new THREE.MeshStandardMaterial({color:0x3a2416,roughness:0.6});const danM=new THREE.MeshStandardMaterial({color:0x1d6b52,roughness:0.6}),danR=new THREE.MeshStandardMaterial({color:0x9e1b1b,roughness:0.6});
+const frameM=new THREE.MeshStandardMaterial({color:0x3a2416,roughness:0.6});const danM=new THREE.MeshStandardMaterial({color:0x5E8C7E,roughness:0.6}),danR=new THREE.MeshStandardMaterial({color:0xB5523B,roughness:0.6});
 const lanternM=new THREE.MeshStandardMaterial({color:0xffb04a,emissive:0xff8a20,emissiveIntensity:2.4,roughness:0.5});
 function roofGeo(D,W,RH,thick,frac){const L=D/2+1.4,pts=[];const N=24;const f=x=>RH*Math.pow(Math.max(0,1-Math.abs(x)/L),1.55)+0.45*Math.pow(Math.abs(x)/L,6);const Lx=L*(frac||1);
  const s=new THREE.Shape();for(let i=0;i<=N;i++){const x=-Lx+2*Lx*i/N;i?s.lineTo(x,f(x)):s.moveTo(x,f(x));}for(let i=N;i>=0;i--){const x=-Lx+2*Lx*i/N;s.lineTo(x,f(x)-thick);}
