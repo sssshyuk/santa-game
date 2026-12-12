@@ -309,10 +309,131 @@ body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!
 #items .dis{opacity:.45;filter:grayscale(.4);cursor:default}
 #bHeal{display:none;position:absolute;z-index:6;pointer-events:auto;border:1px solid rgba(125,255,176,.7);background:linear-gradient(160deg,rgba(20,90,60,.85),rgba(10,40,34,.85));color:#eafff2;border-radius:18px;font-size:13px;font-weight:900;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.45);right:16px;bottom:96px;touch-action:manipulation}
 body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
-@media (max-width:520px) and (orientation:portrait){body.touchon #prompt{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 312px);max-width:62vw;white-space:normal;text-align:center}
+@media (max-width:520px) and (orientation:portrait){body.touchon #prompt{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 312px);max-width:62vw;white-space:normal;text-align:center}}
  @media (max-width:520px) and (orientation:portrait){body.touchon #bHeal{left:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 262px);transform:none}}
 @media (max-height:520px) and (orientation:landscape){body.touchon #bHeal{left:auto;right:calc(max(10px,env(safe-area-inset-right)) + 250px);bottom:max(10px,env(safe-area-inset-bottom));transform:none}
  #modal .box{max-height:94vh;padding:8px 12px}#modal h2{font-size:17px}#shopCash{margin:4px 0;padding:4px 10px}}
+
+/* === v2026.12.12.7 시작화면 v2: 로열 크리스마스 일러스트 === */
+#title{padding:0;overflow:hidden;justify-content:flex-start;background:#06102a url('img/title_bg_wide.jpg') center top/cover no-repeat}
+#title:before{content:none}
+#title:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;background:linear-gradient(180deg,rgba(4,10,28,0) 0%,rgba(4,10,28,.45) 45%,rgba(3,7,20,.8) 100%)}
+#snowfall{z-index:1}
+#snowfall i{opacity:.7}
+.tbadge{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:7px 26px;border-radius:10px;white-space:nowrap;
+ background:linear-gradient(180deg,#a4162a 0%,#6e0b1c 55%,#4a0713 100%);border:2px solid #f2c65a;color:#ffe9ad;font-weight:900;font-size:13px;letter-spacing:1.6px;
+ box-shadow:0 0 0 1.5px #7a4d10,0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,190,.55),inset 0 -2px 6px rgba(0,0,0,.45);text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.tbadge:before,.tbadge:after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;background:linear-gradient(135deg,#ffe08a,#b8862a);transform:rotate(45deg);border:1px solid #fff1c4}
+.tbadge:before{left:-6px}.tbadge:after{right:-6px}
+.gem{position:absolute;left:50%;width:11px;height:11px;margin-left:-5.5px;transform:rotate(45deg);background:linear-gradient(135deg,#ff5a66,#b80f22 60%,#6e0714);border:1.5px solid #ffd978;box-shadow:0 0 6px rgba(255,60,70,.7);z-index:4}
+.gem.gt{top:-7px}.gem.gb{bottom:-7px}
+.twrap{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:0 12px max(6px,env(safe-area-inset-bottom));box-sizing:border-box}
+.tspace{flex:1 1 auto;min-height:0}
+.thero{display:flex;flex-direction:column;align-items:center;width:100%;flex:none}
+.trow{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
+.holly{flex:none;width:58px;height:44px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.holly.hr{transform:scaleX(-1)}
+#title h1.gttl{margin:0;display:flex;flex-direction:column;align-items:center;font-weight:900;line-height:.98;letter-spacing:-1px;filter:none}
+#title h1.gttl span{display:block;font-size:clamp(44px,13.5vw,76px);background:linear-gradient(180deg,#fffbe6 0%,#ffe79a 22%,#f6c34a 48%,#c98a16 62%,#ffe08a 82%,#fff3c4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #8a5410;
+ filter:drop-shadow(0 3px 0 #6b3a06) drop-shadow(0 5px 0 #3d1e02) drop-shadow(0 8px 12px rgba(0,0,0,.65))}
+#title h1.gttl span+span{margin-top:4px}
+.tking{display:flex;align-items:center;gap:10px;margin-top:8px}
+.tking b{font-size:clamp(13px,3.6vw,18px);letter-spacing:6px;font-weight:900;color:#f6cf72;text-shadow:0 2px 0 #5a3206,0 3px 8px rgba(0,0,0,.7);padding-left:6px}
+.tking i{display:block;width:46px;height:10px;border-top:2px solid #e8b954;border-radius:50% 0 0 0;opacity:.9;position:relative}
+.tking i:after{content:"";position:absolute;top:-5px;width:6px;height:6px;background:#f6cf72;transform:rotate(45deg)}
+.tking i:first-child{transform:scaleX(-1)}
+.tking i:first-child:after{right:0}.tking i:last-child:after{right:0}
+#title .gsub{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 0;font-size:clamp(14px,4vw,18px);font-weight:800;color:#fff;line-height:1.45;text-shadow:0 2px 4px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.6)}
+.gsub .spk{font-style:normal;color:#ffe6a3;font-size:.8em;text-shadow:0 0 8px #ffd86b}
+.feats{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px;margin-top:10px;width:100%}
+.feats span{flex:0 1 auto;white-space:nowrap;font-size:12px;font-weight:900;padding:6px 9px;border-radius:999px;color:#fff8e6;border:1.5px solid #f2c65a;box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.feats .f1{background:linear-gradient(180deg,rgba(232,92,52,.92),rgba(150,28,30,.92))}
+.feats .f2{background:linear-gradient(180deg,rgba(214,48,110,.92),rgba(120,16,70,.92))}
+.feats .f3{background:linear-gradient(180deg,rgba(240,180,60,.94),rgba(170,110,16,.94));color:#3a2200;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.feats .f4{background:linear-gradient(180deg,rgba(52,110,220,.92),rgba(20,44,130,.92))}
+.tpanel{position:relative;flex:none;width:min(440px,100%);margin-top:14px;padding:16px 16px 14px;border-radius:22px;box-sizing:border-box;
+ background:rgba(12,24,42,.82);border:2px solid #f2c65a;outline:1.5px solid rgba(150,100,24,.9);outline-offset:3px;
+ box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,240,190,.35),inset 0 0 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tpanel .holly.c{position:absolute;width:46px;height:36px;z-index:3}
+.tpanel .tl{left:-12px;top:-12px}.tpanel .tr{right:-12px;top:-12px;transform:scaleX(-1)}
+.tpanel .bl{left:-12px;bottom:-12px;transform:scaleY(-1)}.tpanel .br{right:-12px;bottom:-12px;transform:scale(-1)}
+#loadbox{width:100%;margin:0;padding:0;background:none;border:0;border-radius:0;gap:8px}
+#loadstate{color:#fff4d6!important}
+#loadpct{color:#ffd86b;font-size:16px}
+.lbrow{display:flex;align-items:center;gap:8px}
+#loadbar{flex:1;height:16px;border-radius:999px;background:rgba(0,0,0,.6);border:1.5px solid rgba(255,214,120,.6);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+#loadfill{box-shadow:0 0 10px rgba(255,170,50,.7)}
+#readybadge{flex:none;font-size:10px;font-weight:900;letter-spacing:1.2px;padding:3px 8px;border-radius:999px;color:#8a8f9e;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);transition:all .3s}
+#loadbox.ready~*,#loadbox.ready #readybadge{}
+#loadbox.ready + #start{}
+.tpanel:has(#loadbox.ready) #readybadge{color:#3a1a00;background:linear-gradient(180deg,#fff1b8,#f2b632);border-color:#fff6d6;box-shadow:0 0 12px rgba(255,200,80,.9)}
+#start{width:100%;margin-top:12px;padding:10px 20px 9px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;
+ background:linear-gradient(180deg,#ff5a4e 0%,#dc2230 42%,#b3121f 70%,#e08a1e 100%);border:2.5px solid #ffd978}
+#start .smain{font-size:clamp(22px,6vw,28px);font-weight:900}
+#start .ssub{font-size:11px;letter-spacing:5px;font-weight:900;color:#ffe6a3;margin-top:3px;opacity:.0}
+#start:not(:disabled) .ssub{opacity:.95}
+.ver{flex:none;margin-top:10px;font-size:11px;color:#f3e6c4;opacity:.8;letter-spacing:.5px;text-shadow:0 1px 3px #000}
+@media (max-width:520px) and (orientation:portrait){
+ #title{background-image:url('img/title_bg_portrait.jpg');background-position:center top}
+ .tspace{flex:0 0 47%}
+ .tbadge{font-size:11.5px;padding:6px 18px;letter-spacing:1px}
+ .holly{width:46px;height:36px}
+ .feats{gap:4px}
+ .feats span{font-size:10.5px;padding:5px 6px}
+ .tpanel{margin-top:12px;padding:14px 14px 12px}
+}
+@media (max-width:360px){.feats span{font-size:9.5px;padding:4px 5px}}
+@media (orientation:landscape), (min-width:521px){
+ .tspace{flex:0 0 30%}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #title{background-position:center 30%}
+ .tbadge{top:6px;font-size:10.5px;padding:4px 18px}
+ .tspace{flex:0 0 22%}
+ .thero{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 14px}
+ .trow{width:auto}
+ #title h1.gttl{flex-direction:row;gap:10px}
+ #title h1.gttl span{font-size:34px}
+ #title h1.gttl span+span{margin-top:0}
+ .holly{width:40px;height:30px}
+ .tking{margin-top:0}
+ .tking b{font-size:11px;letter-spacing:4px}
+ #title .gsub{margin:0;font-size:12px;line-height:1.3}
+ #title .gsub br{display:none}
+ #title .gsub br:after{content:" "}
+ .feats{width:auto;margin-top:0}
+ .feats span{font-size:10px;padding:3px 7px}
+ .tpanel{margin-top:8px;width:min(560px,92vw);padding:8px 14px 8px;display:grid;grid-template-columns:1fr 1.1fr;gap:12px;align-items:center;border-radius:16px}
+ #start{margin-top:0;padding:6px 16px}
+ #start .smain{font-size:20px}
+ #loadbar{height:12px}
+ .ver{margin-top:6px;font-size:10px}
+ .tpanel .holly.c{width:36px;height:28px}
+}
+@media (min-width:900px) and (min-height:521px){
+ .tspace{flex:0 0 34%}
+ #title h1.gttl span{font-size:68px}
+}
+
+@media (min-width:900px) and (min-height:521px){
+ .tspace{flex:1 1 auto}
+ .thero{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px}
+ .trow{width:auto}
+ #title h1.gttl{flex-direction:row;gap:14px}
+ #title h1.gttl span{font-size:46px}
+ #title h1.gttl span+span{margin-top:0}
+ .holly{width:46px;height:36px}
+ .tking{margin-top:0}
+ .tking b{font-size:14px}
+ #title .gsub{margin:0;font-size:14px;line-height:1.3}
+ #title .gsub br{display:none}
+ .feats{width:auto;margin-top:2px}
+ .feats span{font-size:12px;padding:4px 10px}
+ .tpanel{margin-top:8px;width:min(680px,80vw);padding:10px 18px 10px;display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:center;border-radius:18px}
+ #start{margin-top:0;padding:8px 18px}
+ #start .smain{font-size:24px}
+ .ver{margin-top:6px}
+}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
@@ -338,25 +459,30 @@ body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
   <button data-k="fire" class="fire">🔫<br>발사</button><button data-k="jump" class="jump">⬆️<br>점프</button><button data-k="sprint" class="spr">🏃<br>달리기</button><button data-k="ctx" class="ctx idle">⚡</button>
  </div></div>
 <div id="modal"><div class="box"><div class="shead"><h2>🎅 산타 무기고 &amp; 상점</h2><button id="mclose" aria-label="닫기">✕ 닫기</button></div><div id="shopCash">💰 보유 금액</div><div id="items"></div></div></div>
-<div id="title"><div id="snowfall" aria-hidden="true"></div><div class="title-card">
- <div class="tc-main">
-  <div class="emblem">👑 TE:SENSE's AI KINGDOM · OPEN WORLD 3D</div>
-  <div class="crown">🎅</div>
-  <h1 class="gttl">산타 전하의 선물 대작전<small>CHRISTMAS KINGDOM</small></h1>
-  <p class="gsub">친구 10명에게 선물을 배달하고<br>로켓에 탑승하시옵소서! 🎁🚀</p>
-  <div class="feats"><span>🎁 선물 배달 10</span><span>🚗 탈 것 47대</span><span>🪂 공중 다이빙</span><span>🚓 경찰 추격전</span></div>
- </div>
- <div class="tc-side">
-  <div id="loadbox"><div class="lrow"><div id="loadstate"><span class="spin" id="loadspin"></span><span id="loadtxt">왕국 준비 중…</span></div><div id="loadpct">0%</div></div><div id="loadbar"><i id="loadfill"></i></div></div>
-  <button id="start" disabled>⏳ 로딩 중…</button>
-  <button id="retry" onclick="location.reload()">🔄 새로고침</button><button id="skip" type="button"></button>
-  <div class="hints">
-   <div class="hint pc"><b>⌨️ PC 조작</b><div><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>Space</kbd>점프</span><span><kbd>클릭</kbd>발사</span><span><kbd>E</kbd>탑승·선물</span><span><kbd>R</kbd>다이빙</span></div></div>
-   <div class="hint mob"><b>📱 모바일 조작</b><div><span>왼쪽 드래그 · 이동</span><span>오른쪽 드래그 · 시점</span><span>🔫 발사 · ⬆️ 점프</span><span>⚡ 탑승·선물</span></div></div>
+<div id="title"><div id="snowfall" aria-hidden="true"></div>
+ <div class="tbadge"><i class="gem gt"></i><span>👑 TE:SENSE's AI KINGDOM · OPEN WORLD 3D</span><i class="gem gb"></i></div>
+ <div class="twrap">
+  <div class="tspace" aria-hidden="true"></div>
+  <div class="thero">
+   <div class="trow">
+    <svg class="holly hl" viewBox="0 0 64 48" aria-hidden="true"><path d="M30 44 C26 34 20 28 10 26" stroke="#2f7d32" stroke-width="2" fill="none"/><path d="M8 24 C2 18 6 8 16 8 C14 14 20 16 22 20 C18 24 14 28 8 24Z" fill="#1f8a3b" stroke="#0d4d20" stroke-width="1"/><path d="M24 20 C22 10 32 4 40 8 C36 12 40 16 38 22 C32 24 27 25 24 20Z" fill="#2aa34a" stroke="#0d4d20" stroke-width="1"/><path d="M20 30 C12 30 8 38 14 44 C18 40 24 42 28 38 C27 34 25 31 20 30Z" fill="#176f31" stroke="#0d4d20" stroke-width="1"/><circle cx="26" cy="27" r="4.2" fill="#e3242b" stroke="#8e0d1d" stroke-width=".8"/><circle cx="33" cy="30" r="4" fill="#f0363c" stroke="#8e0d1d" stroke-width=".8"/><circle cx="29" cy="34" r="3.8" fill="#c4162a" stroke="#8e0d1d" stroke-width=".8"/><circle cx="25" cy="26" r="1.2" fill="#ffb3b3"/></svg>
+    <h1 class="gttl"><span>크리스마스</span><span>선물 대작전</span></h1>
+    <svg class="holly hr" viewBox="0 0 64 48" aria-hidden="true"><path d="M30 44 C26 34 20 28 10 26" stroke="#2f7d32" stroke-width="2" fill="none"/><path d="M8 24 C2 18 6 8 16 8 C14 14 20 16 22 20 C18 24 14 28 8 24Z" fill="#1f8a3b" stroke="#0d4d20" stroke-width="1"/><path d="M24 20 C22 10 32 4 40 8 C36 12 40 16 38 22 C32 24 27 25 24 20Z" fill="#2aa34a" stroke="#0d4d20" stroke-width="1"/><path d="M20 30 C12 30 8 38 14 44 C18 40 24 42 28 38 C27 34 25 31 20 30Z" fill="#176f31" stroke="#0d4d20" stroke-width="1"/><circle cx="26" cy="27" r="4.2" fill="#e3242b" stroke="#8e0d1d" stroke-width=".8"/><circle cx="33" cy="30" r="4" fill="#f0363c" stroke="#8e0d1d" stroke-width=".8"/><circle cx="29" cy="34" r="3.8" fill="#c4162a" stroke="#8e0d1d" stroke-width=".8"/><circle cx="25" cy="26" r="1.2" fill="#ffb3b3"/></svg>
+   </div>
+   <div class="tking"><i></i><b>CHRISTMAS KINGDOM</b><i></i></div>
+   <p class="gsub"><i class="spk">✦</i><span>친구 10명에게 선물을 배달하고<br>로켓에 탑승하시옵소서! 🎁🚀</span><i class="spk">✦</i></p>
+   <div class="feats"><span class="f1">🎁 선물 배달 10</span><span class="f2">🚗 탈 것 47대</span><span class="f3">🪂 공중 다이빙</span><span class="f4">🚓 경찰 추격전</span></div>
   </div>
-  <div class="ver">v2026.12.12.6 · 로열 크리스마스 에디션</div>
+  <div class="tpanel">
+   <svg class="holly c tl" viewBox="0 0 64 48" aria-hidden="true"><path d="M30 44 C26 34 20 28 10 26" stroke="#2f7d32" stroke-width="2" fill="none"/><path d="M8 24 C2 18 6 8 16 8 C14 14 20 16 22 20 C18 24 14 28 8 24Z" fill="#1f8a3b" stroke="#0d4d20" stroke-width="1"/><path d="M24 20 C22 10 32 4 40 8 C36 12 40 16 38 22 C32 24 27 25 24 20Z" fill="#2aa34a" stroke="#0d4d20" stroke-width="1"/><path d="M20 30 C12 30 8 38 14 44 C18 40 24 42 28 38 C27 34 25 31 20 30Z" fill="#176f31" stroke="#0d4d20" stroke-width="1"/><circle cx="26" cy="27" r="4.2" fill="#e3242b" stroke="#8e0d1d" stroke-width=".8"/><circle cx="33" cy="30" r="4" fill="#f0363c" stroke="#8e0d1d" stroke-width=".8"/><circle cx="29" cy="34" r="3.8" fill="#c4162a" stroke="#8e0d1d" stroke-width=".8"/><circle cx="25" cy="26" r="1.2" fill="#ffb3b3"/></svg><svg class="holly c tr" viewBox="0 0 64 48" aria-hidden="true"><path d="M30 44 C26 34 20 28 10 26" stroke="#2f7d32" stroke-width="2" fill="none"/><path d="M8 24 C2 18 6 8 16 8 C14 14 20 16 22 20 C18 24 14 28 8 24Z" fill="#1f8a3b" stroke="#0d4d20" stroke-width="1"/><path d="M24 20 C22 10 32 4 40 8 C36 12 40 16 38 22 C32 24 27 25 24 20Z" fill="#2aa34a" stroke="#0d4d20" stroke-width="1"/><path d="M20 30 C12 30 8 38 14 44 C18 40 24 42 28 38 C27 34 25 31 20 30Z" fill="#176f31" stroke="#0d4d20" stroke-width="1"/><circle cx="26" cy="27" r="4.2" fill="#e3242b" stroke="#8e0d1d" stroke-width=".8"/><circle cx="33" cy="30" r="4" fill="#f0363c" stroke="#8e0d1d" stroke-width=".8"/><circle cx="29" cy="34" r="3.8" fill="#c4162a" stroke="#8e0d1d" stroke-width=".8"/><circle cx="25" cy="26" r="1.2" fill="#ffb3b3"/></svg><svg class="holly c bl" viewBox="0 0 64 48" aria-hidden="true"><path d="M30 44 C26 34 20 28 10 26" stroke="#2f7d32" stroke-width="2" fill="none"/><path d="M8 24 C2 18 6 8 16 8 C14 14 20 16 22 20 C18 24 14 28 8 24Z" fill="#1f8a3b" stroke="#0d4d20" stroke-width="1"/><path d="M24 20 C22 10 32 4 40 8 C36 12 40 16 38 22 C32 24 27 25 24 20Z" fill="#2aa34a" stroke="#0d4d20" stroke-width="1"/><path d="M20 30 C12 30 8 38 14 44 C18 40 24 42 28 38 C27 34 25 31 20 30Z" fill="#176f31" stroke="#0d4d20" stroke-width="1"/><circle cx="26" cy="27" r="4.2" fill="#e3242b" stroke="#8e0d1d" stroke-width=".8"/><circle cx="33" cy="30" r="4" fill="#f0363c" stroke="#8e0d1d" stroke-width=".8"/><circle cx="29" cy="34" r="3.8" fill="#c4162a" stroke="#8e0d1d" stroke-width=".8"/><circle cx="25" cy="26" r="1.2" fill="#ffb3b3"/></svg><svg class="holly c br" viewBox="0 0 64 48" aria-hidden="true"><path d="M30 44 C26 34 20 28 10 26" stroke="#2f7d32" stroke-width="2" fill="none"/><path d="M8 24 C2 18 6 8 16 8 C14 14 20 16 22 20 C18 24 14 28 8 24Z" fill="#1f8a3b" stroke="#0d4d20" stroke-width="1"/><path d="M24 20 C22 10 32 4 40 8 C36 12 40 16 38 22 C32 24 27 25 24 20Z" fill="#2aa34a" stroke="#0d4d20" stroke-width="1"/><path d="M20 30 C12 30 8 38 14 44 C18 40 24 42 28 38 C27 34 25 31 20 30Z" fill="#176f31" stroke="#0d4d20" stroke-width="1"/><circle cx="26" cy="27" r="4.2" fill="#e3242b" stroke="#8e0d1d" stroke-width=".8"/><circle cx="33" cy="30" r="4" fill="#f0363c" stroke="#8e0d1d" stroke-width=".8"/><circle cx="29" cy="34" r="3.8" fill="#c4162a" stroke="#8e0d1d" stroke-width=".8"/><circle cx="25" cy="26" r="1.2" fill="#ffb3b3"/></svg><i class="gem gt"></i><i class="gem gb"></i>
+   <div id="loadbox"><div class="lrow"><div id="loadstate"><span class="spin" id="loadspin"></span><span id="loadtxt">게임 시스템 준비 중…</span></div><div id="loadpct">0%</div></div>
+    <div class="lbrow"><div id="loadbar"><i id="loadfill"></i></div><div id="readybadge">READY</div></div></div>
+   <button id="start" disabled><span class="smain">⏳ 로딩 중…</span><small class="ssub">START</small></button>
+   <button id="retry" onclick="location.reload()">🔄 새로고침</button><button id="skip" type="button"></button>
+  </div>
+  <div class="ver">v2026.12.12.7 · 로열 크리스마스 에디션</div>
  </div>
-</div></div>
+</div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
 <script src="js/core.js"></script><script src="js/audio.js"></script><script src="js/textures.js"></script>
 <script src="js/world.js"></script><script src="js/GLTFLoader.js"></script><script src="js/characters.js"></script><script src="js/vehicles.js"></script>
@@ -389,8 +515,8 @@ function unlock(){
  if(unlocked)return;unlocked=true;setTarget(100);
  var fl=(window.__charFail||[]).length;
  box.classList.add('ready');
- txt.textContent=fl?('준비 완료 — 일부 캐릭터('+fl+'종)는 기본 모델로 대체'):'준비 완료 — 출정하시옵소서!';
- btn.disabled=false;btn.classList.remove('loading');btn.style.opacity=1;btn.style.pointerEvents='auto';btn.textContent='🎁 출정하기 (게임 시작)';
+ txt.textContent=fl?('준비 완료! — 일부 캐릭터('+fl+'종)는 기본 모델로 대체'):'준비 완료!';
+ btn.disabled=false;btn.classList.remove('loading');btn.style.opacity=1;btn.style.pointerEvents='auto';btn.innerHTML='<span class="smain">▶ 게임 시작</span><small class="ssub">START</small>';
 }
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=function(){res();};s.onerror=function(){rej(new Error(src+' 로드 실패'));};document.body.appendChild(s);});}
 // 안전장치: 어떤 경우에도 40초 뒤에는 스크립트 로드를 시도
