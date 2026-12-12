@@ -10,9 +10,19 @@ function prepCharTpl(g){g.scene.updateMatrixWorld(true);const J={},meshes=[];
   mt.envMapIntensity=mt.metalness>0.5?0.9:0.45;mt.userData.envFixed=true;for(const k of['map','normalMap','roughnessMap','metalnessMap'])if(mt[k])mt[k].anisotropy=Math.min(4,typeof MAXANI!=='undefined'?MAXANI:4);
   if(mt.name==='lens'){mt.envMapIntensity=0.5;mt.side=THREE.DoubleSide;}
   return {geo,mat:mt,names:m.skeleton.bones.map(b=>b.name)};})};}
-const CHAR_READY=new Promise((res,rej)=>{const L=new TX.GLTFLoader();const ks=Object.keys(GLB_FILES);let n=0;
+// 로딩이 절대 멈추지 않게: 카운트 우선·처리 실패 격리·모델별 타임아웃·전역 와치독·건너뛰기
+const CHAR_READY=new Promise((res,rej)=>{const L=new TX.GLTFLoader();const ks=Object.keys(GLB_FILES);let n=0;let done=false;const settled=new Set();const fail=[];
+ window.__charN=0;window.__charT=ks.length;window.__charFail=fail;
  const prog=()=>{window.__charN=n;window.__charT=ks.length;if(window.__charProg)window.__charProg(n,ks.length);};
- ks.forEach(k=>L.load('models/'+GLB_FILES[k]+'.glb',g=>{CHAR_TPL[k]=prepCharTpl(g);n++;prog();if(n===ks.length)res();},undefined,e=>{n++;prog();if(n===ks.length)res();}));});
+ const finish=()=>{if(done)return;done=true;res();};
+ const settle=(k,ok)=>{if(settled.has(k))return;settled.add(k);if(!ok)fail.push(k);n++;prog();if(n===ks.length)finish();};
+ ks.forEach(k=>{const to=setTimeout(()=>settle(k,false),20000);
+  L.load('models/'+GLB_FILES[k]+'.glb',g=>{clearTimeout(to);let ok=true;try{CHAR_TPL[k]=prepCharTpl(g);}catch(err){ok=false;console.warn('캐릭터 처리 실패',k,err);}settle(k,ok);},undefined,e=>{clearTimeout(to);console.warn('캐릭터 로드 실패',k,e);settle(k,false);});});
+ // 전역 와치독: 25초 지나면 남은 모델은 기본 모델로 대체하고 시작
+ setTimeout(()=>{ks.forEach(k=>settle(k,false));finish();},25000);
+ // 사용자가 직접 건너뛰기 (시작화면 "로딩 건너뛰고 시작" 버튼용)
+ window.__charSkip=()=>{ks.forEach(k=>settle(k,false));finish();};
+});
 const _V0=new THREE.Vector3();const _cyl=(rt,rb,h,s)=>new THREE.CylinderGeometry(rt,rb,h,s||14);
 function makeHuman(o){o=o||{};const T=CHAR_TPL[o.tpl||'cit_m']||CHAR_TPL['cit_m']||CHAR_TPL[Object.keys(CHAR_TPL)[0]];const P={g:new THREE.Group(),o,ph:Math.random()*10,anim:'idle',meshes:[],ownMats:[]};const root=new THREE.Group();root.scale.setScalar(o.scale||1);P.g.add(root);P.root=root;if(!T)return P;
  const J=T.J,BN={};const bone=(n,par)=>{const b=new THREE.Bone();b.name=n;b.position.copy(J[n]).sub(par?J[par.name]:_V0);(par||root).add(b);BN[n]=b;return b;};
