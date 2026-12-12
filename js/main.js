@@ -113,7 +113,7 @@ function updPlayer(dt){const p=player,P=p.P;if(!isFinite(p.pos.x+p.pos.y+p.pos.z
 // ---------- camera ----------
 const camT=new THREE.Vector3();const _camV=new THREE.Vector3(),_fxP_M=new THREE.Vector3(),_fxV_M=new THREE.Vector3();let camD=camDist;
 function applyFpvVis(){const P=player.P;if(!P||!P.g)return;if(G.fpv){if(P.g.visible)P.g.visible=false;return;}const V=player.veh;const want=V?!CLOSED[V.type]:true;if(P.g.visible!==want)P.g.visible=want;}
-function toggleFpv(){G.fpv=!G.fpv;const b=$('bFpv');if(b){b.textContent=G.fpv?'👁️ 1인칭':'👁️ 3인칭';b.classList.toggle('on',G.fpv);}applyFpvVis();toast(G.fpv?'👁️ 1인칭 시점 (V: 3인칭으로)':'🎥 3인칭 시점 (V: 1인칭으로)',1.4);}
+function toggleFpv(){G.fpv=!G.fpv;const b=$('bFpv');if(b){b.textContent=G.fpv?'👁️ 1인칭':'👁️ 3인칭';b.classList.toggle('on',G.fpv);}applyFpvVis();toast(G.fpv?'👁️ 1인칭 시점':'👁️ 3인칭 시점',1.4);}
 function updCamera(dt){if(keys.KeyQ)camYaw+=dt*2;if(keys.KeyE&&false)camYaw-=dt*2;const p=player;const V=p.veh;let d=camDist,ty=1.7;
  const asp=innerWidth/innerHeight,port=clamp((1.2-asp)/0.6,0,1),TFOV=lerp(64,77,port),DMUL=1+0.4*port;camera.fov=lerp(camera.fov,TFOV,Math.min(1,dt*6));
  if(V){const c=V.S.cls;d=c==='rocket'?55:c==='heli'?16:c==='sleigh'?14:c==='ski'?7:V.type==='bike'||V.type==='moto'||c==='horse'?8:11;ty=c==='rocket'?25:c==='horse'?2.6:1.5;if(!locked&&!dragging&&Math.abs(V.spd)>2){camYaw=lerpAng(camYaw,V.h+Math.PI,dt*2.2);}}

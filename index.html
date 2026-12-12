@@ -264,6 +264,21 @@ body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!
  #tbtns{bottom:max(10px,env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right))}
 }
 @media (min-width:901px) and (min-height:521px){#bc{top:238px}}
+
+/* === T-19 세로 모바일 상단 HUD: 좌상단 금액 카드 잘림 방지, 3개 요소 나란히 여유 배치 === */
+@media (max-width:560px){
+ #tl{max-width:none;width:auto;left:max(6px,env(safe-area-inset-left))}
+ #tl .panel{max-width:none;padding:4px 8px 4px 5px;overflow:visible}
+ #tl .prof{gap:5px}
+ #tl .pf-sm{width:27px;height:27px;padding:1.5px}
+ #tl .pf-sm span{font-size:15px;border-width:1.5px}
+ #cash{font-size:13px;letter-spacing:0;white-space:nowrap}
+ #mission{font-size:10px;white-space:nowrap}
+ #bl{width:34vw;left:52%;padding:4px 5px}
+ #bl .hv{min-width:50px;font-size:9.5px}
+ #mm{width:94px!important;height:94px!important}
+}
+@media (max-width:560px){#stars{line-height:1;margin-top:1px}#bc{top:142px}}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
