@@ -279,6 +279,13 @@ body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!
  #mm{width:94px!important;height:94px!important}
 }
 @media (max-width:560px){#stars{line-height:1;margin-top:1px}#bc{top:142px}}
+
+/* === v2026.12.12.5 세로 모바일: 설정 버튼 줄을 HP바 바로 아래 최상단으로, 토스트도 그 아래로 === */
+@media (max-width:560px){
+ #topbtn{top:calc(70px + env(safe-area-inset-top,0px));left:max(6px,env(safe-area-inset-left));transform:none;gap:3px;padding:3px 4px}
+ #topbtn button{font-size:10.5px;padding:4px 6px;min-height:28px}
+ #toast{top:calc(112px + env(safe-area-inset-top,0px));left:max(6px,env(safe-area-inset-left));transform:none;max-width:284px;font-size:15px;padding:6px 12px}
+}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
@@ -319,7 +326,7 @@ body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!
    <div class="hint pc"><b>⌨️ PC 조작</b><div><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>Space</kbd>점프</span><span><kbd>클릭</kbd>발사</span><span><kbd>E</kbd>탑승·선물</span><span><kbd>R</kbd>다이빙</span></div></div>
    <div class="hint mob"><b>📱 모바일 조작</b><div><span>왼쪽 드래그 · 이동</span><span>오른쪽 드래그 · 시점</span><span>🔫 발사 · ⬆️ 점프</span><span>⚡ 탑승·선물</span></div></div>
   </div>
-  <div class="ver">v2026.12.12.4 · 로열 크리스마스 에디션</div>
+  <div class="ver">v2026.12.12.5 · 로열 크리스마스 에디션</div>
  </div>
 </div></div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
