@@ -112,6 +112,8 @@ function updPlayer(dt){const p=player,P=p.P;if(!isFinite(p.pos.x+p.pos.y+p.pos.z
  P.g.position.copy(p.pos);P.g.rotation.set(0,p.h,0);}
 // ---------- camera ----------
 const camT=new THREE.Vector3();const _camV=new THREE.Vector3(),_fxP_M=new THREE.Vector3(),_fxV_M=new THREE.Vector3();let camD=camDist;
+function applyFpvVis(){const P=player.P;if(!P||!P.g)return;if(G.fpv){if(P.g.visible)P.g.visible=false;return;}const V=player.veh;const want=V?!CLOSED[V.type]:true;if(P.g.visible!==want)P.g.visible=want;}
+function toggleFpv(){G.fpv=!G.fpv;const b=$('bFpv');if(b){b.textContent=G.fpv?'👁️ 1인칭':'👁️ 3인칭';b.classList.toggle('on',G.fpv);}applyFpvVis();toast(G.fpv?'👁️ 1인칭 시점 (V: 3인칭으로)':'🎥 3인칭 시점 (V: 1인칭으로)',1.4);}
 function updCamera(dt){if(keys.KeyQ)camYaw+=dt*2;if(keys.KeyE&&false)camYaw-=dt*2;const p=player;const V=p.veh;let d=camDist,ty=1.7;
  const asp=innerWidth/innerHeight,port=clamp((1.2-asp)/0.6,0,1),TFOV=lerp(64,77,port),DMUL=1+0.4*port;camera.fov=lerp(camera.fov,TFOV,Math.min(1,dt*6));
  if(V){const c=V.S.cls;d=c==='rocket'?55:c==='heli'?16:c==='sleigh'?14:c==='ski'?7:V.type==='bike'||V.type==='moto'||c==='horse'?8:11;ty=c==='rocket'?25:c==='horse'?2.6:1.5;if(!locked&&!dragging&&Math.abs(V.spd)>2){camYaw=lerpAng(camYaw,V.h+Math.PI,dt*2.2);}}
@@ -124,7 +126,16 @@ function updCamera(dt){if(keys.KeyQ)camYaw+=dt*2;if(keys.KeyE&&false)camYaw-=dt*
  {const feetOff=V?(V.S.cls==='horse'?2.6:V.S.cls==='rocket'?2:1.5):p.state==='foot'?1.7:ty;const fy=camT.y-feetOff;const hx=camT.x-cx,hz=camT.z-cz,hd=Math.hypot(hx,hz)||1e-3;
   const k=(p.state==='sky'||p.state==='para'||p.state==='glide')?0.3:p.state==='jail'?0.4:0.62;const phiF=Math.atan2(fy-cy,hd),th=Math.atan(k*Math.tan(TFOV*Math.PI/360));const phiC=clamp(phiF+th,-1.2,1.0);
   camera.lookAt(cx+hx/hd*Math.cos(phiC)*50,cy+Math.sin(phiC)*50,cz+hz/hd*Math.cos(phiC)*50);}if(shake>0){shake=Math.max(0,shake-dt*2.5);camera.position.x+=rand(-1,1)*shake*0.4;camera.position.y+=rand(-1,1)*shake*0.4;}
- camera.far=p.pos.y>200?6000:3500;camera.updateProjectionMatrix();updCamFrustum();}
+ if(G.fpv){ // 1인칭: 눈높이 카메라, 시선은 카메라 요·피치 방향, 전하 모델은 숨겨 클리핑 방지
+  let ex=p.pos.x,ey=p.pos.y+1.58,ez=p.pos.z,fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);
+  if(V){const c=V.S.cls;fx=Math.sin(V.h);fz=Math.cos(V.h);ex=V.x;ez=V.z;ey=V.y+(c==='horse'?2.55:c==='rocket'?26:c==='heli'||c==='sleigh'?1.9:V.type==='bike'||V.type==='moto'?1.7:1.55);
+   if(c!=='rocket'){ex+=fx*0.25;ez+=fz*0.25;}else{ex+=fx*1.2;ez+=fz*1.2;}}
+  else if(p.state==='sky'||p.state==='para'||p.state==='glide'){ey=p.pos.y+1.6;}
+  const pit=clamp(-camPitch,-1.25,1.15);camera.position.set(ex,ey,ez);
+  if(shake>0){shake=Math.max(0,shake-dt*2.5);camera.position.x+=rand(-1,1)*shake*0.2;camera.position.y+=rand(-1,1)*shake*0.2;}
+  camera.lookAt(ex+fx*Math.cos(pit)*50,ey+Math.sin(pit)*50,ez+fz*Math.cos(pit)*50);
+ }
+ camera.far=p.pos.y>200?6000:3500;camera.updateProjectionMatrix();updCamFrustum();applyFpvVis();}
 // ---------- 조준점(+): 전하 눈높이에 표시하고, 모든 무기는 이 조준점이 가리키는 광선을 따라 발사된다 ----------
 const AIM={x:0,y:0};const _xh=new THREE.Vector3();let _xhTop='',_xhLeft='';
 function updCrosshair(){const p=player;let nx=0,ny=0.08;
@@ -134,6 +145,7 @@ function updCrosshair(){const p=player;let nx=0,ny=0.08;
   _xh.set(p.pos.x+fx/fl*12,p.pos.y+1.6,p.pos.z+fz/fl*12).project(camera);
   if(isFinite(_xh.x)&&isFinite(_xh.y)&&_xh.z<1){nx=clamp(_xh.x,-0.3,0.3);ny=clamp(_xh.y,-0.8,0.6);}
  }
+ if(G.fpv){nx=0;ny=0;}
  AIM.x=nx;AIM.y=ny;const top=((-ny*0.5+0.5)*100).toFixed(2)+'%',left=((nx*0.5+0.5)*100).toFixed(2)+'%';
  if(top!==_xhTop){_xhTop=top;$('cross').style.top=top;$('hit').style.top=top;}
  if(left!==_xhLeft){_xhLeft=left;$('cross').style.left=left;$('hit').style.left=left;}
@@ -186,7 +198,7 @@ function updHUD(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;$('cash').textContent=fmt
  else if(player.state==='glide'&&player.pos.y-getSurfaceHeight(player.pos.x,player.pos.z,player.pos.y+0.4)>4)pr='🪂 R: 다이빙 (패러글라이더 탈출 → 자유낙하)';
  else if(player.state==='sky')pr='🪂 Space 또는 F: 낙하산 펼치기 · Shift 수직강하';$('prompt').style.display=pr?'block':'none';$('prompt').textContent=pr;}
 // ---------- keys ----------
-function onKey(c){if(!G.started)return;if(c==='Space')G.jumpQ=true;if(c==='KeyM'){toggleMap();return;}if(G.shopOpen){if(c==='KeyB'||c==='Escape')closeShop();return;}
+function onKey(c){if(!G.started)return;if(c==='Space')G.jumpQ=true;if(c==='KeyM'){toggleMap();return;}if(c==='KeyV'&&player.state!=='sky'&&player.state!=='para'&&player.state!=='glide'){toggleFpv();return;}if(G.shopOpen){if(c==='KeyB'||c==='Escape')closeShop();return;}
  if(c==='KeyR'){if(player.veh)exitVehicle();else if(player.state==='glide')bailFromGlide();else if(player.state==='foot'){const v=nearestVeh();if(v)enterVehicle(v);}}
  else if(c==='KeyE'&&player.state!=='sky')doGift();else if(c==='KeyF'&&!player.veh&&player.state!=='sky')doHug();else if(c==='KeyG')doKiss();else if(c==='KeyB')openShop();else if(c==='KeyT')setAtmo((G.atmo+1)%3);else if(c==='KeyP')toggleQ();
  else if(c.startsWith('Digit')){const n=+c.slice(5);if(n>=1&&n<=6)equip(n-1);}
@@ -195,6 +207,7 @@ function onKey(c){if(!G.started)return;if(c==='Space')G.jumpQ=true;if(c==='KeyM'
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 function toggleQ(){HIGH=!HIGH;localStorage.setItem(QK,HIGH?'high':'low');applyQuality();}
 $('bQual').addEventListener('pointerdown',e=>{e.stopPropagation();toggleQ();});$('bAtmo').addEventListener('pointerdown',e=>{e.stopPropagation();setAtmo((G.atmo+1)%3);});
+$('bFpv').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();toggleFpv();});
 $('bMute').addEventListener('pointerdown',e=>{e.stopPropagation();G.muted=!G.muted;SFX.setMute(G.muted);$('bMute').textContent=G.muted?'🔇':'🔊';});
 // ---------- sprint & stamina ----------
 const _stb=$('stb'),_stv=$('stv');let _stw='',_stt='',_stx=null;G.stam=100;G.sprintOn=false;G.sprinting=false;G.stamLock=false;G.stamDelay=0;G.stamFlash=0;
@@ -244,7 +257,7 @@ if(IS_TOUCH){document.body.classList.add('touchon');$('touch').classList.remove(
   if(e.clientX<innerWidth*0.5){if(jid!==null)return;jid=e.pointerId;jc=[e.clientX,e.clientY];joy.style.display='block';joy.style.left=(e.clientX-70)+'px';joy.style.top=(e.clientY-70)+'px';joy.style.opacity='1';knob.style.transform='';}
   else{if(cid!==null)return;cid=e.pointerId;lx=e.clientX;ly=e.clientY;dragging=true;}},{passive:true});
  addEventListener('pointermove',e=>{if(e.pointerId===jid){let dx=e.clientX-jc[0],dy=e.clientY-jc[1];const l=Math.hypot(dx,dy),mm=55;if(l>mm){dx*=mm/l;dy*=mm/l;}knob.style.transform='translate('+dx+'px,'+dy+'px)';touch.jx=dx/mm;touch.jy=dy/mm;}
-  else if(e.pointerId===cid){camYaw-=(e.clientX-lx)*0.006;camPitch=clamp(camPitch+(e.clientY-ly)*0.004,-0.5,1.25);lx=e.clientX;ly=e.clientY;}});
+  else if(e.pointerId===cid){camYaw-=(e.clientX-lx)*0.006;camPitch=clamp(camPitch+(e.clientY-ly)*0.004,G.fpv?-1.15:-0.5,G.fpv?1.25:1.25);lx=e.clientX;ly=e.clientY;}});
  const pend=e=>{if(e.pointerId===jid){jid=null;touch.jx=touch.jy=0;knob.style.transform='';joy.style.opacity='0';setTimeout(()=>{if(jid===null)joy.style.display='none';},200);}if(e.pointerId===cid){cid=null;dragging=false;}};
  addEventListener('pointerup',pend);addEventListener('pointercancel',pend);
  const hold=(b,fn,off)=>{b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();fn();});const u=()=>off&&off();b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('pointerleave',u);};

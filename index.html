@@ -213,11 +213,62 @@ body.touchon #wcycle{display:block;position:absolute;left:50%;bottom:12px;transf
  .ver{margin-top:5px}
 }
 body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!important}
+
+/* === v2026.12.12.4 인게임 UI 모바일 우선 리디자인: 로열 크리스마스 글래스 & 골드 · 설정 버튼 상단 중앙 이동 === */
+#tl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
+#tr{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}
+#tl .panel{background:linear-gradient(160deg,rgba(16,18,38,.74),rgba(30,14,30,.66));border:1px solid rgba(255,215,120,.32);border-radius:18px;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,236,180,.22)}
+#cash{background:linear-gradient(90deg,#fff3c4,#ffd86b,#f2a51c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#bl{background:linear-gradient(180deg,rgba(16,18,38,.8),rgba(22,14,32,.66));border:1px solid rgba(255,215,120,.32);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,236,180,.2)}
+#bl .bar,#bl .hrow .bar{border-color:rgba(255,215,120,.28)}
+#mm{border:3px solid rgba(255,215,120,.85);background:#0b1020;box-shadow:0 0 0 2px rgba(120,20,30,.75),0 0 18px rgba(255,200,90,.28),0 8px 24px rgba(0,0,0,.55)}
+#bc{background:linear-gradient(160deg,rgba(16,18,38,.76),rgba(30,14,30,.66));border:1px solid rgba(255,215,120,.34);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#toast{background:linear-gradient(160deg,rgba(16,18,38,.78),rgba(40,14,26,.7));border:1px solid rgba(255,215,120,.4);color:#ffe6a3}
+#prompt{background:linear-gradient(160deg,rgba(16,18,38,.78),rgba(30,14,30,.66));border:1px solid rgba(255,215,120,.34)}
+/* 설정 버튼: 좌하단 → 상단 중앙, HP/방어구/스태미나 바 바로 아래 가로 알약 줄 */
+#topbtn{position:absolute;left:50%;top:82px;bottom:auto;transform:translateX(-50%);display:flex;flex-direction:row;align-items:center;gap:5px;padding:4px 6px;border-radius:999px;pointer-events:auto;z-index:3;
+ background:linear-gradient(160deg,rgba(16,18,38,.74),rgba(30,14,30,.64));border:1px solid rgba(255,215,120,.34);backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,236,180,.2)}
+#topbtn button{font-size:12px;font-weight:800;padding:5px 11px;min-height:30px;white-space:nowrap;border-radius:999px;border:1px solid rgba(255,215,120,.3);background:rgba(255,255,255,.08);color:#fff6e0;box-shadow:none;touch-action:manipulation}
+#topbtn button:hover,#topbtn button:active{border-color:#ffd86b;background:rgba(255,215,120,.18)}
+#topbtn button.on{background:linear-gradient(180deg,#e8323f,#8e0d1d);border-color:#ffe6a3;color:#fff8e6}
+#toast{top:128px}
+/* 터치 조작: 글래스 & 골드 */
+#tbtns button{border:2px solid rgba(255,215,120,.5);background:radial-gradient(circle at 35% 30%,rgba(40,44,80,.72),rgba(14,16,34,.7));color:#fff6e0;font-weight:800;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);touch-action:manipulation}
+#tbtns button.fire{border-color:#ffe6a3;background:radial-gradient(circle at 35% 30%,#f0504a,#c4162a 55%,#7e0b1a);box-shadow:0 8px 26px rgba(200,20,40,.6),0 0 0 3px rgba(255,214,120,.2)}
+#tbtns button.spr.on{background:linear-gradient(135deg,#ffd86b,#f2a51c);color:#3a1a00;border-color:#fff}
+#tbtns button.ctx{border-color:rgba(255,215,120,.7);background:radial-gradient(circle at 35% 30%,rgba(40,120,90,.8),rgba(14,60,50,.75));box-shadow:0 6px 20px rgba(20,120,90,.45)}
+#tbtns button:active{transform:scale(.94)}
+#joy{background:radial-gradient(circle,rgba(16,18,38,.35),rgba(16,18,38,.55));border:2px solid rgba(255,215,120,.55);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.4)}
+#knob{background:radial-gradient(circle at 35% 30%,#fff1c2,#e8b84a 60%,#a8741a);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(200,150,40,.55)}
+#wcycle{border:1px solid rgba(255,215,120,.45);background:linear-gradient(160deg,rgba(16,18,38,.78),rgba(30,14,30,.66));color:#fff6e0}
+#cross{top:50%}#hit{top:50%}
+@media (max-width:900px){
+ #topbtn{top:80px}
+ #toast{top:124px}
+}
+@media (max-width:560px){
+ #topbtn{top:192px;gap:4px;padding:3px 5px}
+ #topbtn button{font-size:11px;padding:4px 8px;min-height:28px}
+ #toast{top:236px;font-size:16px;padding:6px 14px;max-width:96vw;white-space:normal}
+ #bc{top:136px}
+ #tr{gap:4px}
+ #stars{font-size:20px}
+ #bc{top:136px;padding:5px 9px}
+ #tbtns{right:max(12px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}
+ body.touchon #wcycle{left:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 214px);transform:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #topbtn{top:78px;gap:5px;padding:3px 6px}
+ #topbtn button{font-size:11.5px;padding:4px 10px;min-height:28px}
+ #toast{top:120px;font-size:17px;padding:6px 16px}
+ #tbtns{bottom:max(10px,env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right))}
+}
+@media (min-width:901px) and (min-height:521px){#bc{top:238px}}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
  <div id="tl"><div class="panel"><div class="prof"><div class="pf-sm"><span>🎅</span></div><div><div id="cash">₩100,000</div><div id="mission">🎁 선물 배달 0/10</div></div></div></div></div>
- <div id="topbtn"><button id="bAtmo">🌌 오로라 밤</button><button id="bMute">🔊</button><button id="bQual">✨ 고화질</button></div>
+ <div id="topbtn"><button id="bAtmo">🌌 오로라 밤</button><button id="bMute">🔊</button><button id="bQual">✨ 고화질</button><button id="bFpv">👁️ 3인칭</button></div>
  <div id="tr"><canvas id="mm" width="360" height="360"></canvas><div id="stars"></div><div id="cool"><i></i></div></div>
  <div id="bl" class="panel">
   <div class="hrow"><div class="bar" id="hpb"><i style="width:100%"></i></div><div class="hv" id="hpv">❤️ 100/100</div></div>
@@ -253,7 +304,7 @@ body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!
    <div class="hint pc"><b>⌨️ PC 조작</b><div><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>Space</kbd>점프</span><span><kbd>클릭</kbd>발사</span><span><kbd>E</kbd>탑승·선물</span><span><kbd>R</kbd>다이빙</span></div></div>
    <div class="hint mob"><b>📱 모바일 조작</b><div><span>왼쪽 드래그 · 이동</span><span>오른쪽 드래그 · 시점</span><span>🔫 발사 · ⬆️ 점프</span><span>⚡ 탑승·선물</span></div></div>
   </div>
-  <div class="ver">v2026.12.12.3 · 로열 크리스마스 에디션</div>
+  <div class="ver">v2026.12.12.4 · 로열 크리스마스 에디션</div>
  </div>
 </div></div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
