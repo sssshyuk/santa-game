@@ -434,10 +434,26 @@ body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
  #start .smain{font-size:24px}
  .ver{margin-top:6px}
 }
+
+/* === v2026.12.12.8 레벨업 시스템 === */
+#lvbadge{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;color:#3a2200;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#fff1b8,#f2b632);border:1px solid #fff6d6;box-shadow:0 0 8px rgba(255,200,80,.5);white-space:nowrap;text-shadow:none}
+#bLvUp{display:none;position:absolute;z-index:6;pointer-events:auto;border:1.5px solid #fff1b8;background:linear-gradient(180deg,#ffe08a,#f0a81e 60%,#c9820c);color:#3a1a00;border-radius:18px;font-size:13px;font-weight:900;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 14px rgba(255,200,80,.7);right:16px;bottom:146px;touch-action:manipulation;white-space:nowrap;animation:lvpulse 1.2s ease-in-out infinite}
+@keyframes lvpulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 10px rgba(255,200,80,.55)}50%{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 22px rgba(255,220,120,.95)}}
+body.touchon #bLvUp{left:max(12px,env(safe-area-inset-left));right:auto;bottom:auto;top:auto}
+@media (max-height:520px) and (orientation:landscape){body.touchon #bLvUp{left:50%;transform:translateX(-50%);bottom:58px}}
+@media (max-width:520px) and (orientation:portrait){body.touchon #bLvUp{left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px)}}
+.lvcard{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:16px;background:linear-gradient(160deg,rgba(120,80,10,.45),rgba(60,30,10,.5));border:1.5px solid #ffd978;box-shadow:inset 0 0 18px rgba(255,200,80,.15)}
+.lvtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lvtop b{color:#ffe6a3;font-size:15px}
+.lvtop span{font-weight:900;color:#3a2200;background:linear-gradient(180deg,#fff1b8,#f2b632);padding:2px 9px;border-radius:999px;font-size:12px;white-space:nowrap}
+.lvst{font-size:12.5px;font-weight:800;color:#fff6e0}
+.lvnx{font-size:11px;color:#d8f5c8}
+.lvbtn{min-height:40px;border-radius:12px;border:1px solid #fff6d6;background:linear-gradient(180deg,#ffe08a,#e09a16);color:#3a1a00;font-weight:900;font-size:15px;cursor:pointer}
+.lvbtn.dis{opacity:.45}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
- <div id="tl"><div class="panel"><div class="prof"><div class="pf-sm"><span>🎅</span></div><div><div id="cash">₩100,000</div><div id="mission">🎁 선물 배달 0/10</div></div></div></div></div>
+ <div id="tl"><div class="panel"><div class="prof"><div class="pf-sm"><span>🎅</span></div><div><div id="cash">₩100,000</div><div id="lvbadge">👑 Lv.1</div><div id="mission">🎁 선물 배달 0/10</div></div></div></div></div>
  <div id="topbtn"><button id="bAtmo">🌌 오로라 밤</button><button id="bMute">🔊</button><button id="bQual">✨ 고화질</button><button id="bFpv">👁️ 3인칭</button></div>
  <div id="tr"><canvas id="mm" width="360" height="360"></canvas><div id="stars"></div><div id="cool"><i></i></div></div>
  <div id="bl" class="panel">
@@ -451,6 +467,7 @@ body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
  <div id="banner"><h1 id="bannerT">WASTED</h1><div id="bannerS" style="font-size:20px"></div></div>
  <div id="jail"><div class="panel" id="jailT" style="font-size:16px;font-weight:800">🔒 경찰서 유치장 — 창살 HP 100%</div><button id="jBreak">⛓️ 창살 부수기 (연타 / 클릭)</button><button id="jBail">💰 보석금 내고 출소 (₩20,000)</button></div>
 </div>
+ <button id="bLvUp" style="display:none">⬆️ Lv.UP · ₩8,000</button>
  <button id="bHeal" style="display:none">💊 회복 (0)</button>
 <div id="touch" class="hidden"><div id="joy"><div id="knob"></div></div>
  <div id="wbar" style="display:none"></div>
@@ -480,7 +497,7 @@ body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
    <button id="start" disabled><span class="smain">⏳ 로딩 중…</span><small class="ssub">START</small></button>
    <button id="retry" onclick="location.reload()">🔄 새로고침</button><button id="skip" type="button"></button>
   </div>
-  <div class="ver">v2026.12.12.7 · 로열 크리스마스 에디션</div>
+  <div class="ver">v2026.12.12.8 · 로열 크리스마스 에디션</div>
  </div>
 </div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>

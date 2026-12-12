@@ -45,7 +45,7 @@ function forestSpot(hx,hz){for(let i=0;i<40;i++){const t=TREES[Math.floor(Math.r
 function spawnAnimal(type,x,z){const S=ASPEC[type];const m=buildAnimal(type);const A={type,S,x,z,y:terrain(x,z),h:rand(0,TAU),hp:S.hp,max:S.hp,dead:false,tx:x,tz:z,t:rand(1,4),ph:rand(0,TAU),atk:0,flee:0,agro:false,showHP:0,...m};
  A.g.position.set(x,A.y,z);ANIMALS.push(A);return A;}
 (function initAnimals(){const plan=[['rabbit',5],['deer',4],['wolf',3],['bear',2]];for(const [t,n] of plan)for(let i=0;i<n;i++){const [x,z]=forestSpot();spawnAnimal(t,x,z);}})();
-function hurtAnimal(A,dmg){if(!A||A.dead)return;A.hp-=dmg;A.showHP=4;A.hbs.visible=true;drawAnimalHP(A);SFX.hit&&SFX.hit();hitMark();
+function hurtAnimal(A,dmg){if(!A||A.dead)return;A.hp-=dmg*atkMul();A.showHP=4;A.hbs.visible=true;drawAnimalHP(A);SFX.hit&&SFX.hit();hitMark();
  for(let i=0;i<5;i++)spawnFx('spark',new THREE.Vector3(A.x,A.y+A.S.hy,A.z),new THREE.Vector3(rand(-2,2),rand(1,3),rand(-2,2)),0.4,0xff3030);
  if(A.S.pred)A.agro=true;else A.flee=6;
  if(A.hp<=0)killAnimal(A);}

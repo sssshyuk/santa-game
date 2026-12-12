@@ -29,8 +29,8 @@ const TAXI_RT=[[220,220],[-220,220],[-220,-220],[220,-220]];for(let i=0;i<4;i++)
 function updTraffic(dt){for(const V of VEH){if(V.type!=='taxi'||!V.ai||V.dead)continue;const w=TAXI_RT[V.wp];const d=Math.hypot(w[0]-V.x,w[1]-V.z);if(d<10)V.wp=(V.wp+1)%4;const a=Math.atan2(w[0]-V.x,w[1]-V.z);V.aiIn.s=clamp(-angDiff(a,V.h)*2,-1,1);
  let block=Math.hypot(player.pos.x-V.x,player.pos.z-V.z)<7&&Math.abs(angDiff(Math.atan2(player.pos.x-V.x,player.pos.z-V.z),V.h))<0.5;V.aiIn.f=block?0:0.55;V.aiIn.brake=block;}}
 // ---------- player damage / death ----------
-function damagePlayer(d,raw){if(G.jailed||G.dead||G.immuneT>0)return;if(G.armor>0&&!raw){const a=Math.min(G.armor,d*0.6);G.armor-=a;d-=a;}else if(G.armor>0){const a=Math.min(G.armor,d*0.4);G.armor-=a;d-=a;}G.hp-=d;G.regenDelay=4;SFX.hurt();$('hud').style.boxShadow='inset 0 0 80px rgba(255,0,0,.55)';setTimeout(()=>$('hud').style.boxShadow='',150);
- if(G.hp<=0){G.hp=0;if(G.wanted>0){G.hp=100;busted();return;}G.dead=true;if(player.veh)exitVehicle(false);banner('WASTED','왕립 병원에서 깨어나셨사옵니다 (−₩10,000)','#ff3b3b',2.6);setTimeout(()=>{G.dead=false;G.hp=100;G.cash=Math.max(0,G.cash-10000);player.state='foot';player.pos.set(0,0,30);player.vy=0;chute.visible=wing.visible=false;},2600);}}
+function damagePlayer(d,raw){if(G.jailed||G.dead||G.immuneT>0)return;{const dp=defPct();if(d>0)d=Math.max(0.5,d*(1-dp/100));}if(G.armor>0&&!raw){const a=Math.min(G.armor,d*0.6);G.armor-=a;d-=a;}else if(G.armor>0){const a=Math.min(G.armor,d*0.4);G.armor-=a;d-=a;}G.hp-=d;G.regenDelay=G.lv>=15?2.5:4;SFX.hurt();$('hud').style.boxShadow='inset 0 0 80px rgba(255,0,0,.55)';setTimeout(()=>$('hud').style.boxShadow='',150);
+ if(G.hp<=0){G.hp=0;if(G.wanted>0){G.hp=G.maxHp;busted();return;}G.dead=true;if(player.veh)exitVehicle(false);banner('WASTED','왕립 병원에서 깨어나셨사옵니다 (−₩10,000)','#ff3b3b',2.6);setTimeout(()=>{G.dead=false;G.hp=G.maxHp;G.cash=Math.max(0,G.cash-10000);player.state='foot';player.pos.set(0,0,30);player.vy=0;chute.visible=wing.visible=false;},2600);}}
 let bannerT=0;function banner(t,s,col,d){$('bannerT').textContent=t;$('bannerT').style.color=col||'#fff';$('bannerS').textContent=s||'';$('banner').style.display='flex';bannerT=d||2;}
 // ---------- vehicles enter/exit ----------
 const CLOSED={cyber:1,police:1,taxi:1,rocket:1};
@@ -70,12 +70,12 @@ const WAMMO={pistol:72,shotgun:24,rifle:210,rpg:6,grenade:8};
 const WDESC={shotgun:'근거리 강력 · 산탄 9발',grenade:'범위 폭발 · 투척',rifle:'연사 · 장거리',rpg:'대형 폭발 · 로켓'};
 G.healBag={cookie:0,cocoa:0,kit:0};
 const HEALS=[
- {id:'cookie',n:'🍪 산타 쿠키',p:1500,d:'HP +30 회복',f:()=>{const b=G.hp;G.hp=Math.min(100,G.hp+30);return 'HP +'+Math.round(G.hp-b);}},
- {id:'cocoa',n:'☕ 핫초코',p:3500,d:'HP +65 & 스태미나 100% 회복',f:()=>{const b=G.hp;G.hp=Math.min(100,G.hp+65);G.stam=100;G.stamLock=false;return 'HP +'+Math.round(G.hp-b)+' · 스태미나 100%';}},
- {id:'kit',n:'💊 왕실 구급상자',p:6500,d:'HP 100% 완전 회복 + 아머 +30',f:()=>{G.hp=100;G.armor=Math.min(100,(G.armor||0)+30);return 'HP 100% · 아머 +30';}}];
+ {id:'cookie',n:'🍪 산타 쿠키',p:1500,d:'HP +30 회복',f:()=>{const b=G.hp;G.hp=Math.min(G.maxHp,G.hp+30);return 'HP +'+Math.round(G.hp-b);}},
+ {id:'cocoa',n:'☕ 핫초코',p:3500,d:'HP +65 & 스태미나 100% 회복',f:()=>{const b=G.hp;G.hp=Math.min(G.maxHp,G.hp+65);G.stam=100;G.stamLock=false;return 'HP +'+Math.round(G.hp-b)+' · 스태미나 100%';}},
+ {id:'kit',n:'💊 왕실 구급상자',p:6500,d:'HP 100% 완전 회복 + 아머 +30',f:()=>{G.hp=G.maxHp;G.armor=Math.min(100,(G.armor||0)+30);return 'HP 100% · 아머 +30';}}];
 function healCount(){return HEALS.reduce((a,h)=>a+(G.healBag[h.id]||0),0);}
-function useHeal(){if(!G.started||G.dead||G.jailed)return;if(G.hp>=100&&(G.healBag.cookie||G.healBag.cocoa)&&!G.healBag.kit&&G.stam>=100){toast('❤️ 체력이 이미 가득하옵니다',1.2);return;}
- const order=G.hp<=35?['kit','cocoa','cookie']:['cookie','cocoa','kit'];const h=order.map(id=>HEALS.find(x=>x.id===id)).find(x=>G.healBag[x.id]>0);
+function useHeal(){if(!G.started||G.dead||G.jailed)return;if(G.hp>=G.maxHp&&(G.healBag.cookie||G.healBag.cocoa)&&!G.healBag.kit&&G.stam>=100){toast('❤️ 체력이 이미 가득하옵니다',1.2);return;}
+ const order=G.hp<=G.maxHp*0.35?['kit','cocoa','cookie']:['cookie','cocoa','kit'];const h=order.map(id=>HEALS.find(x=>x.id===id)).find(x=>G.healBag[x.id]>0);
  if(!h){toast('💊 회복 아이템이 없사옵니다 — 🛒 상점에서 구매하시옵소서',1.4);return;}
  G.healBag[h.id]--;const r=h.f();SFX.chime();toast(h.n+' 사용! '+r,1.6);updHealBtn();}
 function updHealBtn(){const b=$('bHeal');if(!b)return;const n=healCount();b.style.display=n>0&&G.started&&!G.shopOpen?'block':'none';b.textContent='💊 회복 ('+n+')';}
@@ -85,6 +85,9 @@ function shopRow(cls,html,btnTxt,fn,dis){const d=document.createElement('div');d
 function buy(p,fn,msg){if(G.cash<p){toast('돈이 모자라옵니다 ('+fmt(p-G.cash)+' 부족)',1.3);return;}G.cash-=p;fn();SFX.cash();toast(msg,1.4);renderShop();}
 function renderShop(){const it=$('items');it.innerHTML='';$('shopCash').textContent='💰 보유 금액 '+fmt(G.cash);
  const sec=t=>{const h=document.createElement('div');h.className='ssec';h.textContent=t;it.appendChild(h);};
+ {const c=document.createElement('div');c.className='lvcard';const cost=levelUpCost(G.lv),nx=G.lv+1;
+  c.innerHTML='<div class="lvtop"><b>👑 레벨업 강화</b><span>Lv.'+G.lv+' '+lvTitle(G.lv)+'</span></div><div class="lvst">⚔️ 공격력 '+Math.round(atkMul()*100)+'% · 🛡️ 방어력 '+defPct()+'% · ❤️ 최대 HP '+G.maxHp+'</div><div class="lvnx">Lv.'+nx+': 공격력 +25%, 방어력 '+(defPct()>=95?'95% 유지':'+8%')+', 최대 HP +20, HP 완전 회복</div>';
+  const bt=document.createElement('button');bt.className='lvbtn'+(G.cash<cost?' dis':'');bt.textContent='⬆️ 레벨업 ('+fmt(cost)+')';bt.addEventListener('pointerup',e=>{e.stopPropagation();e.preventDefault();doLevelUp();});c.appendChild(bt);it.appendChild(c);}
  sec('🔫 무기 구매');
  [2,5,3,4].forEach(i=>{const w=WEAP[i],p=WPRICE[w.id],own=G.owned[w.id];
   const html='<div class="st"><b>'+w.ic+' '+w.n+(own?' <small class="own">보유 중</small>':' <small class="lock">🔒</small>')+'</b><small>'+WDESC[w.id]+' · 탄약 '+Math.floor(G.ammo[w.id])+'</small></div><span>'+(own?'':fmt(p))+'</span>';
@@ -101,9 +104,18 @@ function renderShop(){const it=$('items');it.innerHTML='';$('shopCash').textCont
  [{n:'🛡️ 방탄복',d:'아머 100%',p:8000,f:()=>{G.armor=100;}},{n:'🚀 니트로 부스트 ×3',d:'차량 가속',p:6000,f:()=>{G.nitro=(G.nitro||0)+3;}},{n:'🚔 수배 해제',d:'경찰 추격 종료',p:15000,f:()=>{G.wanted=0;G.cool=0;}}].forEach(s=>{it.appendChild(shopRow('','<div class="st"><b>'+s.n+'</b><small>'+s.d+'</small></div><span>'+fmt(s.p)+'</span>','구매',()=>buy(s.p,s.f,'구매 완료: '+s.n),G.cash<s.p));});}
 function openShop(){if(!nearShop(14)){toast('🛒 산타 무기고(상점) 앞에서 E 또는 B를 누르시옵소서',1.6);return;}renderShop();$('modal').style.display='flex';G.shopOpen=true;updHealBtn();if(document.exitPointerLock)document.exitPointerLock();}
 function closeShop(){$('modal').style.display='none';G.shopOpen=false;updHealBtn();}$('mclose').onclick=closeShop;
+// ---------- 레벨업 ----------
+function doLevelUp(){if(!G.started)return;const cost=levelUpCost(G.lv);if(G.cash<cost){toast('레벨업 비용이 모자라옵니다 ('+fmt(cost-G.cash)+' 부족)',1.3);return;}
+ G.cash-=cost;G.lv++;G.maxHp=maxHpFor(G.lv);G.hp=G.maxHp;SFX.fanfare();updLvUI();
+ if(G.lv===15)toast('👑 Lv.15 세계의 지배자 등극! 이제 경찰도 전하를 막지 못하옵니다!',3.2);
+ else toast('⬆️ Lv.'+G.lv+' '+lvTitle(G.lv)+'! ⚔️ 공격력 '+Math.round(atkMul()*100)+'% · 🛡️ 방어력 '+defPct()+'% · ❤️ 최대 HP '+G.maxHp,2.2);
+ if(G.shopOpen)renderShop();}
+let _lvKey='';
+function updLvUI(){const b=$('bLvUp');if(!b)return;const cost=levelUpCost(G.lv);const show=G.started&&!G.shopOpen&&!G.dead&&G.cash>=cost;const key=[show,cost,G.lv].join('|');if(key===_lvKey)return;_lvKey=key;
+ b.style.display=show?'block':'none';b.textContent='⬆️ Lv.UP · '+fmt(cost);const lb=$('lvbadge');if(lb)lb.textContent='👑 Lv.'+G.lv;}
 // ---------- HP regen ----------
 G.regenDelay=0;
-function updRegen(dt){if(G.dead||G.jailed)return;if(G.regenDelay>0){G.regenDelay-=dt;return;}if(G.hp<100&&G.hp>0)G.hp=Math.min(100,G.hp+5*dt);}
+function updRegen(dt){if(G.dead||G.jailed)return;if(G.regenDelay>0){G.regenDelay-=dt;return;}if(G.hp<G.maxHp&&G.hp>0)G.hp=Math.min(G.maxHp,G.hp+(5+(G.lv-1)*1.5)*dt);}
 // ---------- stations ----------
 const beam=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0x66e0ff,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending}));beam.visible=false;scene.add(beam);
 function updStations(dt){beam.visible=false;const V=player.veh;if(!V)return;let src=null;
@@ -220,7 +232,7 @@ mm.style.pointerEvents='auto';mm.addEventListener('pointerdown',e=>{e.stopPropag
 // ---------- HUD ----------
 const starsEl=$('stars');let hudT=0;
 function updHUD(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;$('cash').textContent=fmt(G.cash);$('mission').textContent='🎁 선물 배달 '+G.delivered+'/10'+(G.delivered>=10?' — 🚀 로켓 해금!':'');
- $('hpb').firstChild.style.width=Math.max(0,G.hp)+'%';$('arb').firstChild.style.width=G.armor+'%';$('hpv').textContent='❤️ '+Math.max(0,Math.round(G.hp))+'/100';$('arv').textContent='🛡️ '+Math.round(G.armor);let s='';for(let i=0;i<5;i++)s+=i<G.wanted?'<b>★</b>':'☆';starsEl.innerHTML=s;starsEl.className=G.wanted&&G.cool>0?'flash':'';
+ $('hpb').firstChild.style.width=Math.max(0,G.hp/G.maxHp*100)+'%';updLvUI();$('arb').firstChild.style.width=G.armor+'%';$('hpv').textContent='❤️ '+Math.max(0,Math.ceil(G.hp))+'/'+G.maxHp;$('arv').textContent='🛡️ '+Math.round(G.armor);let s='';for(let i=0;i<5;i++)s+=i<G.wanted?'<b>★</b>':'☆';starsEl.innerHTML=s;starsEl.className=G.wanted&&G.cool>0?'flash':'';
  $('cool').style.display=G.wanted&&G.cool>0?'block':'none';$('cool').firstChild.style.width=(G.cool/5.5*100)+'%';
  const W=WEAP[G.weapon];$('weap').textContent=W.ic+' '+W.n+' · '+(W.id==='bat'?'∞':G.ammo[W.id])+(G.nitro?'  🚀니트로×'+G.nitro:'');const V=player.veh;
  $('veh').textContent=(G.immuneT>0?'🏃 체포 면제 '+G.immuneT.toFixed(1)+'초 · ':'')+(V?('🚘 '+V.name+' · '+Math.round(Math.abs(V.spd)*3.6)+' km/h'):(player.state==='sky'?'🪂 자유낙하':player.state==='para'?'🪂 낙하산':player.state==='glide'?'🪂 패러글라이딩':player.state==='jail'?'🔒 유치장':'🚶 도보'));
@@ -242,6 +254,7 @@ function onKey(c){if(!G.started)return;if(c==='Space')G.jumpQ=true;if(c==='KeyM'
  else if(c==='KeyE'&&player.state!=='sky'){if(nearShop()&&!nearestPerson(3.5,e=>e.kind==='friend'&&!e.delivered))openShop();else doGift();}else if(c==='KeyF'&&!player.veh&&player.state!=='sky')doHug();else if(c==='KeyG')doKiss();else if(c==='KeyB')openShop();else if(c==='KeyT')setAtmo((G.atmo+1)%3);else if(c==='KeyP')toggleQ();
  else if(c.startsWith('Digit')){const n=+c.slice(5);if(n>=1&&n<=6)equip(n-1);}
  else if(c==='KeyH')useHeal();
+ else if(c==='KeyU')doLevelUp();
  else if((c==='ShiftLeft'||c==='KeyN')&&player.veh&&player.veh.S.cls==='ground'&&G.nitro>0&&!(G.nitroT>0)){G.nitro--;G.nitroT=4;toast('🚀 니트로!',1);}
  if(G.jailed&&(c==='KeyF'||c==='Space'))hitBars();}
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
@@ -290,7 +303,7 @@ let dragging=false;function renderWbar(){const wb=$('wbar');wb.innerHTML='';WEAP
 if(IS_TOUCH){document.body.classList.add('touchon');$('touch').classList.remove('hidden');const joy=$('joy'),knob=$('knob');
  const fireB=document.querySelector('#tbtns [data-k="fire"]'),jumpB=document.querySelector('#tbtns [data-k="jump"]'),sprB=document.querySelector('#tbtns [data-k="sprint"]'),ctxB=document.querySelector('#tbtns [data-k="ctx"]');
  sprB.id='bSprint';ctxB.id='bCtx';jumpB.id='bJump';
- const uiSel='button,a,input,#mm,#modal,#title,#jail,#topbtn,#bc,#wcycle,#bigmap';
+ const uiSel='button,a,input,#mm,#modal,#title,#jail,#topbtn,#bc,#wcycle,#bigmap,#bHeal,#bLvUp';
  let jid=null,jc=null,cid=null,lx=0,ly=0;
  const isUI=t=>t&&t.closest&&t.closest(uiSel);
  addEventListener('pointerdown',e=>{if(!G.started||G.shopOpen)return;if(isUI(e.target))return;
@@ -309,9 +322,10 @@ if(IS_TOUCH){document.body.classList.add('touchon');$('touch').classList.remove(
    toggleSprint();},()=>{touch.btn.down=false;touch.btn.boost=false;});
  hold(ctxB,()=>{doCtx();});
  $('wcycle').addEventListener('pointerdown',e=>{e.stopPropagation();cycleWeapon();});
-$('bHeal').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();useHeal();});
  $('bc').addEventListener('pointerdown',e=>{e.stopPropagation();cycleWeapon();});
 }
+$('bLvUp').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();doLevelUp();});
+$('bHeal').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();useHeal();});
 // ---------- loop ----------
 let last=performance.now(),fpsA=60;setAtmo(0);applyQuality();equip(1);
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(0.05,(now-last)/1000);last=now;fpsA=lerp(fpsA,1/Math.max(dt,0.001),0.05);window.__fps=fpsA;

@@ -34,7 +34,13 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 addEventListener('mousemove',e=>{if(locked){camYaw-=e.movementX*0.0028;camPitch=clamp(camPitch+e.movementY*0.0022,G.fpv?-1.15:-0.5,1.25);}});
 addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*0.01,3,40);},{passive:true});
 // ---------- shared state ----------
-const G={cash:10000,hp:100,armor:0,wanted:0,delivered:0,started:false,fpv:false,muted:false,atmo:0,now:0};
+const G={lv:1,maxHp:100,cash:10000,hp:100,armor:0,wanted:0,delivered:0,started:false,fpv:false,muted:false,atmo:0,now:0};
+// ---------- 레벨업 시스템 ----------
+function levelUpCost(lv){return 8000+(lv-1)*4000;}
+function atkMul(){return 1+((G.lv||1)-1)*0.25;}
+function defPct(){return Math.min(95,((G.lv||1)-1)*8);}
+function maxHpFor(lv){return 100+(lv-1)*20;}
+function lvTitle(lv){return lv>=15?'👑 세계의 지배자':lv>=10?'왕국 패왕':lv>=5?'설원 사냥꾼':'산타';}
 function fmt(n){return '₩'+Math.round(n).toLocaleString('ko-KR');}
 let toastT=0;function toast(t,d){const el=$('toast');el.innerHTML=t;el.style.opacity=1;toastT=d||2.2;}
 const _pv=new THREE.Vector3();
