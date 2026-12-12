@@ -435,7 +435,7 @@ body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
  .ver{margin-top:6px}
 }
 
-/* === v2026.12.12.8 레벨업 시스템 === */
+/* === v2026.12.12.9 레벨업 시스템 === */
 #lvbadge{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;color:#3a2200;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#fff1b8,#f2b632);border:1px solid #fff6d6;box-shadow:0 0 8px rgba(255,200,80,.5);white-space:nowrap;text-shadow:none}
 #bLvUp{display:none;position:absolute;z-index:6;pointer-events:auto;border:1.5px solid #fff1b8;background:linear-gradient(180deg,#ffe08a,#f0a81e 60%,#c9820c);color:#3a1a00;border-radius:18px;font-size:13px;font-weight:900;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 14px rgba(255,200,80,.7);right:16px;bottom:146px;touch-action:manipulation;white-space:nowrap;animation:lvpulse 1.2s ease-in-out infinite}
 @keyframes lvpulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 10px rgba(255,200,80,.55)}50%{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 22px rgba(255,220,120,.95)}}
@@ -450,6 +450,26 @@ body.touchon #bLvUp{left:max(12px,env(safe-area-inset-left));right:auto;bottom:a
 .lvnx{font-size:11px;color:#d8f5c8}
 .lvbtn{min-height:40px;border-radius:12px;border:1px solid #fff6d6;background:linear-gradient(180deg,#ffe08a,#e09a16);color:#3a1a00;font-weight:900;font-size:15px;cursor:pointer}
 .lvbtn.dis{opacity:.45}
+
+/* ⚔️ 흑산타 라이벌 HUD */
+#kscore{position:fixed;z-index:30;left:10px;top:104px;padding:6px 11px;border-radius:12px;background:linear-gradient(135deg,rgba(40,0,8,.88),rgba(90,0,18,.82));border:1.5px solid #ff3050;color:#fff;font:700 13px/1.25 system-ui,sans-serif;box-shadow:0 0 14px rgba(255,30,60,.55);white-space:nowrap;pointer-events:none}
+#kscore b{color:#ffd23f;font-size:15px}
+#kscore .karr{display:inline-block;color:#ff5a70;margin:0 3px 0 2px;font-style:normal;transition:transform .12s}
+#kscore .kres{font-style:normal;color:#ffb0b8}
+body.prestart #kscore,body.prestart #rivalAlert,body.prestart #rivalVig{display:none}
+#rivalAlert{position:fixed;z-index:31;left:50%;top:186px;transform:translateX(-50%) scale(.9);padding:7px 16px;border-radius:999px;font:800 15px/1.2 system-ui,sans-serif;color:#fff;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#rivalAlert.show{opacity:1;transform:translateX(-50%) scale(1)}
+#rivalAlert.near{background:rgba(200,90,0,.9);border:2px solid #ffc04a}
+#rivalAlert.danger{background:rgba(200,0,24,.94);border:2px solid #fff;animation:raPulse .5s infinite alternate}
+#rivalAlert.win{background:rgba(160,110,0,.94);border:2px solid #ffe27a}
+#rivalAlert.lose{background:rgba(60,0,10,.94);border:2px solid #ff3050}
+@keyframes raPulse{from{box-shadow:0 0 6px #ff2040}to{box-shadow:0 0 22px #ff2040}}
+#rivalVig{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 20px rgba(255,0,30,.55);transition:opacity .3s}
+#rivalVig.on{animation:vigF 1.4s infinite}
+#rivalVig.on.danger{animation:vigF .6s infinite;box-shadow:inset 0 0 130px 36px rgba(255,0,30,.7)}
+@keyframes vigF{0%,100%{opacity:.15}50%{opacity:.9}}
+@media (max-width:520px) and (orientation:portrait){#kscore{left:auto;right:8px;top:198px;font-size:11.5px;padding:5px 8px}#kscore b{font-size:13px}#rivalAlert{top:236px;font-size:13px;padding:6px 12px}}
+@media (orientation:landscape) and (max-height:520px){#kscore{top:102px;font-size:12px}#rivalAlert{top:160px;font-size:13px}}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
@@ -463,7 +483,7 @@ body.touchon #bLvUp{left:max(12px,env(safe-area-inset-left));right:auto;bottom:a
   <div id="fuelw"><div style="font-size:11px;margin-top:3px" id="fuell">⛽ 연료</div><div class="bar" id="fuelb"><i style="width:100%"></i></div></div></div>
  <div id="bc" class="panel"><div id="weap">🔫 권총 · 60</div><div id="veh" style="font-size:12px;opacity:.85"></div></div>
  <div id="alt"><div class="big" id="altv">0m</div><div class="sm" id="vsv">0 m/s</div><div class="sm" id="altm"></div></div>
- <div id="cross"></div><div id="hit">✕</div><div id="prompt" class="panel"></div><div id="toast"></div><div id="pops"></div>
+ <div id="cross"></div><div id="hit">✕</div><div id="prompt" class="panel"></div><div id="kscore">⚔️ 전하 0 : 0 라이벌</div><div id="rivalAlert"></div><div id="rivalVig"></div><div id="toast"></div><div id="pops"></div>
  <div id="banner"><h1 id="bannerT">WASTED</h1><div id="bannerS" style="font-size:20px"></div></div>
  <div id="jail"><div class="panel" id="jailT" style="font-size:16px;font-weight:800">🔒 경찰서 유치장 — 창살 HP 100%</div><button id="jBreak">⛓️ 창살 부수기 (연타 / 클릭)</button><button id="jBail">💰 보석금 내고 출소 (₩20,000)</button></div>
 </div>
@@ -487,7 +507,7 @@ body.touchon #bLvUp{left:max(12px,env(safe-area-inset-left));right:auto;bottom:a
     <svg class="holly hr" viewBox="0 0 64 48" aria-hidden="true"><path d="M30 44 C26 34 20 28 10 26" stroke="#2f7d32" stroke-width="2" fill="none"/><path d="M8 24 C2 18 6 8 16 8 C14 14 20 16 22 20 C18 24 14 28 8 24Z" fill="#1f8a3b" stroke="#0d4d20" stroke-width="1"/><path d="M24 20 C22 10 32 4 40 8 C36 12 40 16 38 22 C32 24 27 25 24 20Z" fill="#2aa34a" stroke="#0d4d20" stroke-width="1"/><path d="M20 30 C12 30 8 38 14 44 C18 40 24 42 28 38 C27 34 25 31 20 30Z" fill="#176f31" stroke="#0d4d20" stroke-width="1"/><circle cx="26" cy="27" r="4.2" fill="#e3242b" stroke="#8e0d1d" stroke-width=".8"/><circle cx="33" cy="30" r="4" fill="#f0363c" stroke="#8e0d1d" stroke-width=".8"/><circle cx="29" cy="34" r="3.8" fill="#c4162a" stroke="#8e0d1d" stroke-width=".8"/><circle cx="25" cy="26" r="1.2" fill="#ffb3b3"/></svg>
    </div>
    <div class="tking"><i></i><b>CHRISTMAS KINGDOM</b><i></i></div>
-   <p class="gsub"><i class="spk">✦</i><span>친구 10명에게 선물을 배달하고<br>로켓에 탑승하시옵소서! 🎁🚀</span><i class="spk">✦</i></p>
+   <p class="gsub"><i class="spk">✦</i><span>친구 30명에게 선물을 배달하고<br>로켓에 탑승하시옵소서! 🎁🚀</span><i class="spk">✦</i></p>
    <div class="feats"><span class="f1">🎁 선물 배달 10</span><span class="f2">🚗 탈 것 47대</span><span class="f3">🪂 공중 다이빙</span><span class="f4">🚓 경찰 추격전</span></div>
   </div>
   <div class="tpanel">
@@ -497,7 +517,7 @@ body.touchon #bLvUp{left:max(12px,env(safe-area-inset-left));right:auto;bottom:a
    <button id="start" disabled><span class="smain">⏳ 로딩 중…</span><small class="ssub">START</small></button>
    <button id="retry" onclick="location.reload()">🔄 새로고침</button><button id="skip" type="button"></button>
   </div>
-  <div class="ver">v2026.12.12.8 · 로열 크리스마스 에디션</div>
+  <div class="ver">v2026.12.12.9 · 로열 크리스마스 에디션</div>
  </div>
 </div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
@@ -542,7 +562,7 @@ var chars=(typeof CHAR_READY!=='undefined')?CHAR_READY:Promise.resolve();
 var texs=(typeof TEX_READY==='function')?TEX_READY():Promise.resolve();
 Promise.race([Promise.all([Promise.resolve(chars).catch(function(e){console.warn('캐릭터 프리로드 경고',e);}),Promise.resolve(texs).catch(function(){})]),guard])
  .then(function(){assetsDone=true;stage('게임 시스템 준비 중…');setTarget(92);
-   return loadScript('js/combat.js').then(function(){return loadScript('js/animals.js');}).then(function(){setTarget(96);return loadScript('js/main.js');});})
+   return loadScript('js/combat.js').then(function(){return loadScript('js/animals.js');}).then(function(){return loadScript('js/rival.js');}).then(function(){setTarget(96);return loadScript('js/main.js');});})
  .then(function(){
    if(typeof G==='undefined')throw new Error('게임 초기화 실패');
    setTarget(100);stage('마무리 중…');

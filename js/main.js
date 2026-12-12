@@ -29,12 +29,12 @@ const TAXI_RT=[[220,220],[-220,220],[-220,-220],[220,-220]];for(let i=0;i<4;i++)
 function updTraffic(dt){for(const V of VEH){if(V.type!=='taxi'||!V.ai||V.dead)continue;const w=TAXI_RT[V.wp];const d=Math.hypot(w[0]-V.x,w[1]-V.z);if(d<10)V.wp=(V.wp+1)%4;const a=Math.atan2(w[0]-V.x,w[1]-V.z);V.aiIn.s=clamp(-angDiff(a,V.h)*2,-1,1);
  let block=Math.hypot(player.pos.x-V.x,player.pos.z-V.z)<7&&Math.abs(angDiff(Math.atan2(player.pos.x-V.x,player.pos.z-V.z),V.h))<0.5;V.aiIn.f=block?0:0.55;V.aiIn.brake=block;}}
 // ---------- player damage / death ----------
-function damagePlayer(d,raw){if(G.jailed||G.dead||G.immuneT>0)return;{const dp=defPct();if(d>0)d=Math.max(0.5,d*(1-dp/100));}if(G.armor>0&&!raw){const a=Math.min(G.armor,d*0.6);G.armor-=a;d-=a;}else if(G.armor>0){const a=Math.min(G.armor,d*0.4);G.armor-=a;d-=a;}G.hp-=d;G.regenDelay=G.lv>=15?2.5:4;SFX.hurt();$('hud').style.boxShadow='inset 0 0 80px rgba(255,0,0,.55)';setTimeout(()=>$('hud').style.boxShadow='',150);
- if(G.hp<=0){G.hp=0;if(G.wanted>0){G.hp=G.maxHp;busted();return;}G.dead=true;if(player.veh)exitVehicle(false);banner('WASTED','왕립 병원에서 깨어나셨사옵니다 (−₩10,000)','#ff3b3b',2.6);setTimeout(()=>{G.dead=false;G.hp=G.maxHp;G.cash=Math.max(0,G.cash-10000);player.state='foot';player.pos.set(0,0,30);player.vy=0;chute.visible=wing.visible=false;},2600);}}
+function damagePlayer(d,raw,src){if(G.jailed||G.dead||G.immuneT>0)return;{const dp=defPct();if(d>0)d=Math.max(0.5,d*(1-dp/100));}if(G.armor>0&&!raw){const a=Math.min(G.armor,d*0.6);G.armor-=a;d-=a;}else if(G.armor>0){const a=Math.min(G.armor,d*0.4);G.armor-=a;d-=a;}G.hp-=d;G.regenDelay=G.lv>=15?2.5:4;SFX.hurt();$('hud').style.boxShadow='inset 0 0 80px rgba(255,0,0,.55)';setTimeout(()=>$('hud').style.boxShadow='',150);
+ if(G.hp<=0){G.hp=0;const byR=src==='rival';if(G.wanted>0&&!byR){G.hp=G.maxHp;busted();return;}G.dead=true;if(byR)onRivalKilledPlayer();if(player.veh)exitVehicle(false);banner('WASTED',byR?'⚔️ 흑산타 라이벌에게 당함 — 레벨·돈·스코어는 그대로이옵니다':'왕립 병원에서 깨어나셨사옵니다 (−₩10,000)','#ff3b3b',2.6);setTimeout(()=>{G.dead=false;G.hp=G.maxHp;if(!byR)G.cash=Math.max(0,G.cash-10000);player.state='foot';player.pos.set(0,0,30);player.vy=0;chute.visible=wing.visible=false;},2600);}}
 let bannerT=0;function banner(t,s,col,d){$('bannerT').textContent=t;$('bannerT').style.color=col||'#fff';$('bannerS').textContent=s||'';$('banner').style.display='flex';bannerT=d||2;}
 // ---------- vehicles enter/exit ----------
 const CLOSED={cyber:1,police:1,taxi:1,rocket:1};
-function enterVehicle(V){if(V.type==='rocket'&&G.delivered<10&&!G.rocketUnlocked){toast('🚀 친구 10명에게 선물을 모두 배달해야 로켓에 탑승할 수 있사옵니다 (현재 '+G.delivered+'/10)',3);return;}
+function enterVehicle(V){if(V.type==='rocket'&&G.delivered<FRIEND_GOAL&&!G.rocketUnlocked){toast('🚀 친구 '+FRIEND_GOAL+'명에게 선물을 모두 배달해야 로켓에 탑승할 수 있사옵니다 (현재 '+G.delivered+'/'+FRIEND_GOAL+')',3);return;}
  if(V.type==='glider'){startGlide();return;}
  if(V.ai){const pol=V.type==='police';ejectAI(V);if(pol)crime(2,player.pos,false);else crime(1,player.pos,false);toast('🚗 차량 탈취!',1.2);}else if(V.type==='police')crime(2,player.pos,false);
  player.veh=V;player.state='veh';V.driver='player';V.g.add(player.P.g);const s=V.S.seat;player.P.g.position.set(s[0],s[1],s[2]);player.P.g.rotation.set(0,V.type==='board'?Math.PI/2:0,0);player.P.g.visible=!CLOSED[V.type];
@@ -59,7 +59,7 @@ function nearestPerson(r,filter){let b=null,bd=r;for(const e of PEOPLE){if(e.dea
 function nearestVeh(){let b=null,bd=1e9;for(const V of VEH){if(V.dead)continue;const r=V.type==='rocket'?9:V.S.r+3.6;const d=Math.hypot(V.x-player.pos.x,V.z-player.pos.z);if(d<r&&Math.abs(V.y-player.pos.y)<(V.type==='rocket'?50:4)&&d<bd){bd=d;b=V;}}return b;}
 function doGift(){const e=nearestPerson(3.5,e=>e.kind==='friend');if(!e){toast('🎁 친구 곁에서 E를 누르시옵소서',1.2);return;}if(e.delivered){toast(e.name+'에게는 이미 선물을 드렸사옵니다 💝',1.4);return;}
  e.delivered=true;G.delivered++;e.cheer=3;e.busy=0;e.h=Math.atan2(player.pos.x-e.x,player.pos.z-e.z);player.busy=0.8;player.P.anim='hug';for(let i=0;i<40;i++)spawnFx('confetti',new THREE.Vector3(e.x,e.y+2.2,e.z),new THREE.Vector3(rand(-4,4),rand(3,8),rand(-4,4)),2);
- SFX.fanfare();addCash(30000,'🎁 '+e.name,new THREE.Vector3(e.x,e.y+2.5,e.z));toast('🎁 '+e.name+'에게 선물 배달! ('+G.delivered+'/10)',2);if(G.delivered>=10){setTimeout(()=>{banner('🚀 로켓 해금!','친구 10명 모두에게 배달 완료 — 로켓 발사장으로 가시옵소서','#ffd23f',3);SFX.jingle();},1500);}}
+ SFX.fanfare();addCash(30000,'🎁 '+e.name,new THREE.Vector3(e.x,e.y+2.5,e.z));toast('🎁 '+e.name+'에게 선물 배달! ('+G.delivered+'/'+FRIEND_GOAL+')',2);if(G.delivered>=FRIEND_GOAL){setTimeout(()=>{banner('🚀 로켓 해금!','친구 '+FRIEND_GOAL+'명 모두에게 배달 완료 — 로켓 발사장으로 가시옵소서','#ffd23f',3);SFX.jingle();},1500);}}
 function doHug(){const e=nearestPerson(3.2,e=>e.kind!=='cop');if(!e){toast('🤗 가까이 가서 F',1);return;}e.h=Math.atan2(player.pos.x-e.x,player.pos.z-e.z);player.h=e.h+Math.PI;e.busy=1.6;e.anim='hug';e.P.anim='hug';poseHuman(e.P,0.01,{});player.busy=1.6;player.P.anim='hug';SFX.hug();for(let i=0;i<8;i++)spawnFx('heart',new THREE.Vector3((e.x+player.pos.x)/2,e.y+2.2,(e.z+player.pos.z)/2),new THREE.Vector3(rand(-1,1),rand(1,2),rand(-1,1)),1.5);toast('🤗 '+(e.name||'시민')+' 포옹!',1.2);}
 function doKiss(){const e=nearestPerson(3.2,e=>e.kind!=='cop');if(!e){toast('💋 가까이 가서 G',1);return;}player.h=Math.atan2(e.x-player.pos.x,e.z-player.pos.z);player.busy=1.2;player.P.anim='kiss';e.busy=1.2;e.P.anim='cheer';e.anim='cheer';SFX.kiss();for(let i=0;i<10;i++)spawnFx('heart',new THREE.Vector3(e.x,e.y+2,e.z),new THREE.Vector3(rand(-1.5,1.5),rand(1,3),rand(-1.5,1.5)),1.6);toast('💋 '+(e.name||'시민')+'에게 뽀뽀!',1.2);}
 // ---------- shop ----------
@@ -214,6 +214,8 @@ function drawMap(ctx,W,H,cx,cz,scale,rot,full){ctx.save();ctx.clearRect(0,0,W,H)
  for(const e of COPS)if(!e.dead)cone(e.x,e.z,e.h,28,0.58,Math.floor(G.now*4)%2?'rgba(255,40,40,.28)':'rgba(40,90,255,.28)');for(const V of VEH)if(V.type==='police'&&V.ai&&!V.dead)cone(V.x,V.z,V.h,36,0.5,'rgba(255,60,60,.25)');
  const dot=(x,z,r,c,s)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,z,r/scale,0,TAU);ctx.fill();if(s){ctx.strokeStyle='#fff';ctx.lineWidth=1.5/scale;ctx.stroke();}};
  for(const V of VEH)if(!V.dead&&V!==player.veh&&V.type!=='taxi')dot(V.x,V.z,full?4:3.5,V.type==='police'?'#1d4ed8':'#ffffff',true);for(const V of VEH)if(V.type==='taxi'&&!V.dead)dot(V.x,V.z,3,'#ffc21a');
+ for(const C of CRATES){ctx.save();ctx.translate(C.x,C.z);ctx.rotate(-rot);const s=(full?7:5.5)/scale;ctx.fillStyle='#ffd23f';ctx.strokeStyle='#b00018';ctx.lineWidth=2/scale;ctx.fillRect(-s,-s,2*s,2*s);ctx.strokeRect(-s,-s,2*s,2*s);ctx.restore();}
+ if(!RIVAL.dead){const pr=(full?9:7.5)*(1+0.25*Math.sin(G.now*8))/scale;ctx.save();ctx.translate(RIVAL.x,RIVAL.z);ctx.fillStyle='rgba(255,20,50,.28)';ctx.beginPath();ctx.arc(0,0,pr*2,0,TAU);ctx.fill();ctx.fillStyle='#ff1030';ctx.strokeStyle='#fff';ctx.lineWidth=2.2/scale;ctx.beginPath();ctx.arc(0,0,pr,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}
  for(const A of ANIMALS)if(!A.dead)dot(A.x,A.z,full?4:3.2,A.S.pred?(A.type==='bear'?'#ff7a1a':'#ff2d2d'):(A.type==='deer'?'#e0b15a':'#8dff9a'),true);
  for(const e of FRIENDS)dot(e.x,e.z,full?5:5,e.delivered?'#2ecc71':'#ff4da6',true);for(const e of COPS)if(!e.dead)dot(e.x,e.z,3,'#2244ff');
  ctx.restore();ctx.save();ctx.translate(W/2,H/2);ctx.rotate(rot);ctx.scale(scale,scale);ctx.translate(-cx,-cz);ctx.font=(full?16:22)/scale+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -231,7 +233,7 @@ let bigMap=null;function toggleMap(){if(bigMap){bigMap.remove();bigMap=null;retu
 mm.style.pointerEvents='auto';mm.addEventListener('pointerdown',e=>{e.stopPropagation();toggleMap();});
 // ---------- HUD ----------
 const starsEl=$('stars');let hudT=0;
-function updHUD(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;$('cash').textContent=fmt(G.cash);$('mission').textContent='🎁 선물 배달 '+G.delivered+'/10'+(G.delivered>=10?' — 🚀 로켓 해금!':'');
+function updHUD(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;$('cash').textContent=fmt(G.cash);$('mission').textContent='🎁 선물 배달 '+G.delivered+'/'+FRIEND_GOAL+(G.delivered>=FRIEND_GOAL?' — 🚀 로켓 해금!':'');
  $('hpb').firstChild.style.width=Math.max(0,G.hp/G.maxHp*100)+'%';updLvUI();$('arb').firstChild.style.width=G.armor+'%';$('hpv').textContent='❤️ '+Math.max(0,Math.ceil(G.hp))+'/'+G.maxHp;$('arv').textContent='🛡️ '+Math.round(G.armor);let s='';for(let i=0;i<5;i++)s+=i<G.wanted?'<b>★</b>':'☆';starsEl.innerHTML=s;starsEl.className=G.wanted&&G.cool>0?'flash':'';
  $('cool').style.display=G.wanted&&G.cool>0?'block':'none';$('cool').firstChild.style.width=(G.cool/5.5*100)+'%';
  const W=WEAP[G.weapon];$('weap').textContent=W.ic+' '+W.n+' · '+(W.id==='bat'?'∞':G.ammo[W.id])+(G.nitro?'  🚀니트로×'+G.nitro:'');const V=player.veh;
@@ -241,7 +243,7 @@ function updHUD(dt){hudT-=dt;if(hudT>0)return;hudT=0.1;$('cash').textContent=fmt
  if(flying){const y=V?V.y:player.pos.y;const vy=V?V.vy:player.vy;$('altv').textContent=Math.round(y-getSurfaceHeight(V?V.x:player.pos.x,V?V.z:player.pos.z))+'m';$('vsv').textContent=(vy>=0?'▲ ':'▼ ')+Math.abs(vy).toFixed(0)+' m/s';$('altm').textContent='해발 '+Math.round(y)+'m';}
  $('cross').style.display=player.state==='foot'&&G.weapon>0?'block':'none';if(IS_TOUCH){updCtxBtn();const wc=$('wcycle');if(wc)wc.textContent='🔄 '+WEAP[G.weapon].ic+' '+WEAP[G.weapon].n;}
  // prompt
- let pr='';if(!V&&player.state==='foot'){const nv=nearestVeh();if(nv)pr=nv.type==='rocket'&&G.delivered<10&&!G.rocketUnlocked?'🚀 로켓 잠김 — 친구 10명에게 선물 배달 후 탑승 가능 ('+G.delivered+'/10)':'R: '+(nv.type==='glider'?'패러글라이더 장착':nv.name+' 탑승')+(nv.ai?' (탈취!)':'');
+ let pr='';if(!V&&player.state==='foot'){const nv=nearestVeh();if(nv)pr=nv.type==='rocket'&&G.delivered<FRIEND_GOAL&&!G.rocketUnlocked?'🚀 로켓 잠김 — 친구 '+FRIEND_GOAL+'명에게 선물 배달 후 탑승 가능 ('+G.delivered+'/'+FRIEND_GOAL+')':'R: '+(nv.type==='glider'?'패러글라이더 장착':nv.name+' 탑승')+(nv.ai?' (탈취!)':'');
   const nf=nearestPerson(3.5,e=>e.kind==='friend');if(nf)pr=(pr?pr+' · ':'')+(nf.delivered?'F 포옹 · G 뽀뽀 — '+nf.name:'E: '+nf.name+'에게 선물 🎁');if(shopDist()<12)pr=(pr?pr+' · ':'')+'E/B: 🛒 상점';}
  if(V&&V.S.ft==='ev'&&Math.hypot(V.x-POI.ev.x,V.z-POI.ev.z)<POI.ev.r)pr='⚡ 슈퍼차저 충전 중… 정차하시옵소서';if(V&&V.S.ft==='gas'&&Math.hypot(V.x-POI.gas.x,V.z-POI.gas.z)<POI.gas.r)pr='⛽ 주유 중… 정차하시옵소서';
  if(V&&V.type==='rocket'&&V.rstate!=='pad')pr='🚀 R: 탈출 → 스카이다이빙';
@@ -287,7 +289,7 @@ function getCtx(){const p=player,V=p.veh;
  const nf=nearestPerson(3.5,e=>e.kind==='friend');const nv=nearestVeh();
  if(nf&&!nf.delivered)return['🎁','선물','gift'];
  if(nearShop(9))return['🛒','상점','shop'];
- if(nv){if(nv.type==='rocket')return['🚀',G.delivered<10&&!G.rocketUnlocked?'로켓 🔒':'로켓','enter'];return['🚗',nv.type==='glider'?'글라이더':'탑승','enter'];}
+ if(nv){if(nv.type==='rocket')return['🚀',G.delivered<FRIEND_GOAL&&!G.rocketUnlocked?'로켓 🔒':'로켓','enter'];return['🚗',nv.type==='glider'?'글라이더':'탑승','enter'];}
  if(nf)return['🤗','포옹','hug'];
  if(shopDist(p.pos)<12)return['🛒','상점','shop'];
  return null;}
@@ -334,7 +336,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(0.05,(now-last)
 function simulate(dt){G.now+=dt;if(G.immuneT>0){G.immuneT-=dt;if(G.immuneT<=0)toast('⚠️ 체포 면제 종료 — 계속 도주하시옵소서!',1.5);}
  if(G.started&&!G.shopOpen){readInput();if(fireCD>0)fireCD-=dt;const W=WEAP[G.weapon];if((mouseDown&&(locked||!IS_TOUCH))||touch.btn.fire){if(G.jailed){if(fireCD<=0){fireCD=0.25;hitBars();}}else if(W.auto||fireCD<=0)fireWeapon();if(!W.auto&&!touch.btn.fire)mouseDown=W.id==='rifle';}
   updPlayer(dt);updTraffic(dt);updateVehicles(dt);updStations(dt);updPeople(dt);updWanted(dt);}
- if(G.started){updRegen(dt);updAnimals(dt);}updCombatFx(dt);const pp=player.pos;updWorldFx(dt,pp.x,pp.y,pp.z,G.now);TREE.userData.star.rotation.y+=dt;
+ if(G.started){updRegen(dt);updAnimals(dt);if(!G.shopOpen)updRival(dt);}updCombatFx(dt);const pp=player.pos;updWorldFx(dt,pp.x,pp.y,pp.z,G.now);TREE.userData.star.rotation.y+=dt;
  if(Math.hypot(pp.x-MT.x-90,pp.z-MT.z)<200&&Math.random()<0.5)for(const c of SKIFX.cannons)spawnFx('mist',_fxP_M.copy(c),_fxV_M.set(rand(-1,1),rand(1,3),rand(-6,-3)),2.5);
  if(G.wp){WAYPT.material.opacity=0.25+0.15*Math.sin(G.now*4);if(Math.hypot(pp.x-G.wp.x,pp.z-G.wp.z)<8){G.wp=null;WAYPT.visible=false;toast('📍 목적지 도착!',1.2);}}
 }
@@ -344,7 +346,7 @@ function RENDERTAIL(dt){const pp=player.pos;const V=player.veh;if(toastT>0){toas
  mmT-=dt;if(mmT<=0&&G.started){mmT=0.1;const cx=V?V.x:pp.x,cz=V?V.z:pp.z;drawMap(mx_,360,360,cx,cz,0.9,Math.PI-camYaw,false);}
  if(HIGH&&composer)composer.render(dt);else renderer.render(scene,camera);}
 let mmT=0,sfxT=0;requestAnimationFrame(frame);
-$('start').addEventListener('click',()=>{if($('start').disabled)return;document.body.classList.remove('prestart');SFX.init();G.started=true;$('title').classList.add('hidden');camYaw=player.h+Math.PI;SFX.jingle();toast('친구 10명에게 선물을 배달하시옵소서! 🎁',3);});
+$('start').addEventListener('click',()=>{if($('start').disabled)return;document.body.classList.remove('prestart');SFX.init();G.started=true;$('title').classList.add('hidden');camYaw=player.h+Math.PI;SFX.jingle();toast('친구 '+FRIEND_GOAL+'명에게 선물을 배달하시옵소서! 🎁',3);});
 // ---------- test hooks ----------
 window.__G={toggleSprint,getCtx,doCtx,G,player,VEH,PEOPLE,COPS,FRIENDS,POI,MT,JAIL,SEARCH,keys,touch,get state(){return{state:player.state,veh:player.veh&&player.veh.type,x:+player.pos.x.toFixed(1),y:+player.pos.y.toFixed(1),z:+player.pos.z.toFixed(1),hp:Math.round(G.hp),cash:G.cash,wanted:G.wanted,cool:+G.cool.toFixed(1),delivered:G.delivered,jailed:!!G.jailed,fps:Math.round(window.__fps),vspd:player.veh?+player.veh.spd.toFixed(1):0,fuel:player.veh?Math.round(player.veh.fuel):null};},
  tp(x,z,y){if(player.veh)exitVehicle();player.pos.set(x,y!==undefined?y:getSurfaceHeight(x,z),z);player.vy=0;camT.set(x,player.pos.y+1.7,z);},cam(y,p,d){camYaw=y;camPitch=p;camDist=d;camD=d;},

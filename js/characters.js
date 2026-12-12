@@ -3,7 +3,7 @@
 const CHARDEF={'전하':{tpl:'전하',scale:1.1},'혜빈':{tpl:'혜빈',scale:0.95},'세자':{tpl:'세자',scale:1.05},'편집장':{tpl:'편집장',scale:1.05},'테랩핑':{tpl:'테랩핑',scale:1.0},
  '테프롬프':{tpl:'테프롬프',scale:1.03},'테아키':{tpl:'테아키',scale:1.02},'큐레이터':{tpl:'큐레이터',scale:1.0},'교관':{tpl:'교관',scale:1.05},'감찰관':{tpl:'감찰관',scale:1.03},'테빌더':{tpl:'테빌더',scale:1.04}};
 const GLB_FILES={'전하':'jeonha','혜빈':'hyebin','세자':'seja','편집장':'pyeonjipjang','테랩핑':'terapping','테프롬프':'teprompt','테아키':'teaki','큐레이터':'curator','교관':'gyogwan','감찰관':'gamchalgwan','테빌더':'tebuilder',cit_m:'citizen_m',cit_f:'citizen_f',police:'police'};
-const CHAR_TPL={};
+const CHAR_TPL={};const RECOLOR_CACHE={};// 시민 재색상 material 공유(드로우 상태 전환·메모리 절감)
 function prepCharTpl(g){g.scene.updateMatrixWorld(true);const J={},meshes=[];
  g.scene.traverse(o=>{if(o.isBone)J[o.name]=o.getWorldPosition(new THREE.Vector3());if(o.isSkinnedMesh)meshes.push(o);});
  return {J,meshes:meshes.map(m=>{const geo=m.geometry.clone();geo.applyMatrix4(m.matrixWorld);geo.computeBoundingSphere();const mt=m.material;
@@ -30,7 +30,7 @@ function makeHuman(o){o=o||{};const T=CHAR_TPL[o.tpl||'cit_m']||CHAR_TPL['cit_m'
  P.arms=[];P.legs=[];for(const s of['R','L']){const sh=bone('sh_'+s,torso),el=bone('el_'+s,sh);const grip=new THREE.Object3D();grip.position.set(0,-0.42,0.01);el.add(grip);P.arms.push({sh,el,grip});
   const hp=bone('hp_'+s,hips),kn=bone('kn_'+s,hp);P.legs.push({hp,kn});}
  P.g.updateMatrixWorld(true);let skel=null;
- for(const m of T.meshes){let mt=m.mat;if(o.recolor&&o.recolor[mt.name]!==undefined){mt=mt.clone();mt.color.setHex(o.recolor[mt.name]).convertSRGBToLinear();P.ownMats.push(mt);}
+ for(const m of T.meshes){let mt=m.mat;if(o.recolor&&o.recolor[mt.name]!==undefined){const ck=mt.uuid+'_'+o.recolor[mt.name];mt=RECOLOR_CACHE[ck]||(RECOLOR_CACHE[ck]=(()=>{const c=mt.clone();c.color.setHex(o.recolor[mt.name]).convertSRGBToLinear();return c;})());}
   const sm=new THREE.SkinnedMesh(m.geo,mt);sm.castShadow=true;sm.receiveShadow=false;sm.frustumCulled=false;root.add(sm);P.meshes.push(sm);
   if(!skel)skel=new THREE.Skeleton(m.names.map(n=>BN[n]));sm.bind(skel);}P.skel=skel;
  P.g.traverse(x=>{if(x.isMesh)x.castShadow=true;});return P;}
