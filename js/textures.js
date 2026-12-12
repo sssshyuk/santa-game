@@ -1,7 +1,8 @@
 // ---------- textures ----------
 const TL=new THREE.TextureLoader();const TEX={};
 const _texDone=[]; // 요청된 텍스처 로딩 완료(성공·실패 모두 resolve) 추적
-function _tl(url){let t;const p=new Promise(res=>{t=TL.load(url,()=>res(),undefined,()=>res());});_texDone.push(p);return t;}
+let _texN=0;window.__texN=0;window.__texT=0;
+function _tl(url){let t;const p=new Promise(res=>{t=TL.load(url,()=>{_texN++;window.__texN=_texN;res();},undefined,()=>{_texN++;window.__texN=_texN;res();});});_texDone.push(p);window.__texT=_texDone.length;return t;}
 // 게임 시작 전 프리로드 대기용: 요청된 텍스처가 모두 끝나거나 8초 타임아웃 시 resolve (절대 reject 안 함)
 window.TEX_READY=function(){return Promise.race([Promise.all(_texDone),new Promise(r=>setTimeout(r,8000))]);};
 function tx(name,rep,normal){const k=name+rep;if(TEX[k])return TEX[k];const t=_tl('textures/'+name+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=THREE.sRGBEncoding;t.anisotropy=MAXANI;

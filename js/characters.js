@@ -13,11 +13,11 @@ function prepCharTpl(g){g.scene.updateMatrixWorld(true);const J={},meshes=[];
 // 로딩이 절대 멈추지 않게: 카운트 우선·처리 실패 격리·모델별 타임아웃·전역 와치독·건너뛰기
 const CHAR_READY=new Promise((res,rej)=>{const L=new TX.GLTFLoader();const ks=Object.keys(GLB_FILES);let n=0;let done=false;const settled=new Set();const fail=[];
  window.__charN=0;window.__charT=ks.length;window.__charFail=fail;
- const prog=()=>{window.__charN=n;window.__charT=ks.length;if(window.__charProg)window.__charProg(n,ks.length);};
+ const frac={};const prog=()=>{window.__charN=n;window.__charT=ks.length;let fs=0;for(const k of ks)fs+=settled.has(k)?1:(frac[k]||0);window.__charFrac=fs/ks.length;if(window.__charProg)window.__charProg(n,ks.length);};
  const finish=()=>{if(done)return;done=true;res();};
  const settle=(k,ok)=>{if(settled.has(k))return;settled.add(k);if(!ok)fail.push(k);n++;prog();if(n===ks.length)finish();};
  ks.forEach(k=>{const to=setTimeout(()=>settle(k,false),20000);
-  L.load('models/'+GLB_FILES[k]+'.glb',g=>{clearTimeout(to);let ok=true;try{CHAR_TPL[k]=prepCharTpl(g);}catch(err){ok=false;console.warn('캐릭터 처리 실패',k,err);}settle(k,ok);},undefined,e=>{clearTimeout(to);console.warn('캐릭터 로드 실패',k,e);settle(k,false);});});
+  L.load('models/'+GLB_FILES[k]+'.glb',g=>{clearTimeout(to);let ok=true;try{CHAR_TPL[k]=prepCharTpl(g);}catch(err){ok=false;console.warn('캐릭터 처리 실패',k,err);}settle(k,ok);},ev=>{if(ev&&ev.lengthComputable&&ev.total>0){frac[k]=Math.min(0.99,ev.loaded/ev.total);prog();}},e=>{clearTimeout(to);console.warn('캐릭터 로드 실패',k,e);settle(k,false);});});
  // 전역 와치독: 25초 지나면 남은 모델은 기본 모델로 대체하고 시작
  setTimeout(()=>{ks.forEach(k=>settle(k,false));finish();},25000);
  // 사용자가 직접 건너뛰기 (시작화면 "로딩 건너뛰고 시작" 버튼용)
