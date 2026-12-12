@@ -34,7 +34,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 addEventListener('mousemove',e=>{if(locked){camYaw-=e.movementX*0.0028;camPitch=clamp(camPitch+e.movementY*0.0022,G.fpv?-1.15:-0.5,1.25);}});
 addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*0.01,3,40);},{passive:true});
 // ---------- shared state ----------
-const G={cash:100000,hp:100,armor:0,wanted:0,delivered:0,started:false,fpv:false,muted:false,atmo:0,now:0};
+const G={cash:10000,hp:100,armor:0,wanted:0,delivered:0,started:false,fpv:false,muted:false,atmo:0,now:0};
 function fmt(n){return '₩'+Math.round(n).toLocaleString('ko-KR');}
 let toastT=0;function toast(t,d){const el=$('toast');el.innerHTML=t;el.style.opacity=1;toastT=d||2.2;}
 const _pv=new THREE.Vector3();

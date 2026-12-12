@@ -25,6 +25,7 @@ function explosion(p,rad,dmg,loud){SFX.boom(rad>6);addShake(clamp(1.4-p.distance
  for(let i=0;i<16;i++)spawnFx('smoke',p.clone().add(new THREE.Vector3(rand(-2,2),rand(0,2),rand(-2,2))),new THREE.Vector3(rand(-3,3),rand(2,6),rand(-3,3)),rand(1.5,3));for(let i=0;i<18;i++)spawnFx('debris',p.clone(),new THREE.Vector3(rand(-12,12),rand(6,16),rand(-12,12)),1.6);
  for(let i=0;i<10;i++)spawnFx('spark',p.clone(),new THREE.Vector3(rand(-15,15),rand(5,15),rand(-15,15)),0.8);shockRing(p);const bl=boomLights.find(b=>b.t<=0)||boomLights[0];bl.l.position.copy(p);bl.l.position.y+=2;bl.t=0.6;
  for(const e of PEOPLE){if(e.dead)continue;const d=Math.hypot(e.x-p.x,e.z-p.z,(e.y+1)-p.y);if(d<rad){hurtPerson(e,dmg*(1-d/rad),true,p);}}
+ for(const A of ANIMALS){if(A.dead)continue;const d=Math.hypot(A.x-p.x,A.z-p.z,A.y+A.S.hy-p.y);if(d<rad)hurtAnimal(A,dmg*(1-d/rad));}
  for(const V of VEH){if(V.dead||V.type==='glider')continue;const d=Math.hypot(V.x-p.x,V.z-p.z,V.y+1-p.y);if(d<rad+1){V.hp-=dmg*(1-d/(rad+1))*0.9;if(V.S.cls==='ground'){V.vy=8;V.y+=0.2;V.air=0.01;}if(V.hp<=0)destroyVeh(V);}}
  for(const P of PROPS){if(P.dead)continue;const d=Math.hypot(P.x-p.x,P.z-p.z);if(d<rad&&d>0.3)setTimeout(()=>killProp(P),120);}
  const d=player.pos.distanceTo(p);if(d<rad)damagePlayer(dmg*(1-d/rad)*0.7,true);if(loud)crime(1,p,true);}
@@ -137,34 +138,38 @@ $('jBreak').addEventListener('pointerdown',e=>{e.stopPropagation();hitBars();});
 // ---------- WEAPONS ----------
 const WEAP=[{id:'bat',n:'지팡이 사탕 배트',ic:'🍭',rate:0.5},{id:'pistol',n:'권총',ic:'🔫',rate:0.22,dmg:28,spread:0.01,range:120},{id:'shotgun',n:'샷건',ic:'💥',rate:0.85,dmg:14,pel:9,spread:0.08,range:45},
  {id:'rifle',n:'돌격소총',ic:'🎯',rate:0.09,dmg:20,spread:0.025,range:150,auto:true},{id:'rpg',n:'바주카',ic:'🚀',rate:1.3},{id:'grenade',n:'눈폭탄 수류탄',ic:'💣',rate:0.9}];
-G.ammo={bat:Infinity,pistol:72,shotgun:24,rifle:210,rpg:6,grenade:8};G.weapon=1;let fireCD=0;
+G.ammo={bat:Infinity,pistol:72,shotgun:0,rifle:0,rpg:0,grenade:0};G.weapon=1;
+G.owned={bat:true,pistol:true,shotgun:false,rifle:false,rpg:false,grenade:false};let fireCD=0;
 const PROJ=[];
 function hitMark(){const h=$('hit');h.style.opacity=1;h.style.transition='none';requestAnimationFrame(()=>{h.style.transition='opacity .3s';h.style.opacity=0;});}
 function rayTargets(o,d,range){let best=null,bt=range;const test=(c,r,obj,kind)=>{const ox=c.x-o.x,oy=c.y-o.y,oz=c.z-o.z;const t=ox*d.x+oy*d.y+oz*d.z;if(t<0.5||t>bt)return;const px=o.x+d.x*t-c.x,py=o.y+d.y*t-c.y,pz=o.z+d.z*t-c.z;if(px*px+py*py+pz*pz<r*r){bt=t;best={obj,kind,t};}};
  const c=new THREE.Vector3();for(const e of PEOPLE){if(e.dead||e.inVeh)continue;c.set(e.x,e.y+1.1,e.z);test(c,0.65,e,'p');}for(const V of VEH){if(V.dead||V===player.veh||V.type==='glider'||V.S.cls==='ski')continue;c.set(V.x,V.y+1,V.z);test(c,V.S.r*0.75,V,'v');}
  for(const P of PROPS){if(P.dead)continue;c.set(P.x,P.y,P.z);test(c,0.75,P,'prop');}
+ if(typeof ANIMALS!=='undefined')for(const A of ANIMALS){if(A.dead)continue;c.set(A.x,A.y+A.S.hy,A.z);test(c,A.S.r,A,'a');}
  // ground / buildings march
  for(let t=1;t<bt;t+=1.5){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<terrain(x,z)){bt=t;best={kind:'ground',t};break;}let hitB=false;for(const b of nearCols(x,z)){if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y<b.top&&y>(b.bottom||-1)){hitB=true;break;}}if(hitB){bt=t;best={kind:'wall',t};break;}}
  return best;}
 // 조준 광선: 카메라에서 화면상 조준점(+)의 NDC 좌표 (AIM.x, AIM.y) 를 지나는 방향 (화면 중앙 (0,0) 이 아님)
 function aimRayDir(){camera.updateMatrixWorld();const v=new THREE.Vector3(AIM.x,AIM.y,0.5).unproject(camera).sub(camera.position);return v.lengthSq()>1e-8?v.normalize():camera.getWorldDirection(new THREE.Vector3());}
 function aimDir(){const d=aimRayDir();if(IS_TOUCH||G.autoAim){let best=null,ba=0.2;for(const e of PEOPLE){if(e.dead||e.kind==='friend'||e.inVeh)continue;const v=new THREE.Vector3(e.x-camera.position.x,e.y+1.1-camera.position.y,e.z-camera.position.z);const L=v.length();if(L>60)continue;v.normalize();const a=Math.acos(clamp(v.dot(d),-1,1));if(a<ba&&(e.kind==='cop'||G.wanted>0||e.kind==='cit')){ba=a;best=v;}}if(best&&ba<0.2)return best;}return d;}
-function fireWeapon(){if(fireCD>0||player.state!=='foot')return;const W=WEAP[G.weapon];if(G.ammo[W.id]<=0){toast('탄약이 없사옵니다 — 상점(B)에서 보급하시옵소서',1.2);fireCD=0.4;return;}fireCD=W.rate;if(W.id!=='bat')G.ammo[W.id]--;player.aimT=1.2;player.recoil=W.id==='shotgun'||W.id==='rpg'?1:0.6;if(W.id==='grenade')player.throwT=0.4;
+function fireWeapon(){if(fireCD>0||player.state!=='foot')return;const W=WEAP[G.weapon];if(G.ammo[W.id]<=0){toast('탄약이 없사옵니다 — 상점(B/E)에서 보급하시옵소서',1.2);fireCD=0.4;return;}fireCD=W.rate;if(W.id!=='bat')G.ammo[W.id]--;player.aimT=1.2;player.recoil=W.id==='shotgun'||W.id==='rpg'?1:0.6;if(W.id==='grenade')player.throwT=0.4;
  const dir=aimDir();player.h=Math.atan2(dir.x,dir.z);const mz=player.pos.clone().add(new THREE.Vector3(Math.sin(player.h)*0.7,1.5,Math.cos(player.h)*0.7));
  const camAim=camera.position.clone();const aimHit=rayTargets(camAim,dir,200);const aimPt=camAim.clone().addScaledVector(dir,aimHit?Math.max(aimHit.t,3):200);
  if(W.id==='bat'){player.swingT=0.35;SFX.shot('bat');for(const e of PEOPLE){if(e.dead||e.inVeh)continue;const dx=e.x-player.pos.x,dz=e.z-player.pos.z,d=Math.hypot(dx,dz);if(d<2.6&&Math.abs(angDiff(Math.atan2(dx,dz),player.h))<1.2){hurtPerson(e,45,false,player.pos);e.kx=dx/d*12;e.kz=dz/d*12;e.vy=4;}}
+  for(const A of ANIMALS)if(!A.dead&&Math.hypot(A.x-player.pos.x,A.z-player.pos.z)<2.6+A.S.r*0.5)hurtAnimal(A,45);
   for(const P of PROPS)if(!P.dead&&Math.hypot(P.x-player.pos.x,P.z-player.pos.z)<2.4){P.hp-=30;if(P.hp<=0)killProp(P);}if(G.jailed||Math.hypot(player.pos.x-JAIL.x,player.pos.z-(JAIL.z+JAIL.d/2))<3)hitBars();return;}
  SFX.shot(W.id);flashT=0.06;flashLight.position.copy(mz);spawnFx('flash',mz,new THREE.Vector3(),0.07);addShake(W.id==='shotgun'?0.25:W.id==='rifle'?0.05:0.08);camPitch-=W.id==='shotgun'?0.03:W.id==='rifle'?0.006:0.01;
  if(W.id==='rpg'||W.id==='grenade'){const m=W.id==='rpg'?new THREE.Mesh(new THREE.ConeGeometry(0.12,0.6,8).rotateX(Math.PI/2),mat(0x5a5a3a)):new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),mat(0xeef6ff));m.position.copy(mz);scene.add(m);
   const v=aimPt.clone().sub(mz).normalize().multiplyScalar(W.id==='rpg'?75:20);if(W.id==='grenade')v.y+=6;PROJ.push({m,v,kind:W.id,t:W.id==='rpg'?4:2.2});crime(1,player.pos,true);return;}
  const cam=camera.position.clone();const n=W.pel||1;let any=false;for(let i=0;i<n;i++){const d=dir.clone().add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(W.spread)).normalize();const h=rayTargets(cam,d,W.range);const end=cam.clone().addScaledVector(d,h?h.t:W.range);tracer(mz,end);
   if(h){if(h.kind==='p'){hurtPerson(h.obj,W.dmg,false,player.pos);any=true;if(W.id==='shotgun'){const e=h.obj;const dx=e.x-player.pos.x,dz=e.z-player.pos.z,dd=Math.hypot(dx,dz)||1;e.kx=dx/dd*10;e.kz=dz/dd*10;}}else if(h.kind==='v'){h.obj.hp-=W.dmg*0.25;if(h.obj.hp<=0)destroyVeh(h.obj);spawnFx('spark',end,new THREE.Vector3(rand(-2,2),2,rand(-2,2)),0.3);any=true;if(h.obj.ai&&h.obj.type==='police')crime(2,end,false,true);}
+   else if(h.kind==='a'){hurtAnimal(h.obj,W.dmg);any=true;}
    else if(h.kind==='prop'){h.obj.hp-=W.dmg;if(h.obj.hp<=0)killProp(h.obj);any=true;}else spawnFx(h.kind==='ground'?'snow':'spark',end,new THREE.Vector3(0,2,0),0.4);}}
  if(any)hitMark();crime(1,player.pos,true);if(W.id==='rifle'&&Math.random()<0.5)spawnFx('spark',mz.clone().add(new THREE.Vector3(0.3,0,0)),new THREE.Vector3(rand(1,3),rand(1,3),0),0.4);}
 function updProj(dt){for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.t-=dt;if(p.kind==='grenade')p.v.y-=18*dt;p.m.position.addScaledVector(p.v,dt);const pos=p.m.position;if(p.kind==='rpg'){p.m.lookAt(_fxP_C.copy(pos).add(p.v));spawnFx('smoke',_fxP_C.copy(pos),_fxV_C.set(rand(-0.5,0.5),rand(0,1),rand(-0.5,0.5)),1.2);spawnFx('fire',_fxP_C.copy(pos),_fxV_C.set(0,0,0),0.12);}
  const g=getSurfaceHeight(pos.x,pos.z,pos.y);let hit=pos.y<=g;if(p.kind==='grenade'&&hit){pos.y=g+0.15;p.v.y=Math.abs(p.v.y)*0.4;p.v.x*=0.6;p.v.z*=0.6;hit=false;}
  if(!hit){for(const b of nearCols(pos.x,pos.z))if(pos.x>b.x0&&pos.x<b.x1&&pos.z>b.z0&&pos.z<b.z1&&pos.y<b.top){if(p.kind==='grenade'){p.v.x*=-0.5;p.v.z*=-0.5;}else hit=true;}}
- if(!hit&&p.kind==='rpg'){for(const e of PEOPLE)if(!e.dead&&!e.inVeh&&Math.hypot(e.x-pos.x,e.z-pos.z,e.y+1-pos.y)<1)hit=true;for(const V of VEH)if(!V.dead&&V!==player.veh&&V.type!=='glider'&&Math.hypot(V.x-pos.x,V.z-pos.z,V.y+1-pos.y)<V.S.r)hit=true;for(const P of PROPS)if(!P.dead&&pos.distanceTo(P.g.position)<1)hit=true;}
+ if(!hit&&p.kind==='rpg'){for(const e of PEOPLE)if(!e.dead&&!e.inVeh&&Math.hypot(e.x-pos.x,e.z-pos.z,e.y+1-pos.y)<1)hit=true;for(const V of VEH)if(!V.dead&&V!==player.veh&&V.type!=='glider'&&Math.hypot(V.x-pos.x,V.z-pos.z,V.y+1-pos.y)<V.S.r)hit=true;for(const P of PROPS)if(!P.dead&&pos.distanceTo(P.g.position)<1)hit=true;for(const A of ANIMALS)if(!A.dead&&Math.hypot(A.x-pos.x,A.z-pos.z,A.y+A.S.hy-pos.y)<A.S.r+0.4)hit=true;}
  if(hit||p.t<=0){explosion(pos.clone(),p.kind==='rpg'?9:7,p.kind==='rpg'?140:110,true);scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();PROJ.splice(i,1);}}}
 function updCombatFx(dt){updFx(dt);updTracers(dt);updProj(dt);if(flashT>0){flashT-=dt;flashLight.intensity=4;}else flashLight.intensity=0;for(const b of boomLights){if(b.t>0){b.t-=dt;b.l.intensity=b.t*12;}else b.l.intensity=0;}
  for(let i=RINGS.length-1;i>=0;i--){const r=RINGS[i];r.t+=dt;r.m.scale.setScalar(1+r.t*30);r.m.material.opacity=Math.max(0,1-r.t*2.2);if(r.t>0.5){scene.remove(r.m);r.m.material.dispose();RINGS.splice(i,1);}}

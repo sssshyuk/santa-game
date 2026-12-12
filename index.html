@@ -286,6 +286,33 @@ body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!
  #topbtn button{font-size:10.5px;padding:4px 6px;min-height:28px}
  #toast{top:calc(112px + env(safe-area-inset-top,0px));left:max(6px,env(safe-area-inset-left));transform:none;max-width:284px;font-size:15px;padding:6px 12px}
 }
+
+/* === v2026.12.12.6 상점 · 무기 해금 · 회복 아이템 === */
+#modal{z-index:30;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#modal .box{width:min(520px,94vw);max-height:min(92vh,92dvh);display:flex;flex-direction:column;background:linear-gradient(160deg,rgba(28,16,44,.94),rgba(12,14,34,.94)) padding-box,linear-gradient(135deg,#ffe6a3,#d4a03a,#fff1c4,#b8862a) border-box;border:2px solid transparent;border-radius:22px;padding:14px 14px 12px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,230,163,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+#modal .shead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#modal h2{margin:0;font-size:20px;background:linear-gradient(90deg,#fff1c4,#f5c451,#ffe6a3);-webkit-background-clip:text;background-clip:text;color:transparent}
+#mclose{flex:none;border:1px solid rgba(255,215,120,.7);background:linear-gradient(160deg,#c4162a,#7e0b1a);color:#fff6e0;font-weight:900;border-radius:14px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:38px}
+#shopCash{margin:8px 0;padding:7px 12px;border-radius:12px;background:rgba(255,214,120,.12);border:1px solid rgba(255,215,120,.35);color:#ffe6a3;font-weight:900;font-size:15px}
+#items{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;display:flex;flex-direction:column;gap:6px}
+#items .ssec{margin:6px 2px 0;font-size:12px;font-weight:900;letter-spacing:.04em;color:#f5c451}
+#items .item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:default}
+#items .st{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#items .st b{font-size:14px}
+#items .st small{font-size:11px;opacity:.8}
+#items .st small.own{color:#7dffb0;opacity:1}
+#items .st small.lock{opacity:.7}
+#items .item>span{color:#ffe6a3;font-weight:900;font-size:13px;white-space:nowrap}
+#items .sbuy{flex:none;min-width:76px;min-height:36px;border-radius:12px;border:1px solid #ffe6a3;background:linear-gradient(160deg,#ffd86b,#d99a1e);color:#3a1a00;font-weight:900;font-size:13px;padding:6px 10px;cursor:pointer}
+#items .loot{flex-wrap:wrap;background:rgba(60,120,70,.18);border-color:rgba(125,255,176,.3)}
+#items .sell{flex:1 1 100%;min-height:40px;border-radius:12px;border:1px solid #fff1c4;background:linear-gradient(160deg,#ffe08a,#e0a21c);color:#3a1a00;font-weight:900;font-size:14px;cursor:pointer}
+#items .dis{opacity:.45;filter:grayscale(.4);cursor:default}
+#bHeal{display:none;position:absolute;z-index:6;pointer-events:auto;border:1px solid rgba(125,255,176,.7);background:linear-gradient(160deg,rgba(20,90,60,.85),rgba(10,40,34,.85));color:#eafff2;border-radius:18px;font-size:13px;font-weight:900;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.45);right:16px;bottom:96px;touch-action:manipulation}
+body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
+@media (max-width:520px) and (orientation:portrait){body.touchon #prompt{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 312px);max-width:62vw;white-space:normal;text-align:center}
+ @media (max-width:520px) and (orientation:portrait){body.touchon #bHeal{left:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 262px);transform:none}}
+@media (max-height:520px) and (orientation:landscape){body.touchon #bHeal{left:auto;right:calc(max(10px,env(safe-area-inset-right)) + 250px);bottom:max(10px,env(safe-area-inset-bottom));transform:none}
+ #modal .box{max-height:94vh;padding:8px 12px}#modal h2{font-size:17px}#shopCash{margin:4px 0;padding:4px 10px}}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
@@ -303,13 +330,14 @@ body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!
  <div id="banner"><h1 id="bannerT">WASTED</h1><div id="bannerS" style="font-size:20px"></div></div>
  <div id="jail"><div class="panel" id="jailT" style="font-size:16px;font-weight:800">🔒 경찰서 유치장 — 창살 HP 100%</div><button id="jBreak">⛓️ 창살 부수기 (연타 / 클릭)</button><button id="jBail">💰 보석금 내고 출소 (₩20,000)</button></div>
 </div>
+ <button id="bHeal" style="display:none">💊 회복 (0)</button>
 <div id="touch" class="hidden"><div id="joy"><div id="knob"></div></div>
  <div id="wbar" style="display:none"></div>
  <button id="wcycle">🔄 무기 교체</button>
  <div id="tbtns">
   <button data-k="fire" class="fire">🔫<br>발사</button><button data-k="jump" class="jump">⬆️<br>점프</button><button data-k="sprint" class="spr">🏃<br>달리기</button><button data-k="ctx" class="ctx idle">⚡</button>
  </div></div>
-<div id="modal"><div class="box"><h2>🎅 산타 무기고 &amp; 상점</h2><div id="items"></div><div class="item" id="mclose" style="justify-content:center">닫기 (B)</div></div></div>
+<div id="modal"><div class="box"><div class="shead"><h2>🎅 산타 무기고 &amp; 상점</h2><button id="mclose" aria-label="닫기">✕ 닫기</button></div><div id="shopCash">💰 보유 금액</div><div id="items"></div></div></div>
 <div id="title"><div id="snowfall" aria-hidden="true"></div><div class="title-card">
  <div class="tc-main">
   <div class="emblem">👑 TE:SENSE's AI KINGDOM · OPEN WORLD 3D</div>
@@ -326,7 +354,7 @@ body.prestart #hud,body.prestart #touch,body.prestart #topbtn{visibility:hidden!
    <div class="hint pc"><b>⌨️ PC 조작</b><div><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>Space</kbd>점프</span><span><kbd>클릭</kbd>발사</span><span><kbd>E</kbd>탑승·선물</span><span><kbd>R</kbd>다이빙</span></div></div>
    <div class="hint mob"><b>📱 모바일 조작</b><div><span>왼쪽 드래그 · 이동</span><span>오른쪽 드래그 · 시점</span><span>🔫 발사 · ⬆️ 점프</span><span>⚡ 탑승·선물</span></div></div>
   </div>
-  <div class="ver">v2026.12.12.5 · 로열 크리스마스 에디션</div>
+  <div class="ver">v2026.12.12.6 · 로열 크리스마스 에디션</div>
  </div>
 </div></div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
@@ -371,7 +399,7 @@ var chars=(typeof CHAR_READY!=='undefined')?CHAR_READY:Promise.resolve();
 var texs=(typeof TEX_READY==='function')?TEX_READY():Promise.resolve();
 Promise.race([Promise.all([Promise.resolve(chars).catch(function(e){console.warn('캐릭터 프리로드 경고',e);}),Promise.resolve(texs).catch(function(){})]),guard])
  .then(function(){assetsDone=true;stage('게임 시스템 준비 중…');setTarget(92);
-   return loadScript('js/combat.js').then(function(){setTarget(96);return loadScript('js/main.js');});})
+   return loadScript('js/combat.js').then(function(){return loadScript('js/animals.js');}).then(function(){setTarget(96);return loadScript('js/main.js');});})
  .then(function(){
    if(typeof G==='undefined')throw new Error('게임 초기화 실패');
    setTarget(100);stage('마무리 중…');

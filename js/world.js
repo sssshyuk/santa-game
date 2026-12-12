@@ -196,7 +196,7 @@ for(let i=0;i<6;i++){hanok(-300+i*40,190+ (i%2)*6,12,8,0);}
 {const segs=[[-200,30,-50,30],[50,62,210,62]];for(const s of segs){const L=Math.abs(s[2]-s[0]);const w=new THREE.Mesh(new THREE.BoxGeometry(L,1.6,0.8),doldamM);w.position.set((s[0]+s[2])/2,0.8,s[1]);w.castShadow=true;scene.add(w);}}
 // commercial strip
 const POI={};
-flatB(80,34,22,14,9,'SANTA ARMORY 상점',0x9a6a4e,'#ff3b9d','brick');POI.shop={x:80,z:24,r:8,name:'상점',icon:'🛒'};
+flatB(80,34,22,14,9,'SANTA ARMORY 상점',0x9a6a4e,'#ff3b9d','brick');POI.shop={x:80,z:45,r:8,name:'상점',icon:'🛒'};// 상점 간판(+z 북쪽 면) 앞 입구
 flatB(80,-36,22,14,8,'POLICE 경찰서',0xd8dde6,'#3b8bff');POI.police={x:80,z:-26,r:8,name:'경찰서',icon:'🚓'};
 flatB(200,-36,18,12,14,'KINGDOM HOTEL 호텔',0xb89878,'#ffd23f','brick');flatB(200,34,18,12,11,'BAKERY 빵집',0xf3e3c8,'#7dff8a');flatB(-80,-36,20,12,10,'CAFE 카페',0xa88a6c,'#ff9d00','brick');
 // rooftop stairs (ramps)
