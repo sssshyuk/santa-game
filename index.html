@@ -435,7 +435,7 @@ body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
  .ver{margin-top:6px}
 }
 
-/* === v2026.12.12.9 레벨업 시스템 === */
+/* === v2026.12.12.10 레벨업 시스템 === */
 #lvbadge{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;color:#3a2200;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#fff1b8,#f2b632);border:1px solid #fff6d6;box-shadow:0 0 8px rgba(255,200,80,.5);white-space:nowrap;text-shadow:none}
 #bLvUp{display:none;position:absolute;z-index:6;pointer-events:auto;border:1.5px solid #fff1b8;background:linear-gradient(180deg,#ffe08a,#f0a81e 60%,#c9820c);color:#3a1a00;border-radius:18px;font-size:13px;font-weight:900;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 14px rgba(255,200,80,.7);right:16px;bottom:146px;touch-action:manipulation;white-space:nowrap;animation:lvpulse 1.2s ease-in-out infinite}
 @keyframes lvpulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 10px rgba(255,200,80,.55)}50%{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 22px rgba(255,220,120,.95)}}
@@ -470,6 +470,12 @@ body.prestart #kscore,body.prestart #rivalAlert,body.prestart #rivalVig{display:
 @keyframes vigF{0%,100%{opacity:.15}50%{opacity:.9}}
 @media (max-width:520px) and (orientation:portrait){#kscore{left:auto;right:8px;top:198px;font-size:11.5px;padding:5px 8px}#kscore b{font-size:13px}#rivalAlert{top:236px;font-size:13px;padding:6px 12px}}
 @media (orientation:landscape) and (max-height:520px){#kscore{top:102px;font-size:12px}#rivalAlert{top:160px;font-size:13px}}
+
+#bossFlash{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,220,225,.55),rgba(255,30,50,.35) 60%,rgba(120,0,10,.2))}
+#bossFlash.on{animation:bfl .45s ease-out}
+@keyframes bfl{0%{opacity:1}100%{opacity:0}}
+body.prestart #bossFlash{display:none}
+#kscore em{font-style:normal;color:#ffb0b8;font-size:.92em}#kscore em.kboss{color:#ffd23f;text-shadow:0 0 6px #ff2040}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
@@ -483,7 +489,7 @@ body.prestart #kscore,body.prestart #rivalAlert,body.prestart #rivalVig{display:
   <div id="fuelw"><div style="font-size:11px;margin-top:3px" id="fuell">⛽ 연료</div><div class="bar" id="fuelb"><i style="width:100%"></i></div></div></div>
  <div id="bc" class="panel"><div id="weap">🔫 권총 · 60</div><div id="veh" style="font-size:12px;opacity:.85"></div></div>
  <div id="alt"><div class="big" id="altv">0m</div><div class="sm" id="vsv">0 m/s</div><div class="sm" id="altm"></div></div>
- <div id="cross"></div><div id="hit">✕</div><div id="prompt" class="panel"></div><div id="kscore">⚔️ 전하 0 : 0 라이벌</div><div id="rivalAlert"></div><div id="rivalVig"></div><div id="toast"></div><div id="pops"></div>
+ <div id="cross"></div><div id="hit">✕</div><div id="prompt" class="panel"></div><div id="kscore">⚔️ 전하 0 : 0 라이벌</div><div id="rivalAlert"></div><div id="rivalVig"></div><div id="bossFlash"></div><div id="toast"></div><div id="pops"></div>
  <div id="banner"><h1 id="bannerT">WASTED</h1><div id="bannerS" style="font-size:20px"></div></div>
  <div id="jail"><div class="panel" id="jailT" style="font-size:16px;font-weight:800">🔒 경찰서 유치장 — 창살 HP 100%</div><button id="jBreak">⛓️ 창살 부수기 (연타 / 클릭)</button><button id="jBail">💰 보석금 내고 출소 (₩20,000)</button></div>
 </div>
@@ -517,7 +523,7 @@ body.prestart #kscore,body.prestart #rivalAlert,body.prestart #rivalVig{display:
    <button id="start" disabled><span class="smain">⏳ 로딩 중…</span><small class="ssub">START</small></button>
    <button id="retry" onclick="location.reload()">🔄 새로고침</button><button id="skip" type="button"></button>
   </div>
-  <div class="ver">v2026.12.12.9 · 로열 크리스마스 에디션</div>
+  <div class="ver">v2026.12.12.10 · 로열 크리스마스 에디션</div>
  </div>
 </div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
@@ -562,7 +568,7 @@ var chars=(typeof CHAR_READY!=='undefined')?CHAR_READY:Promise.resolve();
 var texs=(typeof TEX_READY==='function')?TEX_READY():Promise.resolve();
 Promise.race([Promise.all([Promise.resolve(chars).catch(function(e){console.warn('캐릭터 프리로드 경고',e);}),Promise.resolve(texs).catch(function(){})]),guard])
  .then(function(){assetsDone=true;stage('게임 시스템 준비 중…');setTarget(92);
-   return loadScript('js/combat.js').then(function(){return loadScript('js/animals.js');}).then(function(){return loadScript('js/rival.js');}).then(function(){setTarget(96);return loadScript('js/main.js');});})
+   return loadScript('js/combat.js').then(function(){return loadScript('js/animals.js');}).then(function(){return loadScript('js/rival.js');}).then(function(){return loadScript('js/allies.js');}).then(function(){setTarget(96);return loadScript('js/main.js');});})
  .then(function(){
    if(typeof G==='undefined')throw new Error('게임 초기화 실패');
    setTarget(100);stage('마무리 중…');
