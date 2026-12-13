@@ -95,7 +95,7 @@ function onRivalKilledPlayer(){G.kills.rival++;toast('💀 라이벌에게 당�
  setTimeout(()=>{if(!RIVAL.dead){const [x,z]=rivalSpot(110,160);RIVAL.x=x;RIVAL.z=z;RIVAL.y=getSurfaceHeight(x,z);RIVAL.hp=RIVAL.max;}},2700);}
 // ---------- 보급상자 ----------
 const CRATES=[];
-function dropCrate(x,z){[x,z]=nudgeSpot(x,z,1.5);const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.0,1.3),new THREE.MeshStandardMaterial({color:0x8a1020,emissive:0x400008,roughness:0.6}));box.position.y=0.5;g.add(box);
+function dropCrate(x,z){while(CRATES.length>=5){const C=CRATES.shift();scene.remove(C.g);C.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}[x,z]=nudgeSpot(x,z,1.5);const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.0,1.3),new THREE.MeshStandardMaterial({color:0x8a1020,emissive:0x400008,roughness:0.6}));box.position.y=0.5;g.add(box);
  const band=new THREE.Mesh(new THREE.BoxGeometry(1.34,0.18,1.34),new THREE.MeshBasicMaterial({color:0xffd060}));band.position.y=0.55;g.add(band);
  const chute=new THREE.Mesh(new THREE.SphereGeometry(1.6,14,8,0,TAU,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xff3040,side:THREE.DoubleSide,roughness:0.8}));chute.position.y=3.4;g.add(chute);
  const gy=getSurfaceHeight(x,z);g.position.set(x,gy+40,z);scene.add(g);CRATES.push({g,chute,x,z,gy,landed:false,t:90,smoke:0});toast('🪂 보급상자 투하! 붉은 연기를 찾아 획득하시옵소서',2);}

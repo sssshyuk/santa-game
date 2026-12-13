@@ -29,7 +29,7 @@ function setCopType(e,type){const T=COP_TYPES[type];if(!T)return;
  else if(type==='falcon'){for(const s of[-1,1]){const w=add(new THREE.Mesh(new THREE.BoxGeometry(1.15,0.04,0.34),_st(0x9aa2ae,0.8)),0.62*s,1.42,-0.22);w.rotation.z=0.35*s;w.rotation.y=-0.2*s;}add(new THREE.Mesh(new THREE.BoxGeometry(0.3,0.4,0.12),_st(0x50555e,0.7)),0,1.3,-0.2);}
  else if(type==='spider'){add(new THREE.Mesh(new THREE.SphereGeometry(0.155,14,10),_st(0xc8141c,0.2)),0,top-0.13,0.01);for(const s of[-1,1])add(new THREE.Mesh(new THREE.CircleGeometry(0.045,10),_em(0xffffff)),0.06*s,top-0.11,0.16);
   add(new THREE.Mesh(new THREE.CircleGeometry(0.1,12),_em(0x111111)),0,1.32,0.17);}
- e.plateKey='';}
+ P.g.children.forEach(c=>{if(c!==P.root)c.traverse(o=>{o.userData.part=true;});});e.plateKey='';}
 // 경찰 사격 피해(진영별) — 웹 스파이더 거미줄은 이속 둔화
 function copHitPlayer(e){const r=e.dmgR||[4,8];G.lastAttacker=e;damagePlayer(rand(r[0],r[1])+G.wanted);
  if(e.web){G.webT=2;toast('🕸️ 거미줄에 걸렸사옵니다! 잠시 이속 둔화',1.2);}

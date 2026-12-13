@@ -49,7 +49,7 @@ function hurtAnimal(A,dmg){if(!A||A.dead)return;A.hp-=dmg*atkMul();A.showHP=4;A.
  for(let i=0;i<5;i++)spawnFx('spark',new THREE.Vector3(A.x,A.y+A.S.hy,A.z),new THREE.Vector3(rand(-2,2),rand(1,3),rand(-2,2)),0.4,0xff3030);
  if(A.S.pred)A.agro=true;else A.flee=6;
  if(A.hp<=0)killAnimal(A);}
-function killAnimal(A){if(A.dead)return;A.dead=true;scene.remove(A.g);G.huntBag[A.type]=(G.huntBag[A.type]||0)+1;
+function killAnimal(A){if(A.dead)return;A.dead=true;scene.remove(A.g);A.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&o.material.map.isCanvasTexture)o.material.map.dispose();o.material.dispose();}});G.huntBag[A.type]=(G.huntBag[A.type]||0)+1;
  for(let i=0;i<10;i++)spawnFx('snow',new THREE.Vector3(A.x,A.y+0.5,A.z),new THREE.Vector3(rand(-2,2),rand(1,3),rand(-2,2)),0.8);
  toast(A.S.ic+' '+A.S.n+' 사냥! 상점에서 '+fmt(A.S.sell)+'에 판매 가능',2.2);SFX.chime&&SFX.chime();
  ANIMAL_RESPAWN.push({type:A.type,t:rand(25,35),hx:A.hx??A.x,hz:A.hz??A.z});}

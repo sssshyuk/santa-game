@@ -187,7 +187,7 @@ function updCamera(dt){if(keys.KeyQ)camYaw+=dt*2;if(keys.KeyE&&false)camYaw-=dt*
   if(shake>0){shake=Math.max(0,shake-dt*2.5);camera.position.x+=rand(-1,1)*shake*0.2;camera.position.y+=rand(-1,1)*shake*0.2;}
   camera.lookAt(ex+fx*Math.cos(pit)*50,ey+Math.sin(pit)*50,ez+fz*Math.cos(pit)*50);
  }
- camera.far=p.pos.y>200?6000:3500;camera.updateProjectionMatrix();updCamFrustum();applyFpvVis();}
+ camera.far=VIEWD()+Math.max(0,p.pos.y-20)*2.6;camera.updateProjectionMatrix();updCamFrustum();applyFpvVis();}
 // ---------- 조준점(+): 전하 눈높이에 표시하고, 모든 무기는 이 조준점이 가리키는 광선을 따라 발사된다 ----------
 const AIM={x:0,y:0};const _xh=new THREE.Vector3();let _xhTop='',_xhLeft='';
 function updCrosshair(){const p=player;let nx=0,ny=0.08;
@@ -341,7 +341,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(0.05,(now-last)
 function simulate(dt){G.now+=dt;if(G.immuneT>0){G.immuneT-=dt;if(G.immuneT<=0)toast('⚠️ 체포 면제 종료 — 계속 도주하시옵소서!',1.5);}
  if(G.started&&!G.shopOpen){readInput();if(fireCD>0)fireCD-=dt;const W=WEAP[G.weapon];if((mouseDown&&(locked||!IS_TOUCH))||touch.btn.fire){if(G.jailed){if(fireCD<=0){fireCD=0.25;hitBars();}}else if(W.auto||fireCD<=0)fireWeapon();if(!W.auto&&!touch.btn.fire)mouseDown=W.id==='rifle';}
   updPlayer(dt);updTraffic(dt);updateVehicles(dt);updStations(dt);updPeople(dt);updWanted(dt);}
- if(G.started){updRegen(dt);updAnimals(dt);if(!G.shopOpen){updRival(dt);updAllies(dt);}}updCombatFx(dt);const pp=player.pos;updWorldFx(dt,pp.x,pp.y,pp.z,G.now);TREE.userData.star.rotation.y+=dt;
+ if(G.started){updRegen(dt);updAnimals(dt);if(!G.shopOpen){updRival(dt);updAllies(dt);}updCull(dt);}updCombatFx(dt);const pp=player.pos;updWorldFx(dt,pp.x,pp.y,pp.z,G.now);TREE.userData.star.rotation.y+=dt;
  if(Math.hypot(pp.x-MT.x-90,pp.z-MT.z)<200&&Math.random()<0.5)for(const c of SKIFX.cannons)spawnFx('mist',_fxP_M.copy(c),_fxV_M.set(rand(-1,1),rand(1,3),rand(-6,-3)),2.5);
  if(G.wp){WAYPT.material.opacity=0.25+0.15*Math.sin(G.now*4);if(Math.hypot(pp.x-G.wp.x,pp.z-G.wp.z)<8){G.wp=null;WAYPT.visible=false;toast('📍 목적지 도착!',1.2);}}
 }

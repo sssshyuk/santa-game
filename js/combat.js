@@ -9,8 +9,10 @@ let fxI=0;function spawnFx(type,pos,vel,life,col){const p=FXPOOL[fxI=(fxI+1)%FXP
 function updFx(dt){for(const p of FXPOOL){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.s.visible=false;continue;}const k=1-p.life/p.max;p.s.position.addScaledVector(p.v,dt);
  if(p.type==='debris'||p.type==='confetti'||p.type==='spark')p.v.y-=(p.type==='confetti'?3:15)*dt;if(p.type==='smoke'||p.type==='fire')p.v.multiplyScalar(1-dt*1.2);p.s.scale.setScalar(lerp(p.T.s0,p.T.s1,k));p.s.material.opacity=p.T.o*(1-k);}}
 // tracers
-const TRACERS=[];function tracer(a,b,col){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:col||0xffe9a0,transparent:true,blending:THREE.AdditiveBlending}));scene.add(l);TRACERS.push({l,t:0.08});}
-function updTracers(dt){for(let i=TRACERS.length-1;i>=0;i--){const t=TRACERS[i];t.t-=dt;t.l.material.opacity=Math.max(0,t.t/0.08);if(t.t<=0){scene.remove(t.l);t.l.geometry.dispose();t.l.material.dispose();TRACERS.splice(i,1);}}}
+// 총알 궤적: 48개 고정 풀 재사용 (매 발사마다 geometry/material 생성·폐기 제거)
+const TRACERS=[];for(let i=0;i<48;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffe9a0,transparent:true,blending:THREE.AdditiveBlending}));l.frustumCulled=false;l.visible=false;scene.add(l);TRACERS.push({l,t:0});}let _trI=0;
+function tracer(a,b,col){const t=TRACERS[_trI=(_trI+1)%TRACERS.length];const pa=t.l.geometry.attributes.position;pa.setXYZ(0,a.x,a.y,a.z);pa.setXYZ(1,b.x,b.y,b.z);pa.needsUpdate=true;t.l.material.color.setHex(col||0xffe9a0);t.l.material.opacity=1;t.l.visible=true;t.t=0.08;}
+function updTracers(dt){for(const t of TRACERS){if(t.t<=0)continue;t.t-=dt;t.l.material.opacity=Math.max(0,t.t/0.08);if(t.t<=0)t.l.visible=false;}}
 const flashLight=new THREE.PointLight(0xffc070,0,14,2);scene.add(flashLight);let flashT=0;
 const boomLights=[0,1,2].map(()=>{const l=new THREE.PointLight(0xff8030,0,40,2);scene.add(l);return {l,t:0};});
 const RINGS=[];const RING_GEO=new THREE.RingGeometry(0.8,1.2,40).rotateX(-Math.PI/2);function shockRing(p){const m=new THREE.Mesh(RING_GEO,new THREE.MeshBasicMaterial({color:0xffd0a0,transparent:true,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p);m.position.y+=0.3;scene.add(m);RINGS.push({m,t:0});}
@@ -38,7 +40,7 @@ function addPerson(kind,P,x,z,o){const e=Object.assign({kind,P,x,z,y:getSurfaceH
 // ---------- 선물 대상 친구 NPC 머리 위 이름표 (일반 시민과 구별) ----------
 const NAMEPLATES=[];
 // 인물 완전 제거: scene·PEOPLE·COPS·NAMEPLATES 에서 빼고 skeleton/복제 material/무기 mesh 자원 해제
-function removePerson(e){if(e.removed)return;e.removed=true;if(e.P.g.parent)e.P.g.parent.remove(e.P.g);disposeHuman(e.P);
+function removePerson(e){if(e.removed)return;e.removed=true;if(e.P.g.parent)e.P.g.parent.remove(e.P.g);disposeHuman(e.P);disposeExtras(e);
  if(e.weap)e.weap.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&o.material.map.isCanvasTexture)o.material.map.dispose();o.material.dispose();}});
  if(e.plate){if(e.plate.material.map)e.plate.material.map.dispose();e.plate.material.dispose();}
  for(const a of[PEOPLE,COPS,NAMEPLATES]){const i=a.indexOf(e);if(i>=0)a.splice(i,1);}}
@@ -89,6 +91,9 @@ function routePt(){const s=pick([[0,1],[1,0]]);const t=rand(-200,200);const off=
 // 시민 10배 증원(22→220): 도심 보행 90 + 숲 60 + 산비탈 55 + 산 정상 15
 for(let i=0;i<90;i++){const [x,z]=routePt();const e=addPerson('cit',makeCitizen(),x,z,{zone:'city'});const [tx_,tz]=routePt();e.tx=tx_;e.tz=tz;}
 for(const [zn,n] of [['forest',60],['mt',55],['peak',15]])for(let i=0;i<n;i++){const [x,z]=zoneSpot(zn);addPerson('cit',makeCitizen(),x,z,{zone:zn});}
+// 사람에 붙은 개별 생성물(무기·진영 장비·배지·오라·이름표) 완전 해제
+function disposeExtras(e){const dm=m=>{if(!m)return;if(m.map&&m.map.isCanvasTexture)m.map.dispose();m.dispose();};const kill=o=>o.traverse(c=>{if(c.geometry&&!c.isSkinnedMesh)c.geometry.dispose();if(c.material&&!c.isSkinnedMesh)dm(c.material);});
+ if(e.weap)kill(e.weap);e.P.g.traverse(c=>{if(c.userData.part){if(c.geometry)c.geometry.dispose();if(c.material)dm(c.material);}});if(e.info){e.infoTex&&e.infoTex.dispose();e.info.material.dispose();}if(e.allyAura){e.allyAura.geometry.dispose();e.allyAura.material.dispose();}if(e.plate){dm(e.plate.material);}}
 const COPS=[];function spawnCop(x,z,spawned){const e=addPerson('cop',makeCop(),x,z);if(spawned)e.spawned=true;e.weap=weaponMesh('pistol');e.P.arms[1].grip.add(e.weap);e.weap.rotation.x=-Math.PI/2;COPS.push(e);if(spawned&&typeof applyCopTier==='function')applyCopTier(e);return e;}
 [[30,10],[-30,-10],[80,-20],[70,-30],[0,40],[-40,40]].forEach(p=>spawnCop(p[0],p[1]));
 function hurtPerson(e,dmg,boom,from){if(e.dead)return;if(e.ally){allyHurt(e,dmg*atkMul());return;}if(e.kind==='friend'){e.anim='fall';e.t=1.5;e.knock=1.5;SFX.hurt();return;}e.hp-=dmg*atkMul()*(e.take||1);e.panic=10;SFX.hit();hitMark();for(let i=0;i<5;i++)spawnFx('spark',new THREE.Vector3(e.x,e.y+1.3,e.z),new THREE.Vector3(rand(-2,2),rand(1,3),rand(-2,2)),0.4,0xff3030);
@@ -97,7 +102,7 @@ function hurtPerson(e,dmg,boom,from){if(e.dead)return;if(e.ally){allyHurt(e,dmg*
  crime(e.kind==='cop'?2:1,new THREE.Vector3(e.x,e.y,e.z),boom,e.kind==='cop');}
 let PFRAME=0;function updPeople(dt0){const pp=player.pos;PFRAME++;for(let pi=0;pi<PEOPLE.length;pi++){const e=PEOPLE[pi];let dt=dt0;const P=e.P;if(e.inVeh){P.g.visible=false;continue;}const dpl=Math.hypot(e.x-pp.x,e.z-pp.z);
  // 원거리(>120m) 시민·친구: 4프레임마다 누적 dt 로 갱신 + 렌더 생략 (모바일 성능)
- if(dpl>120&&e.kind!=='cop'&&!e.dead){e.acc=(e.acc||0)+dt0;if((PFRAME+pi)%4){P.g.visible=false;continue;}dt=e.acc;e.acc=0;}
+ if(dpl>NPCVD()&&!e.ally&&(e.kind!=='cop'||!G.wanted)&&!e.dead){e.acc=(e.acc||0)+dt0;if((PFRAME+pi)%4){P.g.visible=false;continue;}dt=e.acc;e.acc=0;}
  P.g.visible=true;
  if(e.dead){e.respawn-=dt;e.anim='fall';if(e.respawn<=0){e.dead=false;e.hp=e.kind==='cop'?(e.maxHp||100):60;const [x,z]=e.kind==='cit'&&e.zone==='city'?routePt():e.home;e.x=x;e.z=z;e.anim='idle';if(e.kind==='cop'&&COPS.length>6+G.wanted*2){e.remove=true;}}}
  else if(e.knock>0){e.knock-=dt;e.anim='fall';}
@@ -113,9 +118,9 @@ let PFRAME=0;function updPeople(dt0){const pp=player.pos;PFRAME++;for(let pi=0;p
   e.speed=spd;e.anim=e.koT>0?'fall':e.punchT>0?'hug':e.aim?'aim':spd>4?'run':spd>0.3?'walk':(e.cheer>0?'cheer':'idle');if(e.cheer>0)e.cheer-=dt;}
  if(e.kx){e.x+=e.kx*dt;e.z+=e.kz*dt;e.kx*=1-dt*4;e.kz*=1-dt*4;if(Math.abs(e.kx)<0.1)e.kx=e.kz=0;collide(e,0.45,e.y);}
  const g=getSurfaceHeight(e.x,e.z,e.y+0.5);if(e.y>g+0.05||e.vy>0){e.vy-=20*dt;e.y+=e.vy*dt;if(e.y<g){e.y=g;e.vy=0;}}else e.y=g;
- const far=e.kind==='friend'?170:110;const vis=dpl<45||(dpl<far&&inView(e.x,e.y+1,e.z,2.6));P.g.visible=vis;
-  if(vis){const sh=dpl<42;if(P.shadowOn!==sh){P.shadowOn=sh;for(const m of P.meshes)m.castShadow=sh;}P.anim=e.anim;poseHuman(P,dt,{speed:e.speed});}P.g.position.set(e.x,e.y+(e.hover?e.hover+Math.sin(G.now*2+e.x)*0.3:0),e.z);P.g.rotation.y=e.h;}
- if(G.arrestNear){G.arrestT=(G.arrestT||0)+dt;if(G.arrestT>2.0&&!G.jailed)busted();}else if(G.arrestT>0)G.arrestT=Math.max(0,G.arrestT-dt*1.5);G.arrestNear=false;
+ const far=NPCVD();const vis=dpl<45||(dpl<far&&inView(e.x,e.y+1,e.z,2.6));P.g.visible=vis;
+  if(vis){const sh=dpl<(HIGH?42:24);if(P.shadowOn!==sh){P.shadowOn=sh;for(const m of P.meshes)m.castShadow=sh;}P.anim=e.anim;poseHuman(P,dt,{speed:e.speed});}P.g.position.set(e.x,e.y+(e.hover?e.hover+Math.sin(G.now*2+e.x)*0.3:0),e.z);P.g.rotation.y=e.h;}
+ if(G.arrestNear){G.arrestT=(G.arrestT||0)+dt0;if(G.arrestT>2.0&&!G.jailed)busted();}else if(G.arrestT>0)G.arrestT=Math.max(0,G.arrestT-dt0*1.5);G.arrestNear=false;
  updNameplates();for(let i=PEOPLE.length-1;i>=0;i--)if(PEOPLE[i].remove)removePerson(PEOPLE[i]);}
 function lerpAng(a,b,t){return a+angDiff(b,a)*Math.min(1,t);}
 // ---------- WANTED / POLICE ----------
@@ -189,7 +194,7 @@ function fireWeapon(){if(fireCD>0||player.state!=='foot')return;const W=WEAP[G.w
   for(const P of PROPS)if(!P.dead&&Math.hypot(P.x-player.pos.x,P.z-player.pos.z)<2.4){P.hp-=30*atkMul();if(P.hp<=0)killProp(P);}if(G.jailed||Math.hypot(player.pos.x-JAIL.x,player.pos.z-(JAIL.z+JAIL.d/2))<3)hitBars();return;}
  SFX.shot(W.id);flashT=0.06;flashLight.position.copy(mz);spawnFx('flash',mz,new THREE.Vector3(),0.07);addShake(W.id==='shotgun'?0.25:W.id==='rifle'?0.05:0.08);camPitch-=W.id==='shotgun'?0.03:W.id==='rifle'?0.006:0.01;
  if(W.id==='rpg'||W.id==='grenade'){const m=W.id==='rpg'?new THREE.Mesh(new THREE.ConeGeometry(0.12,0.6,8).rotateX(Math.PI/2),mat(0x5a5a3a)):new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),mat(0xeef6ff));m.position.copy(mz);scene.add(m);
-  const v=aimPt.clone().sub(mz).normalize().multiplyScalar(W.id==='rpg'?75:20);if(W.id==='grenade')v.y+=6;PROJ.push({m,v,kind:W.id,t:W.id==='rpg'?4:2.2});if(!rivalQuiet())crime(1,player.pos,true);return;}
+  const v=aimPt.clone().sub(mz).normalize().multiplyScalar(W.id==='rpg'?75:20);if(W.id==='grenade')v.y+=6;if(PROJ.length>=12){const o=PROJ.shift();scene.remove(o.m);o.m.geometry.dispose();o.m.material.dispose();}PROJ.push({m,v,kind:W.id,t:W.id==='rpg'?4:2.2});if(!rivalQuiet())crime(1,player.pos,true);return;}
  const cam=camera.position.clone();const n=W.pel||1;let any=false;for(let i=0;i<n;i++){const d=dir.clone().add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(W.spread)).normalize();const h=rayTargets(cam,d,W.range);const end=cam.clone().addScaledVector(d,h?h.t:W.range);tracer(mz,end);
   if(h){if(h.kind==='p'){hurtPerson(h.obj,W.dmg,false,player.pos);any=true;if(W.id==='shotgun'){const e=h.obj;const dx=e.x-player.pos.x,dz=e.z-player.pos.z,dd=Math.hypot(dx,dz)||1;e.kx=dx/dd*10;e.kz=dz/dd*10;}}else if(h.kind==='v'){h.obj.hp-=W.dmg*0.25*atkMul();if(h.obj.hp<=0)destroyVeh(h.obj);spawnFx('spark',end,new THREE.Vector3(rand(-2,2),2,rand(-2,2)),0.3);any=true;if(h.obj.ai&&h.obj.type==='police')crime(2,end,false,true);}
    else if(h.kind==='a'){hurtAnimal(h.obj,W.dmg);any=true;}

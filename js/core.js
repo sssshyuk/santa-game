@@ -17,7 +17,9 @@ const OutShader={uniforms:{tDiffuse:{value:null},exposure:{value:1.0},vignette:{
 function setBloom(s){if(bloom)bloom.strength=s;}
 function setupComposer(){const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType});composer=new TX.EffectComposer(renderer,rt);composer.addPass(new TX.RenderPass(scene,camera));
  bloom=new TX.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.55,0.4,0.96);composer.addPass(bloom);composer.addPass(new TX.ShaderPass(OutShader));}
-function applyQuality(){renderer.setPixelRatio(Math.min(devicePixelRatio,HIGH?1.75:1));renderer.shadowMap.enabled=true;if(HIGH&&!composer){try{setupComposer();}catch(e){composer=null;}}
+// 시야 거리 제한: 저화질/모바일 132m(안개 42~120m), 고화질 190m(안개 65~175m)
+function VIEWD(){return HIGH?190:132;}function FOGN(){return HIGH?65:42;}function FOGF(){return HIGH?175:120;}function NPCVD(){return HIGH?110:80;}
+function applyQuality(){renderer.setPixelRatio(Math.min(devicePixelRatio,HIGH?1.5:1));if(typeof sun!=='undefined'){const ms=HIGH?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}if(typeof setAtmo==='function'&&typeof G!=='undefined'&&G.atmo!==undefined)try{setAtmo(G.atmo);}catch(e){}renderer.shadowMap.enabled=true;if(HIGH&&!composer){try{setupComposer();}catch(e){composer=null;}}
  if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}
  if(typeof sun!=='undefined'){sun.shadow.mapSize.set(HIGH?2048:1024,HIGH?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
  $('bQual').textContent=HIGH?'✨ 고화질':'⚡ 저화질';}
@@ -45,7 +47,7 @@ function fmt(n){return '₩'+Math.round(n).toLocaleString('ko-KR');}
 let toastT=0;function toast(t,d){const el=$('toast');el.innerHTML=t;el.style.opacity=1;toastT=d||2.2;}
 const _pv=new THREE.Vector3();
 function popup(text,col,wpos){const el=document.createElement('div');el.className='pop';el.textContent=text;el.style.color=col||'#7dff8a';let x=innerWidth/2,y=innerHeight*0.4;
- if(wpos){_pv.copy(wpos).project(camera);if(_pv.z<1){x=(_pv.x*0.5+0.5)*innerWidth;y=(-_pv.y*0.5+0.5)*innerHeight;}}el.style.left=(x-80)+'px';el.style.top=y+'px';$('pops').appendChild(el);setTimeout(()=>el.remove(),1600);}
+ if(wpos){_pv.copy(wpos).project(camera);if(_pv.z<1){x=(_pv.x*0.5+0.5)*innerWidth;y=(-_pv.y*0.5+0.5)*innerHeight;}}el.style.left=(x-80)+'px';el.style.top=y+'px';{const pc=$('pops');while(pc.children.length>24)pc.firstChild.remove();pc.appendChild(el);}setTimeout(()=>el.remove(),1600);}
 function addCash(n,why,wpos){G.cash+=n;if(n>0){popup('+'+fmt(n)+(why?' '+why:''),'#7dff8a',wpos);SFX.cash();}}
 let shake=0;function addShake(v){shake=Math.min(1.5,shake+v);}
 

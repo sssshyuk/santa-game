@@ -55,13 +55,15 @@ const skyMat=new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:fal
 const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,48,24),skyMat);sky.renderOrder=-1;scene.add(sky);
 const auroras=[];for(let i=0;i<2;i++){const g=new THREE.PlaneGeometry(1600,260,64,1);const t=canvasTex(8,256,(x,W,H)=>{const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(120,60,255,0)');gr.addColorStop(0.4,i?'rgba(80,255,200,.55)':'rgba(60,255,140,.6)');gr.addColorStop(1,'rgba(40,255,160,0)');x.fillStyle=gr;x.fillRect(0,0,W,H);});
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.position.set(i?-300:200,700+i*120,-1600+i*300);m.rotation.y=i?0.5:-0.2;m.userData.base=g.attributes.position.array.slice();scene.add(m);auroras.push(m);}
-const moon=new THREE.Mesh(new THREE.SphereGeometry(60,24,16),new THREE.MeshBasicMaterial({color:0xfff6dd,fog:false}));moon.position.set(-900,1100,-1800);scene.add(moon);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(60,24,16),new THREE.MeshBasicMaterial({color:0xfff6dd,fog:false}));moon.position.set(-900,1100,-1800);moon.material.depthWrite=false;moon.renderOrder=-1;scene.add(moon);
 // GTA6급 밤하늘: 별 900개 (오로라 밤에만 표시, setAtmo에서 제어)
 const STAR_N=900;const starGeo=new THREE.BufferGeometry();const _sp=new Float32Array(STAR_N*3);
 for(let i=0;i<STAR_N;i++){const a=rand(0,TAU),e=rand(0.12,1.35),r=2600;_sp[i*3]=Math.cos(a)*Math.cos(e)*r;_sp[i*3+1]=Math.sin(e)*r;_sp[i*3+2]=Math.sin(a)*Math.cos(e)*r;}
 starGeo.setAttribute('position',new THREE.BufferAttribute(_sp,3));
 const starPts=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:0.9,fog:false,depthWrite:false}));starPts.frustumCulled=false;scene.add(starPts);
 // snowfall
+// 하늘(스카이돔·오로라·달·별)은 카메라를 따라다니는 그룹으로 묶고 시야 거리 안쪽 반경으로 축소 → far 를 줄여도 하늘이 깨지지 않음
+const SKYG=new THREE.Group();scene.add(SKYG);for(const o of [sky,moon,starPts,...auroras]){scene.remove(o);SKYG.add(o);}
 const SNOWN=3000;const snowGeo=new THREE.BufferGeometry();const sp=new Float32Array(SNOWN*3);for(let i=0;i<SNOWN;i++){sp[i*3]=rand(-80,80);sp[i*3+1]=rand(0,60);sp[i*3+2]=rand(-80,80);}snowGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));snowGeo.attributes.position.setUsage(THREE.DynamicDrawUsage);
 const snowPts=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:0.22,transparent:true,opacity:0.85,depthWrite:false}));snowPts.frustumCulled=false;scene.add(snowPts);
 // 근경 눈 입자 (2단 레이어 — 깊이감 강화)
@@ -70,13 +72,13 @@ const snow2Pts=new THREE.Points(snow2Geo,new THREE.PointsMaterial({color:0xfffff
 const ATMO=[{n:'🌌 오로라 밤',sky:0x8fa6ff,fog:0x111a38,near:70,far:720,hemi:[0x5d6f9c,0x1b1f2e,0.42],sun:[0xd6deff,0.95],exp:1.0,snow:0.35,wind:0,aur:true,amb:0.25,env:0.85},
  {n:'🌅 노을',sky:0xffa070,fog:0x8a5a58,near:80,far:820,hemi:[0xffc9a0,0x403040,0.5],sun:[0xffa060,1.8],exp:0.95,snow:0.15,wind:0,aur:false,amb:0.3,env:1.0},
  {n:'🌨️ 눈보라',sky:0x8890a0,fog:0x8e97a8,near:8,far:170,hemi:[0xd8e0f0,0x606878,0.7],sun:[0xdde6ff,0.4],exp:0.95,snow:1,wind:14,aur:false,amb:0.2,env:0.7}];
-function setAtmo(i){G.atmo=i;const A=ATMO[i];skyMat.color.setHex(A.sky);scene.fog.color.setHex(A.fog);scene.fog.near=A.near;scene.fog.far=A.far;hemi.color.setHex(A.hemi[0]);hemi.groundColor.setHex(A.hemi[1]);hemi.intensity=A.hemi[2];warmAmb.intensity=A.amb;
+function setAtmo(i){G.atmo=i;const A=ATMO[i];skyMat.color.setHex(A.sky);scene.fog.color.setHex(A.fog);scene.fog.near=Math.min(A.near,FOGN());scene.fog.far=Math.min(A.far,FOGF());hemi.color.setHex(A.hemi[0]);hemi.groundColor.setHex(A.hemi[1]);hemi.intensity=A.hemi[2];warmAmb.intensity=A.amb;
  sun.color.setHex(A.sun[0]);sun.intensity=A.sun[1];renderer.toneMappingExposure=A.exp;if(typeof OutShader!=='undefined'&&composer&&composer.passes[2])composer.passes[2].uniforms.exposure&&(composer.passes[2].uniforms.exposure.value=A.exp);for(const a of auroras)a.visible=A.aur;moon.visible=i===0;starPts.visible=i===0;if(typeof setBloom==='function')setBloom([0.65,0.45,0.3][i]);snowPts.material.size=i===2?0.32:0.22;$('bAtmo').textContent=A.n;
  scene.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial&&!o.material.userData.envFixed)o.material.envMapIntensity=A.env*(o.material.metalness>0.5?1.3:0.6);});}
 const SUNDIR=[new THREE.Vector3(-0.5,0.8,-0.4),new THREE.Vector3(-0.9,0.35,-0.3),new THREE.Vector3(0.2,1,0.3)];
 let _wfxF=0; // 눈·오로라 격프레임 갱신용 카운터
-function updWorldFx(dt,px,py,pz,t){const A=ATMO[G.atmo];const d=SUNDIR[G.atmo];sun.position.set(px+d.x*150,py+d.y*150,pz+d.z*150);sun.target.position.set(px,py,pz);sky.position.set(px,0,pz);heroLight.position.set(px+2,py+4,pz+3);if(typeof OutShader!=='undefined'&&OutShader.uniforms.time)OutShader.uniforms.time.value=t;
- scene.fog.far=A.far+Math.max(0,py-20)*2.5;_wfxF=(_wfxF+1)|0;
+function updWorldFx(dt,px,py,pz,t){const A=ATMO[G.atmo];const d=SUNDIR[G.atmo];sun.position.set(px+d.x*150,py+d.y*150,pz+d.z*150);sun.target.position.set(px,py,pz);SKYG.position.set(camera.position.x,camera.position.y,camera.position.z);SKYG.scale.setScalar(camera.far*0.85/3000);heroLight.position.set(px+2,py+4,pz+3);if(typeof OutShader!=='undefined'&&OutShader.uniforms.time)OutShader.uniforms.time.value=t;
+ {const ex=Math.max(0,py-20);scene.fog.near=Math.min(A.near,FOGN())+ex*1.2;scene.fog.far=Math.min(A.far,FOGF())+ex*2.5;}_wfxF=(_wfxF+1)|0;
  if(_wfxF%3===0)for(const a of auroras){if(!a.visible)continue;const p=a.geometry.attributes.position,b=a.userData.base;for(let i=0;i<p.count;i++){p.array[i*3+2]=b[i*3+2]+Math.sin(b[i*3]*0.006+t*0.5)*80;p.array[i*3+1]=b[i*3+1]+Math.sin(b[i*3]*0.01+t*0.8)*12;}p.needsUpdate=true;}
  const fall=G.atmo===2?9:2.2;snowPts.position.set(px,py-15,pz);snow2Pts.position.set(px,py-6,pz);snowPts.visible=A.snow>0.2||true;
  if(_wfxF%2===0){const arr=snowGeo.attributes.position.array,d2=dt*2;for(let i=0;i<SNOWN;i++){let y=arr[i*3+1]-fall*d2;arr[i*3]+=(A.wind+Math.sin(t+i)*0.6)*d2;if(y<0){y=60;arr[i*3]=rand(-80,80);arr[i*3+2]=rand(-80,80);}if(arr[i*3]>80)arr[i*3]-=160;arr[i*3+1]=y;}snowGeo.attributes.position.needsUpdate=true;} if(_wfxF%2===1){const a2=snow2Geo.attributes.position.array,d2=dt*2;for(let i=0;i<SNOW2_N;i++){let y=a2[i*3+1]-fall*1.6*d2;a2[i*3]+=(A.wind*0.5+Math.sin(t*1.3+i)*0.8)*d2;if(y<0){y=25;a2[i*3]=rand(-25,25);a2[i*3+2]=rand(-25,25);}if(a2[i*3]>25)a2[i*3]-=50;if(a2[i*3]<-25)a2[i*3]+=50;a2[i*3+1]=y;}snow2Geo.attributes.position.needsUpdate=true;}}
