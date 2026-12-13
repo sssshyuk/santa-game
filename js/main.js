@@ -59,7 +59,7 @@ function nearestPerson(r,filter){let b=null,bd=r;for(const e of PEOPLE){if(e.dea
 function nearestVeh(){let b=null,bd=1e9;for(const V of VEH){if(V.dead)continue;const r=V.type==='rocket'?9:V.S.r+3.6;const d=Math.hypot(V.x-player.pos.x,V.z-player.pos.z);if(d<r&&Math.abs(V.y-player.pos.y)<(V.type==='rocket'?50:4)&&d<bd){bd=d;b=V;}}return b;}
 function doGift(){const e=nearestPerson(3.5,e=>e.kind==='friend');if(!e){if(giveCopGift())return;toast('🎁 친구 곁에서 E를 누르시옵소서',1.2);return;}if(e.delivered){giveGift(e);return;}
  e.delivered=true;G.delivered++;raiseAff(e);e.cheer=3;e.busy=0;e.h=Math.atan2(player.pos.x-e.x,player.pos.z-e.z);player.busy=0.8;player.P.anim='hug';for(let i=0;i<40;i++)spawnFx('confetti',new THREE.Vector3(e.x,e.y+2.2,e.z),new THREE.Vector3(rand(-4,4),rand(3,8),rand(-4,4)),2);
- SFX.fanfare();addCash(30000,'🎁 '+e.name,new THREE.Vector3(e.x,e.y+2.5,e.z));toast('🎁 '+e.name+'에게 선물 배달! ('+G.delivered+'/'+FRIEND_GOAL+')',2);if(G.delivered>=FRIEND_GOAL){setTimeout(()=>{banner('🚀 로켓 해금!','친구 '+FRIEND_GOAL+'명 모두에게 배달 완료 — 로켓 발사장으로 가시옵소서','#ffd23f',3);SFX.jingle();},1500);}}
+ SFX.fanfare();addCash(30000,'🎁 '+e.name,new THREE.Vector3(e.x,e.y+2.5,e.z));toast('🎁 '+e.name+'에게 선물 배달! ('+G.delivered+'/'+FRIEND_GOAL+')',2);if(G.delivered>=FRIEND_GOAL){setTimeout(()=>{banner('🚀 로켓 해금!','친구 '+FRIEND_GOAL+'명 모두에게 배달 완료 — 로켓 발사장으로 가시옵소서','#ffd23f',3);SFX.jingle();toast('🎁 30명 전원 배달 완료! 🚀 로켓 발사대로 가서 우주로 솟아올라 정식 엔딩을 감상하시옵소서!',4.5);},1500);}}
 function doHug(){const e=nearestPerson(3.2,e=>e.kind!=='cop');if(!e){toast('🤗 가까이 가서 F',1);return;}e.h=Math.atan2(player.pos.x-e.x,player.pos.z-e.z);player.h=e.h+Math.PI;e.busy=1.6;e.anim='hug';e.P.anim='hug';poseHuman(e.P,0.01,{});player.busy=1.6;player.P.anim='hug';SFX.hug();for(let i=0;i<8;i++)spawnFx('heart',new THREE.Vector3((e.x+player.pos.x)/2,e.y+2.2,(e.z+player.pos.z)/2),new THREE.Vector3(rand(-1,1),rand(1,2),rand(-1,1)),1.5);toast('🤗 '+(e.name||'시민')+' 포옹!',1.2);}
 function doKiss(){const e=nearestPerson(3.2,e=>e.kind!=='cop');if(!e){toast('💋 가까이 가서 G',1);return;}player.h=Math.atan2(e.x-player.pos.x,e.z-player.pos.z);player.busy=1.2;player.P.anim='kiss';e.busy=1.2;e.P.anim='cheer';e.anim='cheer';SFX.kiss();for(let i=0;i<10;i++)spawnFx('heart',new THREE.Vector3(e.x,e.y+2,e.z),new THREE.Vector3(rand(-1.5,1.5),rand(1,3),rand(-1.5,1.5)),1.6);toast('💋 '+(e.name||'시민')+'에게 뽀뽀!',1.2);}
 // ---------- shop ----------
@@ -98,6 +98,7 @@ function renderShop(){const it=$('items');it.innerHTML='';$('shopCash').textCont
  HEALS.forEach(h=>{it.appendChild(shopRow('','<div class="st"><b>'+h.n+' <small class="own">보유 '+G.healBag[h.id]+'</small></b><small>'+h.d+'</small></div><span>'+fmt(h.p)+'</span>','구매',()=>buy(h.p,()=>{G.healBag[h.id]++;updHealBtn();},'🛍️ '+h.n+' 구매! 주머니에 넣었사옵니다'),G.cash<h.p));});
  sec('🎁 선물 꾸러미 (경찰·친구 호감도 → 아군)');
  it.appendChild(shopRow('','<div class="st"><b>🎁 선물 꾸러미 5개 <small class="own">보유 '+G.gifts+'</small></b><small>경찰·친구에게 3번 주면 💙 아군 MAX</small></div><span>₩2,000</span>','구매',()=>buy(2000,()=>{G.gifts+=5;},'🎁 선물 꾸러미 5개 구매!'),G.cash<2000));
+ if(G.endingSeen)it.appendChild(shopRow('','<div class="st"><b>🏆 정식 엔딩 다시 보기</b><small>로열 크리스마스 엔딩 · 크레딧</small></div><span></span>','감상',()=>replayEnding(),false));
  sec('💰 사냥 전리품 판매');
  {const parts=Object.keys(ASPEC).filter(k=>G.huntBag[k]>0).map(k=>ASPEC[k].ic+' '+ASPEC[k].n+' ×'+G.huntBag[k]+' ('+fmt(ASPEC[k].sell)+')');const t=huntTotal();
   const d=document.createElement('div');d.className='item loot';d.innerHTML='<div class="st"><b>'+(parts.length?parts.join(' · '):'아직 사냥한 짐승이 없사옵니다')+'</b><small>숲에서 눈토끼·순록·늑대·곰을 사냥하면 여기에 쌓이옵니다</small></div>';
@@ -338,7 +339,7 @@ let last=performance.now(),fpsA=60;setAtmo(0);applyQuality();equip(1);
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(0.05,(now-last)/1000);last=now;fpsA=lerp(fpsA,1/Math.max(dt,0.001),0.05);window.__fps=fpsA;
  simulate(dt);
  updCamera(dt);updCrosshair();if(G.started)updHUD(dt);RENDERTAIL(dt);}
-function simulate(dt){G.now+=dt;if(G.immuneT>0){G.immuneT-=dt;if(G.immuneT<=0)toast('⚠️ 체포 면제 종료 — 계속 도주하시옵소서!',1.5);}
+function simulate(dt){if(typeof updEnding==='function'&&updEnding(dt))return;G.now+=dt;if(G.immuneT>0){G.immuneT-=dt;if(G.immuneT<=0)toast('⚠️ 체포 면제 종료 — 계속 도주하시옵소서!',1.5);}
  if(G.started&&!G.shopOpen){readInput();if(fireCD>0)fireCD-=dt;const W=WEAP[G.weapon];if((mouseDown&&(locked||!IS_TOUCH))||touch.btn.fire){if(G.jailed){if(fireCD<=0){fireCD=0.25;hitBars();}}else if(W.auto||fireCD<=0)fireWeapon();if(!W.auto&&!touch.btn.fire)mouseDown=W.id==='rifle';}
   updPlayer(dt);updTraffic(dt);updateVehicles(dt);updStations(dt);updPeople(dt);updWanted(dt);}
  if(G.started){updRegen(dt);updAnimals(dt);if(!G.shopOpen){updRival(dt);updAllies(dt);}updCull(dt);}updCombatFx(dt);const pp=player.pos;updWorldFx(dt,pp.x,pp.y,pp.z,G.now);TREE.userData.star.rotation.y+=dt;

@@ -435,7 +435,7 @@ body.touchon #bHeal{left:50%;right:auto;bottom:58px;transform:translateX(-50%)}
  .ver{margin-top:6px}
 }
 
-/* === v2026.12.13.1 레벨업 시스템 === */
+/* === v2026.12.13.2 레벨업 시스템 === */
 #lvbadge{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;color:#3a2200;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#fff1b8,#f2b632);border:1px solid #fff6d6;box-shadow:0 0 8px rgba(255,200,80,.5);white-space:nowrap;text-shadow:none}
 #bLvUp{display:none;position:absolute;z-index:6;pointer-events:auto;border:1.5px solid #fff1b8;background:linear-gradient(180deg,#ffe08a,#f0a81e 60%,#c9820c);color:#3a1a00;border-radius:18px;font-size:13px;font-weight:900;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 14px rgba(255,200,80,.7);right:16px;bottom:146px;touch-action:manipulation;white-space:nowrap;animation:lvpulse 1.2s ease-in-out infinite}
 @keyframes lvpulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 10px rgba(255,200,80,.55)}50%{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 22px rgba(255,220,120,.95)}}
@@ -480,6 +480,36 @@ body.prestart #bossFlash{display:none}
 /* v11: 긴 안내문이 버튼과 겹치지 않게 */
 @media (max-height:520px) and (orientation:landscape){#prompt{bottom:98px;max-width:54vw;white-space:normal;text-align:center}}
 @media (max-width:520px) and (orientation:portrait){#toast{max-width:268px}}
+
+/* 👑 로열 크리스마스 정식 엔딩 */
+#ending{position:fixed;inset:0;z-index:99999;display:none;color:#fff;background:radial-gradient(circle at 50% 18%,rgba(188,24,136,.5),transparent 55%),radial-gradient(circle at 50% 100%,rgba(220,39,67,.35),transparent 60%),radial-gradient(circle at 50% 30%,#3a1d4f,#080416 75%);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#ending.show{display:block}
+#endFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.endwrap{position:relative;z-index:2;height:100%;height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+#endScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 8px;text-align:center}
+#endBadge{font-size:clamp(40px,9vh,68px);line-height:1;filter:drop-shadow(0 0 14px rgba(255,210,63,.9));animation:endPulse 2s ease-in-out infinite}
+@keyframes endPulse{50%{transform:scale(1.1)}}
+#endTitle{margin:6px 0 4px;font-size:clamp(17px,3.4vh,26px);line-height:1.3;font-weight:900;color:#ffe27a;text-shadow:0 0 18px rgba(255,190,40,.8),0 2px 6px #000}
+#ending.normal #endTitle{color:#d8e8ff;text-shadow:0 0 18px rgba(130,170,255,.8),0 2px 6px #000}
+#endSub{margin:0 0 10px;font-size:clamp(12px,1.9vh,15px);color:#f6ecff;line-height:1.5;opacity:.95}
+#endStats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:10px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1.5px solid rgba(255,215,120,.55);box-shadow:0 8px 30px rgba(0,0,0,.45),inset 0 0 20px rgba(255,210,63,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.es{padding:6px 8px;border-radius:12px;background:rgba(0,0,0,.28);text-align:left}
+.es small{display:block;font-size:11px;color:#ffd98a;opacity:.9}
+.es b{display:block;font-size:14px;font-weight:800;margin-top:1px;word-break:keep-all}
+#endCredits{margin:12px auto 4px;height:clamp(100px,24vh,210px);overflow:hidden;position:relative;border-radius:14px;background:rgba(0,0,0,.25);-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+#endCreditsIn{position:absolute;left:0;right:0;animation:endRoll 22s linear infinite;padding:0 10px}
+#endCreditsIn h4{margin:12px 0 2px;font-size:13px;color:#ffd23f;letter-spacing:.06em}
+#endCreditsIn p{margin:0;font-size:14px;font-weight:700;line-height:1.5}
+#endCreditsIn em{display:block;margin-top:16px;font-size:14px;color:#ffe9b0;font-weight:800;line-height:1.6}
+@keyframes endRoll{0%{transform:translateY(24px)}100%{transform:translateY(-100%)}}
+.endbtns{flex:none;display:flex;gap:10px;padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(transparent,rgba(8,4,22,.85) 40%)}
+.endbtns button{flex:1;min-height:48px;border-radius:16px;font:900 15px/1.2 inherit;font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:8px 6px}
+#endCont{border:1.5px solid #fff1b8;background:linear-gradient(180deg,#ffe08a,#f0a81e 60%,#c9820c);color:#3a1a00;box-shadow:0 0 20px rgba(255,200,80,.7)}
+#endNew{border:1.5px solid rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));color:#fff}
+@media (min-width:700px){#endStats{grid-template-columns:repeat(4,1fr)}.es b{font-size:15px}}
+@media (orientation:landscape) and (max-height:520px){#endBadge{font-size:30px}#endTitle{font-size:16px;margin:2px 0}#endSub{font-size:11.5px;margin-bottom:6px}#endStats{grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}.es{padding:3px 6px}.es small{font-size:10px}.es b{font-size:12.5px}#endCredits{height:60px;margin-top:6px}#endScroll{padding-top:6px}.endbtns{padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}.endbtns button{min-height:42px;font-size:14px}.endwrap{max-width:none}}
+body.prestart #ending{display:none!important}
+#ending,#ending .endwrap,#ending button{pointer-events:auto}#endFx{pointer-events:none!important}
 </style></head><body class="prestart">
 <div id="game"></div>
 <div id="hud">
@@ -493,7 +523,7 @@ body.prestart #bossFlash{display:none}
   <div id="fuelw"><div style="font-size:11px;margin-top:3px" id="fuell">⛽ 연료</div><div class="bar" id="fuelb"><i style="width:100%"></i></div></div></div>
  <div id="bc" class="panel"><div id="weap">🔫 권총 · 60</div><div id="veh" style="font-size:12px;opacity:.85"></div></div>
  <div id="alt"><div class="big" id="altv">0m</div><div class="sm" id="vsv">0 m/s</div><div class="sm" id="altm"></div></div>
- <div id="cross"></div><div id="hit">✕</div><div id="prompt" class="panel"></div><div id="kscore">⚔️ 전하 0 : 0 라이벌</div><div id="rivalAlert"></div><div id="rivalVig"></div><div id="bossFlash"></div><div id="toast"></div><div id="pops"></div>
+ <div id="cross"></div><div id="hit">✕</div><div id="prompt" class="panel"></div><div id="kscore">⚔️ 전하 0 : 0 라이벌</div><div id="rivalAlert"></div><div id="rivalVig"></div><div id="bossFlash"></div><div id="ending"><canvas id="endFx"></canvas><div class="endwrap"><div id="endScroll"><div id="endBadge">👑</div><h2 id="endTitle"></h2><p id="endSub"></p><div id="endStats"></div><div id="endCredits"><div id="endCreditsIn"></div></div></div><div class="endbtns"><button id="endCont" type="button">🎮 왕국 계속 플레이하기</button><button id="endNew" type="button">🔄 새 여정 시작</button></div></div></div><div id="toast"></div><div id="pops"></div>
  <div id="banner"><h1 id="bannerT">WASTED</h1><div id="bannerS" style="font-size:20px"></div></div>
  <div id="jail"><div class="panel" id="jailT" style="font-size:16px;font-weight:800">🔒 경찰서 유치장 — 창살 HP 100%</div><button id="jBreak">⛓️ 창살 부수기 (연타 / 클릭)</button><button id="jBail">💰 보석금 내고 출소 (₩20,000)</button></div>
 </div>
@@ -527,7 +557,7 @@ body.prestart #bossFlash{display:none}
    <button id="start" disabled><span class="smain">⏳ 로딩 중…</span><small class="ssub">START</small></button>
    <button id="retry" onclick="location.reload()">🔄 새로고침</button><button id="skip" type="button"></button>
   </div>
-  <div class="ver">v2026.12.13.1 · 로열 크리스마스 에디션</div>
+  <div class="ver">v2026.12.13.2 · 로열 크리스마스 에디션</div>
  </div>
 </div>
 <script src="js/three.min.js"></script><script src="js/three_ex.js"></script>
@@ -572,7 +602,7 @@ var chars=(typeof CHAR_READY!=='undefined')?CHAR_READY:Promise.resolve();
 var texs=(typeof TEX_READY==='function')?TEX_READY():Promise.resolve();
 Promise.race([Promise.all([Promise.resolve(chars).catch(function(e){console.warn('캐릭터 프리로드 경고',e);}),Promise.resolve(texs).catch(function(){})]),guard])
  .then(function(){assetsDone=true;stage('게임 시스템 준비 중…');setTarget(92);
-   return loadScript('js/combat.js').then(function(){return loadScript('js/animals.js');}).then(function(){return loadScript('js/rival.js');}).then(function(){return loadScript('js/allies.js');}).then(function(){return loadScript('js/perf.js');}).then(function(){setTarget(96);return loadScript('js/main.js');});})
+   return loadScript('js/combat.js').then(function(){return loadScript('js/animals.js');}).then(function(){return loadScript('js/rival.js');}).then(function(){return loadScript('js/allies.js');}).then(function(){return loadScript('js/perf.js');}).then(function(){return loadScript('js/ending.js');}).then(function(){setTarget(96);return loadScript('js/main.js');});})
  .then(function(){
    if(typeof G==='undefined')throw new Error('게임 초기화 실패');
    setTarget(100);stage('마무리 중…');

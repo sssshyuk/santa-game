@@ -86,7 +86,7 @@ function hurtRival(dmg){if(RIVAL.dead||!RIVAL.P)return;dmg*=atkMul();RIVAL.hp-=d
 function killRival(){if(RIVAL.dead)return;RIVAL.dead=true;RIVAL.quietUntil=performance.now()+4000;RIVAL.hp=0;G.kills.me++;RIVAL.respawn=7;const boss=RIVAL.boss,S=RIVAL.S;
  for(let i=0;i<(boss?90:40);i++)spawnFx(i%2?'fire':'spark',new THREE.Vector3(RIVAL.x+rand(-S,S),RIVAL.y+1.2*S,RIVAL.z+rand(-S,S)),new THREE.Vector3(rand(-6,6)*(boss?2:1),rand(2,9),rand(-6,6)*(boss?2:1)),rand(0.5,1.1),0xff2030);
  SFX.boom(false);SFX.fanfare();RIVAL.P.g.visible=false;for(const m of RIVAL_FX.warn)m.visible=false;RIVAL.strikes.length=0;RIVAL_FX.shock.visible=false;RIVAL.shock=null;
- const bounty=boss?50000*boss:15000;addCash(bounty,boss?'👑':'⚔️',new THREE.Vector3(RIVAL.x,RIVAL.y+2.5*S,RIVAL.z));G.lastRivalBounty=bounty;
+ if(boss)G.bestBoss=Math.max(G.bestBoss||0,boss);const bounty=boss?50000*boss:15000;addCash(bounty,boss?'👑':'⚔️',new THREE.Vector3(RIVAL.x,RIVAL.y+2.5*S,RIVAL.z));G.lastRivalBounty=bounty;
  if(boss){banner('👑 제'+boss+'단계 '+bossTitle(boss)+' 토벌!','스코어 전하 '+G.kills.me+' : '+G.kills.rival+' 라이벌 · 현상금 +'+fmt(bounty),'#ffd23f',3);thunder(true);bossFlash();
   toast('👑 거대 보스 토벌! 스코어 전하 '+G.kills.me+' : '+G.kills.rival+' 라이벌 (+'+fmt(bounty)+')',3);rivalFeed('👑 제'+boss+'단계 보스 토벌! 전하 '+G.kills.me+' : '+G.kills.rival,'win');}
  else{toast('🏆 흑산타 라이벌 처치! 스코어 전하 '+G.kills.me+' : '+G.kills.rival+' 라이벌 (+₩15,000)',3);rivalFeed('🏆 라이벌 처치! 전하 '+G.kills.me+' : '+G.kills.rival+' 라이벌','win');}
