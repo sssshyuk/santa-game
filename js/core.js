@@ -18,7 +18,7 @@ function setBloom(s){if(bloom)bloom.strength=s;}
 function setupComposer(){const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType});composer=new TX.EffectComposer(renderer,rt);composer.addPass(new TX.RenderPass(scene,camera));
  bloom=new TX.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.55,0.4,0.96);composer.addPass(bloom);composer.addPass(new TX.ShaderPass(OutShader));}
 // 시야 거리 제한: 저화질/모바일 132m(안개 42~120m), 고화질 190m(안개 65~175m)
-function VIEWD(){return HIGH?190:132;}function FOGN(){return HIGH?65:42;}function FOGF(){return HIGH?175:120;}function NPCVD(){return HIGH?110:80;}
+function VIEWD(){return HIGH?240:175;}function FOGN(){return HIGH?95:65;}function FOGF(){return HIGH?225:165;}function NPCVD(){return HIGH?140:105;}
 function applyQuality(){renderer.setPixelRatio(Math.min(devicePixelRatio,HIGH?1.5:1));if(typeof sun!=='undefined'){const ms=HIGH?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}if(typeof setAtmo==='function'&&typeof G!=='undefined'&&G.atmo!==undefined)try{setAtmo(G.atmo);}catch(e){}renderer.shadowMap.enabled=true;if(HIGH&&!composer){try{setupComposer();}catch(e){composer=null;}}
  if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}
  if(typeof sun!=='undefined'){sun.shadow.mapSize.set(HIGH?2048:1024,HIGH?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}

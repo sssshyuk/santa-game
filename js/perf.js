@@ -1,6 +1,6 @@
 // ---------- 성능: 시야 밖 정적 오브젝트·차량·동물 거리 컬링 (0.3초 주기, 레이어 방식이라 게임 로직의 visible 상태를 건드리지 않음) ----------
 // 작은 소품(가로등·장식·벤치 등)은 안개 속으로 들어가는 거리에서 더 일찍 컬링: 한계 = min(시야+15, 기본 + 반경×계수)
-let CULL_SMALL=48,CULL_K=10;
+let CULL_SMALL=88,CULL_K=10;
 const CULL={list:[],t:0,built:false,hidden:0,dyn:new Map()};
 function _cullMeshes(o){const a=[];o.traverse(c=>{if(c.isMesh||c.isLine||c.isPoints||c.isSprite||c.isInstancedMesh)a.push(c);});return a;}
 function _setLayer(arr,on){for(const c of arr){if(on)c.layers.enable(0);else c.layers.disable(0);}}
@@ -12,7 +12,7 @@ function buildCull(){CULL.built=true;const skip=new Set([SKYG,snowPts,snow2Pts,s
   bb.setFromObject(o);if(bb.isEmpty())continue;bb.getBoundingSphere(sp);if(sp.radius>110)continue;
   CULL.list.push({o,x:sp.center.x,z:sp.center.z,r:sp.radius,px:o.position.x,pz:o.position.z,m:_cullMeshes(o),off:false});}}
 function _cullDyn(o,x,z,r,lim,cx,cz){let s=CULL.dyn.get(o);if(!s){s={m:_cullMeshes(o),off:false};CULL.dyn.set(o,s);}const off=Math.hypot(x-cx,z-cz)-r>lim;if(off!==s.off){s.off=off;_setLayer(s.m,!off);}if(off)CULL.hidden++;}
-function updCull(dt){CULL.t-=dt;if(CULL.t>0)return;CULL.t=0.3;if(!CULL.built)buildCull();CULL_SMALL=HIGH?70:48;CULL_K=HIGH?12:10;
+function updCull(dt){CULL.t-=dt;if(CULL.t>0)return;CULL.t=0.3;if(!CULL.built)buildCull();CULL_SMALL=HIGH?120:88;CULL_K=HIGH?12:10;
  const cx=camera.position.x,cz=camera.position.z,lim=camera.far+15;CULL.hidden=0;
  for(let i=CULL.list.length-1;i>=0;i--){const E=CULL.list[i];
   if(E.o.parent!==scene||Math.abs(E.o.position.x-E.px)>0.01||Math.abs(E.o.position.z-E.pz)>0.01){if(E.off)_setLayer(E.m,true);CULL.list.splice(i,1);continue;} // 움직이는 물체는 제외
